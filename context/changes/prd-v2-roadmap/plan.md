@@ -89,12 +89,12 @@ No code: the checks above are file-level. The reviewer reads the PRD against the
 
 ### Phase 1: Roadmap artifacts
 #### Automated
-- [ ] 1.1 `test -f context/prd/prd-v2.md`
-- [ ] 1.2 `grep -q '^source_issue: 26$' context/foundation/roadmap.md`
-- [ ] 1.3 Backlog Handoff has a root row: `grep -qE '^\| *[SF]-[0-9]+ *\|([^|]*\|){2} *— *\|' context/foundation/roadmap.md`
-- [ ] 1.4 ADR 0003 to 0007 exist: `ls context/discovery/decisions/000[3-7]-*.md | wc -l` prints 5
-- [ ] 1.5 Every test card has its six sections and the approval wording (loop over F1 F2 F3 F4 N1 N2 T1 T2 O1 with grep)
-- [ ] 1.6 Only `context/` changed and the protected files are untouched (git diff checks against origin/main)
+- [x] 1.1 `test -f context/prd/prd-v2.md`
+- [x] 1.2 `grep -q '^source_issue: 26$' context/foundation/roadmap.md`
+- [x] 1.3 Backlog Handoff has a root row: `grep -qE '^\| *[SF]-[0-9]+ *\|([^|]*\|){2} *— *\|' context/foundation/roadmap.md`
+- [x] 1.4 ADR 0003 to 0007 exist: `ls context/discovery/decisions/000[3-7]-*.md | wc -l` prints 5
+- [x] 1.5 Every test card has its six sections and the approval wording (loop over F1 F2 F3 F4 N1 N2 T1 T2 O1 with grep)
+- [x] 1.6 Only `context/` changed and the protected files are untouched (git diff checks against origin/main)
 #### Manual
 - [ ] 1.7 The owner reads each proposed threshold on the test cards and fills in the approval line before the test starts
 - [ ] 1.8 The owner confirms FR-011 to FR-015 and the user stories as a fair reading of the issue
