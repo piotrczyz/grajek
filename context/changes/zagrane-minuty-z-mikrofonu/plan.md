@@ -37,7 +37,7 @@ Chosen over reusing the spike gate unchanged (undercounts chords) and over a lev
 ## Increments
 | # | Name | Phases | Depends on | User-visible | Status | PR |
 |---|---|---|---|---|---|---|
-| 1 | Played minutes from the microphone | 1-4 | — | yes | pending | — |
+| 1 | Played minutes from the microphone | 1-4 | — | yes | in-progress | — |
 
 ## Critical Implementation Details
 - **Audio lifecycle**: `AudioContext` and `getUserMedia` start inside the Start tap (iOS needs a gesture). Stop and an automatic stop on `visibilitychange` to hidden / `pagehide` both finalize the session through one path, because iOS suspends the microphone in the background and the session must not keep counting. A best-effort Screen Wake Lock is requested while a session runs and released on stop; failure is ignored.
