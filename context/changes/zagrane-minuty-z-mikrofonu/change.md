@@ -1,7 +1,7 @@
 ---
 change_id: zagrane-minuty-z-mikrofonu
 title: Played minutes counted from the microphone
-status: implementing
+status: implemented
 created: 2026-12-06
 updated: 2026-12-06
 archived_at: null

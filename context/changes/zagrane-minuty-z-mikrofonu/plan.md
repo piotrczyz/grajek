@@ -175,6 +175,6 @@ Migration v6 only adds the `playSessions` store and its index. Rollback: nothing
 
 ### Phase 4: End-to-end check
 #### Automated
-- [x] 4.1 `pnpm test:e2e e2e/played-minutes.spec.ts` passes
-- [x] 4.2 `pnpm test:e2e` passes (existing specs, including `spike-nuty-narrow.spec.ts`)
+- [x] 4.1 `pnpm test:e2e e2e/played-minutes.spec.ts` passes — 03d0178
+- [x] 4.2 `pnpm test:e2e` passes (existing specs, including `spike-nuty-narrow.spec.ts`) — 03d0178
 #### Manual
