@@ -1,10 +1,10 @@
 ---
 change_id: prd-v2-roadmap
 title: Grajek PRD v2 - playing for fun, solo and together (roadmap phase)
-status: impl_reviewed
+status: archived
 created: 2026-12-06
 updated: 2026-12-06
-archived_at: null
+archived_at: 2026-12-06T22:17:01Z
 ---
 
 ## Notes
