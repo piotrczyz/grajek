@@ -31,7 +31,7 @@ PRD v2 is written as a brownfield PRD (11 sections of `rs-prd`) saved as `prd-v2
 ## Increments
 | # | Name | Phases | Depends on | User-visible | Status | PR |
 |---|---|---|---|---|---|---|
-| 1 | Roadmap artifacts | 1 | — | no | pending | — |
+| 1 | Roadmap artifacts | 1 | — | no | in-progress | — |
 
 ## Phase 1: Roadmap artifacts
 ### Overview
