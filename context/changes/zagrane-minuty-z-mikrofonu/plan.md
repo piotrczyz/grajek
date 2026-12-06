@@ -161,15 +161,15 @@ Migration v6 only adds the `playSessions` store and its index. Rollback: nothing
 
 ### Phase 2: Session persistence
 #### Automated
-- [x] 2.1 `pnpm vitest run src/storage src/played-minutes/playSessionStore.test.ts` passes: fresh database reaches version 6 with the `playSessions` store and `byDay` index; a version-5 database upgrades to 6 keeping its existing stores and data; sessions near local midnight and on week boundaries land in the right week; invalid sessions are rejected
-- [x] 2.2 `pnpm lint && pnpm typecheck` passes
+- [x] 2.1 `pnpm vitest run src/storage src/played-minutes/playSessionStore.test.ts` passes: fresh database reaches version 6 with the `playSessions` store and `byDay` index; a version-5 database upgrades to 6 keeping its existing stores and data; sessions near local midnight and on week boundaries land in the right week; invalid sessions are rejected — 26c9515
+- [x] 2.2 `pnpm lint && pnpm typecheck` passes — 26c9515
 #### Manual
 
 ### Phase 3: Live listener and card
 #### Automated
-- [ ] 3.1 `pnpm vitest run src/played-minutes src/App.test.tsx` passes: card shows totals, start moves to the listening state, a fake heard stream advances the played time, stop saves one session and refreshes the totals, a denied microphone shows the message and saves nothing, a session with no playing heard saves nothing and says so, a hidden page finalizes the session once
-- [ ] 3.2 `pnpm test` passes (existing suites, including the spike's, unchanged)
-- [ ] 3.3 `pnpm lint && pnpm typecheck && pnpm build` passes
+- [x] 3.1 `pnpm vitest run src/played-minutes src/App.test.tsx` passes: card shows totals, start moves to the listening state, a fake heard stream advances the played time, stop saves one session and refreshes the totals, a denied microphone shows the message and saves nothing, a session with no playing heard saves nothing and says so, a hidden page finalizes the session once
+- [x] 3.2 `pnpm test` passes (existing suites, including the spike's, unchanged)
+- [x] 3.3 `pnpm lint && pnpm typecheck && pnpm build` passes
 #### Manual
 - [ ] 3.4 On a real iPhone and an Android phone, with the installed web app, playing an instrument near the phone raises "Słyszę, że grasz" and the played minutes; silence and talking in a quiet room do not
 
