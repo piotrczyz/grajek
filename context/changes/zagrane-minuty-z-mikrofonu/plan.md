@@ -167,14 +167,14 @@ Migration v6 only adds the `playSessions` store and its index. Rollback: nothing
 
 ### Phase 3: Live listener and card
 #### Automated
-- [x] 3.1 `pnpm vitest run src/played-minutes src/App.test.tsx` passes: card shows totals, start moves to the listening state, a fake heard stream advances the played time, stop saves one session and refreshes the totals, a denied microphone shows the message and saves nothing, a session with no playing heard saves nothing and says so, a hidden page finalizes the session once
-- [x] 3.2 `pnpm test` passes (existing suites, including the spike's, unchanged)
-- [x] 3.3 `pnpm lint && pnpm typecheck && pnpm build` passes
+- [x] 3.1 `pnpm vitest run src/played-minutes src/App.test.tsx` passes: card shows totals, start moves to the listening state, a fake heard stream advances the played time, stop saves one session and refreshes the totals, a denied microphone shows the message and saves nothing, a session with no playing heard saves nothing and says so, a hidden page finalizes the session once — 89b87a0
+- [x] 3.2 `pnpm test` passes (existing suites, including the spike's, unchanged) — 89b87a0
+- [x] 3.3 `pnpm lint && pnpm typecheck && pnpm build` passes — 89b87a0
 #### Manual
 - [ ] 3.4 On a real iPhone and an Android phone, with the installed web app, playing an instrument near the phone raises "Słyszę, że grasz" and the played minutes; silence and talking in a quiet room do not
 
 ### Phase 4: End-to-end check
 #### Automated
-- [ ] 4.1 `pnpm test:e2e e2e/played-minutes.spec.ts` passes
-- [ ] 4.2 `pnpm test:e2e` passes (existing specs, including `spike-nuty-narrow.spec.ts`)
+- [x] 4.1 `pnpm test:e2e e2e/played-minutes.spec.ts` passes
+- [x] 4.2 `pnpm test:e2e` passes (existing specs, including `spike-nuty-narrow.spec.ts`)
 #### Manual
