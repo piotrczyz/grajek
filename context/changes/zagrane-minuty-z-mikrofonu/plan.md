@@ -155,14 +155,14 @@ Migration v6 only adds the `playSessions` store and its index. Rollback: nothing
 
 ### Phase 1: Heard gate and played-time counter (pure logic)
 #### Automated
-- [x] 1.1 `pnpm vitest run src/played-minutes/heard.test.ts src/played-minutes/counter.test.ts` passes: silence counts 0; a steady clarity-0.9 tone for 10 s counts about 10 s; a low-clarity (0.3) steady loud signal counts as heard; unpitched low-level noise counts 0; a 150 ms blip counts 0; a 1 s rest inside playing is counted; a 5 s rest is not
-- [x] 1.2 `pnpm lint && pnpm typecheck` passes
+- [x] 1.1 `pnpm vitest run src/played-minutes/heard.test.ts src/played-minutes/counter.test.ts` passes: silence counts 0; a steady clarity-0.9 tone for 10 s counts about 10 s; a low-clarity (0.3) steady loud signal counts as heard; unpitched low-level noise counts 0; a 150 ms blip counts 0; a 1 s rest inside playing is counted; a 5 s rest is not — 1adc78a
+- [x] 1.2 `pnpm lint && pnpm typecheck` passes — 1adc78a
 #### Manual
 
 ### Phase 2: Session persistence
 #### Automated
-- [ ] 2.1 `pnpm vitest run src/storage src/played-minutes/playSessionStore.test.ts` passes: fresh database reaches version 6 with the `playSessions` store and `byDay` index; a version-5 database upgrades to 6 keeping its existing stores and data; sessions near local midnight and on week boundaries land in the right week; invalid sessions are rejected
-- [ ] 2.2 `pnpm lint && pnpm typecheck` passes
+- [x] 2.1 `pnpm vitest run src/storage src/played-minutes/playSessionStore.test.ts` passes: fresh database reaches version 6 with the `playSessions` store and `byDay` index; a version-5 database upgrades to 6 keeping its existing stores and data; sessions near local midnight and on week boundaries land in the right week; invalid sessions are rejected
+- [x] 2.2 `pnpm lint && pnpm typecheck` passes
 #### Manual
 
 ### Phase 3: Live listener and card

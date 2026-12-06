@@ -15,10 +15,11 @@ describe('openDb', () => {
   it('opens a fresh database at migrations.length with the shipped migrations', async () => {
     const db = await openDb({ name: uniqueName() });
     expect(db.version).toBe(migrations.length);
-    expect(db.version).toBe(5);
+    expect(db.version).toBe(6);
     expect(Array.from(db.objectStoreNames).sort()).toEqual([
       'device',
       'instruments',
+      'playSessions',
       'practiceTime',
       'practices',
       'profile',
@@ -96,6 +97,7 @@ describe('shipped migrations', () => {
     expect(Array.from(latest.objectStoreNames).sort()).toEqual([
       'device',
       'instruments',
+      'playSessions',
       'practiceTime',
       'practices',
       'profile',
@@ -171,7 +173,7 @@ describe('shipped migrations', () => {
   });
 
   it('v5 adds the device store with out-of-line keys', async () => {
-    const db = await openDb({ name: uniqueName() });
+    const db = await openDb({ name: uniqueName(), migrations: migrations.slice(0, 5) });
     expect(db.version).toBe(5);
     const store = db.transaction('device').store;
     expect(store.keyPath).toBeNull();
@@ -186,11 +188,59 @@ describe('shipped migrations', () => {
     await v4.put('practiceTime', { days: [2], time: '18:00' }, 'current');
     v4.close();
 
-    const v5 = await openDb({ name });
+    const v5 = await openDb({ name, migrations: migrations.slice(0, 5) });
     expect(v5.version).toBe(5);
     expect(v5.objectStoreNames.contains('device')).toBe(true);
     expect(await v5.get('practiceTime', 'current')).toEqual({ days: [2], time: '18:00' });
     v5.close();
+  });
+});
+
+describe('migration v6 (played minutes)', () => {
+  it('adds the playSessions store keyed by id with a non-unique byDay index', async () => {
+    const db = await openDb({ name: uniqueName() });
+    expect(db.version).toBe(6);
+    const tx = db.transaction('playSessions');
+    const sessions = tx.objectStore('playSessions');
+    expect(sessions.keyPath).toBe('id');
+    expect(Array.from(sessions.indexNames)).toEqual(['byDay']);
+    expect(sessions.index('byDay').keyPath).toBe('day');
+    expect(sessions.index('byDay').unique).toBe(false);
+    await tx.done;
+    db.close();
+  });
+
+  it('upgrades a populated version-5 database to 6 keeping its stores and data', async () => {
+    const name = uniqueName();
+    const v5 = await openDb({ name, migrations: migrations.slice(0, 5) });
+    expect(v5.objectStoreNames.contains('playSessions')).toBe(false);
+    await v5.put('profile', { name: 'Ola', createdAt: '2026-10-11T10:00:00.000Z' }, 'current');
+    await v5.put('practices', { id: 'p1', day: '2026-12-01', durationMinutes: 20 });
+    await v5.put('device', { id: 'd1' }, 'registration');
+    v5.close();
+
+    const v6 = await openDb({ name });
+    expect(v6.version).toBe(6);
+    expect(v6.objectStoreNames.contains('playSessions')).toBe(true);
+    expect(await v6.get('profile', 'current')).toEqual({
+      name: 'Ola',
+      createdAt: '2026-10-11T10:00:00.000Z',
+    });
+    expect(await v6.getAllFromIndex('practices', 'byDay', '2026-12-01')).toHaveLength(1);
+    expect(await v6.get('device', 'registration')).toEqual({ id: 'd1' });
+    v6.close();
+  });
+
+  it('an older build (version 5 list) opens the version-6 database without upgrading it', async () => {
+    const name = uniqueName();
+    const v6 = await openDb({ name });
+    await v6.put('playSessions', { id: 's1', day: '2026-12-01', playedMs: 1000, totalMs: 2000 });
+    v6.close();
+
+    const older = await openDb({ name, migrations: migrations.slice(0, 5) });
+    expect(older.version).toBe(6);
+    expect(older.objectStoreNames.contains('playSessions')).toBe(true);
+    older.close();
   });
 });
 
