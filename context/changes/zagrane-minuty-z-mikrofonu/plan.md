@@ -155,8 +155,8 @@ Migration v6 only adds the `playSessions` store and its index. Rollback: nothing
 
 ### Phase 1: Heard gate and played-time counter (pure logic)
 #### Automated
-- [ ] 1.1 `pnpm vitest run src/played-minutes/heard.test.ts src/played-minutes/counter.test.ts` passes: silence counts 0; a steady clarity-0.9 tone for 10 s counts about 10 s; a low-clarity (0.3) steady loud signal counts as heard; unpitched low-level noise counts 0; a 150 ms blip counts 0; a 1 s rest inside playing is counted; a 5 s rest is not
-- [ ] 1.2 `pnpm lint && pnpm typecheck` passes
+- [x] 1.1 `pnpm vitest run src/played-minutes/heard.test.ts src/played-minutes/counter.test.ts` passes: silence counts 0; a steady clarity-0.9 tone for 10 s counts about 10 s; a low-clarity (0.3) steady loud signal counts as heard; unpitched low-level noise counts 0; a 150 ms blip counts 0; a 1 s rest inside playing is counted; a 5 s rest is not
+- [x] 1.2 `pnpm lint && pnpm typecheck` passes
 #### Manual
 
 ### Phase 2: Session persistence
