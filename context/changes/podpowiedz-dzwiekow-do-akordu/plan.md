@@ -40,7 +40,7 @@ Alternatives rejected: a MusicXML/transposition library (ADR 0007 itself says it
 ## Increments
 | # | Name | Phases | Depends on | User-visible | Status | PR |
 |---|---|---|---|---|---|---|
-| 1 | Note hints for the current chord | 1-3 | — | yes | pending | — |
+| 1 | Note hints for the current chord | 1-3 | — | yes | in-progress | — |
 
 ## Phase 1: Hint logic and data
 ### Overview
