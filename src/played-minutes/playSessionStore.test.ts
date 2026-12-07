@@ -42,6 +42,25 @@ describe('createIndexedDbPlaySessionStore', () => {
     db.close();
   });
 
+  it('keeps the optional withBacking and instrument fields on read-back and still sums the minutes', async () => {
+    const name = uniqueName();
+    const store = storeOn(name);
+    const withBacking = await store.save({
+      ...session(new Date(2026, 11, 2, 18, 0), 60_000),
+      withBacking: true,
+      instrument: 'Gitara',
+    });
+    const plain = await store.save(session(new Date(2026, 11, 3, 18, 0), 30_000));
+
+    const db = await openDb({ name });
+    expect(await db.get('playSessions', withBacking.id)).toMatchObject({ withBacking: true, instrument: 'Gitara' });
+    const stored = await db.get('playSessions', plain.id);
+    expect(stored).toEqual(plain);
+    expect(stored).not.toHaveProperty('withBacking');
+    db.close();
+    expect(await store.weekTotals(NOW)).toEqual({ thisWeekMs: 90_000, lastWeekMs: 0 });
+  });
+
   it('sums several sessions of the same week', async () => {
     const store = storeOn(uniqueName());
     await store.save(session(new Date(2026, 11, 1, 9, 0), 60_000));

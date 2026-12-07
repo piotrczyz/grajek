@@ -1,0 +1,257 @@
+/**
+ * The Graj session: plays the backing track and, once it is audibly running,
+ * counts the played minutes with the F-01 microphone listener.
+ *
+ * Order inside the tap (iOS needs both audio contexts created and resumed
+ * inside the gesture): `startGraj` synchronously creates the backing context
+ * and the listener context, resumes both and starts the engine. About half a
+ * second later, after the engine reports its first sound (or a fallback timer
+ * fires), the listener is started with its pre-made context, so the heard gate
+ * takes the backing as the room. A refused or missing microphone never stops
+ * the music.
+ *
+ * Every end (Stop, listener finished, page hidden, unmount) goes through one
+ * path that stops the engine and the listener once and saves once.
+ */
+import {
+  createIndexedDbPlaySessionStore,
+  MicError,
+  startListening,
+  type FinishedSession,
+  type Listening,
+  type ListeningState,
+  type PlaySession,
+  type PlaySessionStore,
+} from '../played-minutes/index.ts';
+import { createBackingEngine, type BackingEngine } from './audio/engine.ts';
+import type { BackingContext } from './audio/voices.ts';
+import { clampKey, clampTempo } from './music/theory.ts';
+import type { Settings } from './music/sequencer.ts';
+import { DEFAULT_STYLE_ID, findStyle } from './repertoire/index.ts';
+
+export type MicStatus = 'pending' | 'listening' | 'denied' | 'unavailable' | 'failed';
+export type EndResult = 'saving' | 'saved' | 'save-failed' | 'no-playing';
+
+export interface GrajState {
+  phase: 'playing' | 'ended';
+  /** Name of the chord sounding now (`null` before the first one). */
+  chord: string | null;
+  /** An instrument is heard right now. */
+  heard: boolean;
+  playedMs: number;
+  elapsedMs: number;
+  mic: MicStatus;
+  /** Style, tempo and key as last requested (they sound from the next step or bar line). */
+  settings: Settings;
+  result: EndResult | null;
+  /** The record that failed to save, for a retry. */
+  failedRecord: PlaySession | null;
+}
+
+export interface GrajSession {
+  state(): GrajState;
+  /** Calls `cb` now and after every change; returns the unsubscribe function. */
+  subscribe(cb: (state: GrajState) => void): () => void;
+  setStyle(styleId: string): void;
+  setTempo(bpm: number): void;
+  setKey(key: number): void;
+  /** Ends the session. Idempotent. */
+  stop(): void;
+  /** Saves the record that failed to save once more. */
+  retrySave(): void;
+}
+
+export interface GrajDeps {
+  instrument: string;
+  createContext: () => AudioContext;
+  createEngine: (ctx: BackingContext, initial: Settings) => BackingEngine;
+  startListening: typeof startListening;
+  /** Defaults to the IndexedDB store, created on first use. */
+  store?: PlaySessionStore;
+  /** Runs `fn` once after `ms`; returns the cancel function. */
+  after: (fn: () => void, ms: number) => () => void;
+  /** Calls `cb` when the page is hidden or closed; returns the unsubscribe function. */
+  onPageHidden: (cb: () => void) => () => void;
+  newId: () => string;
+}
+
+/** The listener starts after this long even if the engine has not reported a first sound (a suspended context). */
+export const LISTENER_FALLBACK_MS = 1500;
+/** The backing context is closed this long after Stop, so the stop ramp is not cut off. */
+export const CLOSE_DELAY_MS = 150;
+
+function defaultOnPageHidden(cb: () => void): () => void {
+  const onVisibility = () => {
+    if (document.visibilityState === 'hidden') cb();
+  };
+  document.addEventListener('visibilitychange', onVisibility);
+  window.addEventListener('pagehide', cb);
+  return () => {
+    document.removeEventListener('visibilitychange', onVisibility);
+    window.removeEventListener('pagehide', cb);
+  };
+}
+
+export const defaultGrajDeps: Omit<GrajDeps, 'instrument'> = {
+  createContext: () => new AudioContext(),
+  createEngine: (ctx, initial) => createBackingEngine(ctx, initial),
+  startListening,
+  after(fn, ms) {
+    const id = setTimeout(fn, ms);
+    return () => clearTimeout(id);
+  },
+  onPageHidden: defaultOnPageHidden,
+  newId: () => crypto.randomUUID(),
+};
+
+export function initialSettings(): Settings {
+  return { styleId: DEFAULT_STYLE_ID, bpm: findStyle(DEFAULT_STYLE_ID).defaultBpm, key: 0 };
+}
+
+/**
+ * Starts Graj. Call it synchronously inside the tap: it creates and resumes
+ * both audio contexts and starts the backing before the first await.
+ */
+export function startGraj(given: Pick<GrajDeps, 'instrument'> & Partial<GrajDeps>): GrajSession {
+  const d: GrajDeps = { ...defaultGrajDeps, ...given };
+  let store = d.store;
+
+  const backingCtx = d.createContext();
+  const listenerCtx = d.createContext();
+  for (const ctx of [backingCtx, listenerCtx]) void Promise.resolve(ctx.resume()).catch(() => {});
+
+  const engine = d.createEngine(backingCtx as unknown as BackingContext, initialSettings());
+  engine.start();
+
+  let state: GrajState = {
+    phase: 'playing',
+    chord: null,
+    heard: false,
+    playedMs: 0,
+    elapsedMs: 0,
+    mic: 'pending',
+    settings: engine.settings(),
+    result: null,
+    failedRecord: null,
+  };
+  const subscribers = new Set<(state: GrajState) => void>();
+  let listening: Listening | null = null;
+  let listenerStarted = false;
+  let ended = false;
+  let liveKey = '';
+  const cleanups: (() => void)[] = [];
+
+  const emit = () => {
+    for (const cb of [...subscribers]) cb(state);
+  };
+  const update = (patch: Partial<GrajState>) => {
+    state = { ...state, ...patch };
+    emit();
+  };
+
+  cleanups.push(engine.onChord((chord) => update({ chord: chord.name })));
+
+  const persist = (record: PlaySession) => {
+    store ??= createIndexedDbPlaySessionStore();
+    store.save(record).then(
+      () => update({ result: 'saved', failedRecord: null }),
+      () => update({ result: 'save-failed', failedRecord: record }),
+    );
+  };
+
+  // The one path every end goes through.
+  const end = (fromListener?: FinishedSession) => {
+    if (ended) return;
+    ended = true;
+    for (const cleanup of cleanups.splice(0)) cleanup();
+    engine.stop();
+    // Let the stop ramp finish before the context goes away.
+    d.after(() => void backingCtx.close?.()?.catch?.(() => {}), CLOSE_DELAY_MS);
+
+    let finished: FinishedSession | null = fromListener ?? null;
+    if (listening) finished = listening.stop();
+    else if (!listenerStarted) void listenerCtx.close?.()?.catch?.(() => {});
+
+    if (!finished || finished.playedMs <= 0) {
+      update({ phase: 'ended', heard: false, result: 'no-playing' });
+      return;
+    }
+    update({
+      phase: 'ended',
+      heard: false,
+      playedMs: finished.playedMs,
+      elapsedMs: finished.totalMs,
+      result: 'saving',
+    });
+    persist({ id: d.newId(), ...finished, withBacking: true, instrument: d.instrument });
+  };
+
+  const onListening = (live: ListeningState) => {
+    if (ended) return;
+    if (live.finished) {
+      end(live.finished);
+      return;
+    }
+    // Re-render only when the shown text changes (about once a second).
+    const key = `${live.playing}|${Math.floor(live.playedMs / 1000)}|${Math.floor(live.elapsedMs / 1000)}`;
+    if (key === liveKey) return;
+    liveKey = key;
+    update({ heard: live.playing, playedMs: live.playedMs, elapsedMs: live.elapsedMs });
+  };
+
+  const beginListening = () => {
+    if (listenerStarted || ended) return;
+    listenerStarted = true;
+    d.startListening({ createContext: () => listenerCtx as AudioContext }).then(
+      (started) => {
+        if (ended) {
+          started.stop();
+          return;
+        }
+        listening = started;
+        update({ mic: 'listening' });
+        cleanups.push(started.subscribe(onListening));
+      },
+      (error: unknown) => {
+        if (ended) return;
+        const kind = error instanceof MicError ? error.kind : 'other';
+        update({ mic: kind === 'denied' ? 'denied' : kind === 'unavailable' ? 'unavailable' : 'failed' });
+      },
+    );
+  };
+
+  engine.onSounding(beginListening);
+  cleanups.push(d.after(beginListening, LISTENER_FALLBACK_MS));
+  cleanups.push(d.onPageHidden(() => end()));
+
+  return {
+    state: () => state,
+    subscribe(cb) {
+      subscribers.add(cb);
+      cb(state);
+      return () => {
+        subscribers.delete(cb);
+      };
+    },
+    setStyle(styleId) {
+      engine.setStyle(styleId);
+      update({ settings: engine.settings() });
+    },
+    setTempo(bpm) {
+      engine.setTempo(clampTempo(bpm));
+      update({ settings: engine.settings() });
+    },
+    setKey(key) {
+      engine.setKey(clampKey(key));
+      update({ settings: engine.settings() });
+    },
+    stop: () => end(),
+    retrySave() {
+      if (state.failedRecord) {
+        const record = state.failedRecord;
+        update({ result: 'saving', failedRecord: null });
+        persist(record);
+      }
+    },
+  };
+}

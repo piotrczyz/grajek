@@ -1,0 +1,288 @@
+import { useEffect, useRef, useState } from 'react';
+import { createIndexedDbProfileStore, type ProfileStore } from '../profile/index.ts';
+import {
+  HEARD,
+  liveTimes,
+  NO_PLAYING,
+  SAVE_AGAIN,
+  SAVE_FAILED,
+  savedMessage,
+  WAITING,
+  type PlaySessionStore,
+} from '../played-minutes/index.ts';
+import { useUnsavedWork } from '../pwa/index.ts';
+import {
+  AGAIN,
+  BACK,
+  CHOOSE_INSTRUMENT,
+  CHORD_LABEL,
+  FASTER,
+  KEY_DOWN,
+  KEY_LABEL,
+  KEY_UP,
+  MINUTES_NOT_COUNTED,
+  micOffMessage,
+  OPENING_MIC,
+  SAVING,
+  SLOWER,
+  STOP_LABEL,
+  STYLE_LABEL,
+  TEMPO_LABEL,
+  tempoLabel,
+  TITLE,
+} from './copy.ts';
+import { orderInstruments, type InstrumentChoice } from './instruments.ts';
+import { keyName, BPM_STEP, MAX_BPM, MAX_KEY, MIN_BPM, MIN_KEY } from './music/theory.ts';
+import { DEFAULT_PIECE, STYLES } from './repertoire/index.ts';
+import { startGraj, type GrajSession, type GrajState } from './session.ts';
+
+interface GrajScreenProps {
+  onBack: () => void;
+  profileStore?: ProfileStore;
+  store?: PlaySessionStore;
+  start?: typeof startGraj;
+}
+
+const bigButton =
+  'min-h-14 rounded-2xl border-2 border-white/40 bg-white/10 px-5 text-xl font-semibold disabled:opacity-40';
+const primaryButton =
+  'min-h-14 rounded-2xl bg-amber-300 px-6 text-2xl font-extrabold text-blue-950 disabled:opacity-40';
+const stepperButton =
+  'min-h-14 min-w-14 rounded-2xl border-2 border-white/40 bg-white/10 text-3xl font-extrabold disabled:opacity-40';
+
+function Stepper({
+  label,
+  value,
+  downLabel,
+  upLabel,
+  onDown,
+  onUp,
+  downDisabled,
+  upDisabled,
+}: {
+  label: string;
+  value: string;
+  downLabel: string;
+  upLabel: string;
+  onDown: () => void;
+  onUp: () => void;
+  downDisabled: boolean;
+  upDisabled: boolean;
+}) {
+  return (
+    <div role="group" aria-label={label} className="flex w-full items-center justify-between gap-3">
+      <button type="button" aria-label={downLabel} onClick={onDown} disabled={downDisabled} className={stepperButton}>
+        −
+      </button>
+      <div className="flex flex-col">
+        <span className="text-lg font-semibold">{label}</span>
+        <span data-testid={`${label}-value`} className="text-2xl font-extrabold">
+          {value}
+        </span>
+      </div>
+      <button type="button" aria-label={upLabel} onClick={onUp} disabled={upDisabled} className={stepperButton}>
+        +
+      </button>
+    </div>
+  );
+}
+
+/** Graj: choose an instrument, then play with the generated backing track while minutes are counted. */
+export function GrajScreen({ onBack, profileStore: injectedProfile, store, start = startGraj }: GrajScreenProps) {
+  const [profileStore] = useState(() => injectedProfile ?? createIndexedDbProfileStore());
+  const [profileInstruments, setProfileInstruments] = useState<string[]>([]);
+  const [session, setSession] = useState<GrajSession | null>(null);
+  const [view, setView] = useState<GrajState | null>(null);
+  const sessionRef = useRef<GrajSession | null>(null);
+
+  useUnsavedWork(view?.phase === 'playing');
+
+  useEffect(() => {
+    let active = true;
+    profileStore.load().then(
+      (profile) => {
+        if (active && profile) setProfileInstruments(profile.instruments.map((instrument) => instrument.name));
+      },
+      () => {}, // a failed load only loses the ordering
+    );
+    return () => {
+      active = false;
+    };
+  }, [profileStore]);
+
+  useEffect(() => {
+    if (!session) return;
+    return session.subscribe(setView);
+  }, [session]);
+
+  // Leaving the screen ends a running session: the sound stops and the microphone is released.
+  useEffect(
+    () => () => {
+      sessionRef.current?.stop();
+    },
+    [],
+  );
+
+  const onChoose = (choice: InstrumentChoice) => {
+    // Called inside the tap: the audio contexts need the gesture (iOS).
+    const started = start({ instrument: choice.name, store });
+    sessionRef.current = started;
+    setView(started.state());
+    setSession(started);
+  };
+
+  const reset = () => {
+    sessionRef.current?.stop();
+    sessionRef.current = null;
+    setSession(null);
+    setView(null);
+  };
+
+  if (!session || !view) {
+    return (
+      <section aria-labelledby="graj-title" className="flex w-full max-w-sm flex-col items-center gap-5">
+        <h1 id="graj-title" className="text-4xl font-extrabold">
+          {TITLE}
+        </h1>
+        <p className="text-2xl font-semibold">{CHOOSE_INSTRUMENT}</p>
+        <div className="grid w-full grid-cols-2 gap-3">
+          {orderInstruments(profileInstruments).map((choice) => (
+            <button
+              key={choice.label}
+              type="button"
+              onClick={() => onChoose(choice)}
+              className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl bg-amber-300 px-3 text-xl font-extrabold text-blue-950"
+            >
+              <span aria-hidden="true" className="text-4xl">
+                {choice.icon}
+              </span>
+              {choice.label}
+            </button>
+          ))}
+        </div>
+        <button type="button" onClick={onBack} className={bigButton}>
+          {BACK}
+        </button>
+      </section>
+    );
+  }
+
+  const ended = view.phase === 'ended';
+  const { settings } = view;
+  const micOff = view.mic === 'denied' || view.mic === 'unavailable' || view.mic === 'failed';
+
+  return (
+    <section aria-labelledby="graj-title" className="flex w-full max-w-sm flex-col items-center gap-4">
+      <h1 id="graj-title" className="text-2xl font-extrabold">
+        {TITLE}: {DEFAULT_PIECE.title}
+      </h1>
+      <p className="text-lg">{DEFAULT_PIECE.origin}</p>
+
+      {!ended && (
+        <>
+          <div className="flex flex-col items-center">
+            <span className="text-lg font-semibold">{CHORD_LABEL}</span>
+            <span data-testid="chord" className="text-7xl font-extrabold">
+              {view.chord ?? '…'}
+            </span>
+          </div>
+
+          <div role="radiogroup" aria-label={STYLE_LABEL} className="grid w-full grid-cols-3 gap-2">
+            {STYLES.map((style) => {
+              const selected = settings.styleId === style.id;
+              return (
+                <button
+                  key={style.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  onClick={() => session.setStyle(style.id)}
+                  className={`min-h-14 rounded-2xl border-2 px-2 text-xl font-semibold ${
+                    selected ? 'border-amber-300 bg-amber-300 text-blue-950' : 'border-white/40 bg-white/10'
+                  }`}
+                >
+                  {style.label}
+                </button>
+              );
+            })}
+          </div>
+
+          <Stepper
+            label={TEMPO_LABEL}
+            value={tempoLabel(settings.bpm)}
+            downLabel={SLOWER}
+            upLabel={FASTER}
+            onDown={() => session.setTempo(settings.bpm - BPM_STEP)}
+            onUp={() => session.setTempo(settings.bpm + BPM_STEP)}
+            downDisabled={settings.bpm <= MIN_BPM}
+            upDisabled={settings.bpm >= MAX_BPM}
+          />
+          <Stepper
+            label={KEY_LABEL}
+            value={keyName(settings.key)}
+            downLabel={KEY_DOWN}
+            upLabel={KEY_UP}
+            onDown={() => session.setKey(settings.key - 1)}
+            onUp={() => session.setKey(settings.key + 1)}
+            downDisabled={settings.key <= MIN_KEY}
+            upDisabled={settings.key >= MAX_KEY}
+          />
+
+          <div role="status" className="flex flex-col items-center gap-1">
+            {view.mic === 'pending' && <p className="text-xl">{OPENING_MIC}</p>}
+            {view.mic === 'listening' && (
+              <>
+                <p className="text-2xl font-extrabold">{view.heard ? HEARD : WAITING}</p>
+                <p className="text-xl">{liveTimes(view.playedMs, view.elapsedMs)}</p>
+              </>
+            )}
+            {micOff && <p className="text-xl">{micOffMessage(view.mic as 'denied' | 'unavailable' | 'failed')}</p>}
+          </div>
+
+          <button type="button" onClick={() => session.stop()} className={primaryButton}>
+            {STOP_LABEL}
+          </button>
+        </>
+      )}
+
+      {ended && (
+        <>
+          <div role="status" className="flex flex-col items-center gap-2 text-xl">
+            {view.result === 'saving' && <p>{SAVING}</p>}
+            {view.result === 'saved' && <p>{savedMessage(view.playedMs)}</p>}
+            {view.result === 'no-playing' && <p>{micOff ? MINUTES_NOT_COUNTED : NO_PLAYING}</p>}
+          </div>
+          {view.result === 'save-failed' && (
+            <>
+              <p role="alert" className="text-xl">
+                {SAVE_FAILED}
+              </p>
+              <button type="button" onClick={() => session.retrySave()} className={bigButton}>
+                {SAVE_AGAIN}
+              </button>
+            </>
+          )}
+          <button type="button" onClick={reset} className={primaryButton}>
+            {AGAIN}
+          </button>
+          <button type="button" onClick={onBack} className={bigButton}>
+            {BACK}
+          </button>
+        </>
+      )}
+
+      {!ended && (
+        <button
+          type="button"
+          onClick={() => {
+            reset();
+            onBack();
+          }}
+          className={bigButton}
+        >
+          {BACK}
+        </button>
+      )}
+    </section>
+  );
+}

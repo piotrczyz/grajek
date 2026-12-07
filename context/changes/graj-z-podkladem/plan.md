@@ -234,19 +234,19 @@ First sound is the product bar. The engine schedules its first note without awai
 
 ### Phase 2: Web Audio engine
 #### Automated
-- [x] 2.1 Engine tests (fake context and fake timer) pass: first event is scheduled within 0.2 s of `start()` on the fake clock and `start()` does not await `resume()`
-- [x] 2.2 Engine tests pass: tempo, style and key changes apply at the right boundary and nothing is rescheduled twice; the master gain is set once
-- [x] 2.3 Engine tests pass: `stop()` is idempotent, clears the timer and schedules nothing afterwards; chord callback follows the progression
-- [x] 2.4 `pnpm lint && pnpm typecheck` passes
+- [x] 2.1 Engine tests (fake context and fake timer) pass: first event is scheduled within 0.2 s of `start()` on the fake clock and `start()` does not await `resume()` — c608a4b
+- [x] 2.2 Engine tests pass: tempo, style and key changes apply at the right boundary and nothing is rescheduled twice; the master gain is set once — c608a4b
+- [x] 2.3 Engine tests pass: `stop()` is idempotent, clears the timer and schedules nothing afterwards; chord callback follows the progression — c608a4b
+- [x] 2.4 `pnpm lint && pnpm typecheck` passes — c608a4b
 #### Manual
 - [ ] 2.5 On a real phone each style sounds like a soft, steady backing and is not harsh or clipping at default volume
 
 ### Phase 3: Graj session and screen
 #### Automated
-- [ ] 3.1 Store tests pass: a session saved with `withBacking` and `instrument` reads back with them and `weekTotals` still sums it; a record without them is unaffected
-- [ ] 3.2 Session tests pass: backing starts before the listener; both contexts created before the first await; a refused mic leaves the backing playing with status `denied`; stop ends both once and saves once with `withBacking: true` and the instrument; no heard playing saves nothing; page hidden ends both; live setters reach the engine
-- [ ] 3.3 Screen tests pass: instrument tap starts the session, chord/style/tempo/key controls call the session, Stop shows the saved or no-playing message, unmount stops the session, instrument order puts profile instruments first
-- [ ] 3.4 `pnpm lint && pnpm typecheck` passes
+- [x] 3.1 Store tests pass: a session saved with `withBacking` and `instrument` reads back with them and `weekTotals` still sums it; a record without them is unaffected
+- [x] 3.2 Session tests pass: backing starts before the listener; both contexts created before the first await; a refused mic leaves the backing playing with status `denied`; stop ends both once and saves once with `withBacking: true` and the instrument; no heard playing saves nothing; page hidden ends both; live setters reach the engine
+- [x] 3.3 Screen tests pass: instrument tap starts the session, chord/style/tempo/key controls call the session, Stop shows the saved or no-playing message, unmount stops the session, instrument order puts profile instruments first
+- [x] 3.4 `pnpm lint && pnpm typecheck` passes
 #### Manual
 - [ ] 3.5 On a real phone with a real instrument and the speaker backing, the minutes counted for a stretch of silence with only the backing playing stay close to zero (first look at the T1 risk; not a pass/fail gate)
 
