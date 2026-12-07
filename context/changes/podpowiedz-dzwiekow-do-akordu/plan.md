@@ -146,8 +146,8 @@ Vitest for the pure core (table-driven over all 12 keys, instruments and qualiti
 
 ### Phase 3: End-to-end check and docs
 #### Automated
-- [x] 3.1 `pnpm test:e2e` passes (the new test, the other Graj specs, the practice-log specs and the `?spike=nuty` spec)
-- [x] 3.2 `pnpm build` passes
-- [x] 3.3 `pnpm test` passes
+- [x] 3.1 `pnpm test:e2e` passes (the new test, the other Graj specs, the practice-log specs and the `?spike=nuty` spec) — 692092f
+- [x] 3.2 `pnpm build` passes — 692092f
+- [x] 3.3 `pnpm test` passes — 692092f
 #### Manual
 - [ ] 3.4 A music teacher looks at three instruments on a real phone (a piano, a transposing wind and a drum) and confirms the shown notes are the ones they would suggest
