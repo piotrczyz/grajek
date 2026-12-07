@@ -2,7 +2,7 @@
 # Implementation Review: Razem w jednym pokoju (Together in one room)
 
 **Plan**: context/changes/razem-w-jednym-pokoju/plan.md   **Scope**: increment 1 (phases 1-4)   **Date**: 2026-12-07
-**Round**: 1   **Verdict**: NEEDS_ATTENTION   **Findings**: 5
+**Round**: 2   **Verdict**: APPROVED   **Findings**: 5
 **Base**: feat/graj-z-podkladem/1 (stacked)
 
 ## Verdicts
@@ -23,7 +23,7 @@
 - **Location**: src/together/roomCode.ts:93 (called during render at src/start/StartShell.tsx:51)
 - **Detail**: `parseRoomHash` calls `decodeURIComponent` unguarded. A hash such as `#razem/%` or `#razem/%E0%A4%A` throws `URIError` (verified: `decodeURIComponent('%')` throws). `StartShell` calls it during render and the app has no error boundary, so a bad or hand-edited link blanks the app, and a reload keeps doing it while the hash stays. No test covers it.
 - **Fix**: Wrap the decode in try/catch and return `null` (or the raw slice) on failure; add a `roomCode.test.ts` case for `#razem/%zz` and a `StartShell.test.tsx` case that the shell still renders Together with an empty code.
-- **Decision**: FIXED (9282649)
+- **Decision**: FIXED (9282649) - verified r2
 
 ### F2 - E2E waiting-view assertion can miss the short waiting window
 - **Severity**: WARNING
@@ -32,7 +32,7 @@
 - **Location**: e2e/razem.spec.ts:79
 - **Detail**: After both clicks, `first.getByTestId('waiting')` must contain "Wchodzimy za". The waiting phase lasts from the tap to the first sounding note: at least 0.3 s, at most one bar (about 2.3 s at 105 BPM). Playwright's poll interval plus click round-trips make a miss possible when the next bar line is close, so the spec can flake in CI. It passed here (25/25).
 - **Fix**: Do not depend on catching the waiting view after the click: assert it with a locator promise started before the click (`const waiting = expect(...).toContainText(...)` awaited with the playing check), or assert the countdown only on a unit level (already covered in `TogetherScreen.test.tsx`).
-- **Decision**: FIXED (9282649)
+- **Decision**: FIXED (9282649) - verified r2
 
 ### F3 - Late context start puts a phone permanently off the grid
 - **Severity**: WARNING
@@ -76,3 +76,7 @@ All planned files are present and match the contract (grid, roomCode, sequencer 
 - 4.4 Two or three real phones, same code, same beat and chord.
 - 4.5 No audible drift over a few minutes; note offsets for F4.
 - 4.6 iOS Safari: sound after the tap, countdown ends on the bar line (relates to F3).
+
+## Round 2
+Re-review of fix commit 9282649 (read `reviews/fix-r1.md` and the commit diff). F1: `parseRoomHash` now returns `null` on a malformed escape; `roomCode.test.ts` asserts `#razem/%`, `#razem/%zz`, `#razem/%E0%A4%A` give `null` (throw-asserting, red before per fix-r1) and `StartShell.test.tsx` asserts Together still renders with no code for `#razem/%zz`. F2: the `waiting` assertion is started before the clicks and awaited with both playing checks. F3-F5 untouched (ACCEPT); the fix stayed inside the files of the findings.
+Re-run: `vitest run src/together src/start` 67/67 passed; `pnpm lint` and `pnpm typecheck` clean; e2e (razem and graj specs plus the rest of the suite) 25/25 passed through a temporary Playwright config outside the repo on port 4311 (deleted afterwards, not committed). Full unit suite not re-run: `fix-r1.md` records 831/831 against the round-1 baseline of 829. Red-first proof not repeated (recorded by the implementer).

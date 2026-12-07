@@ -5,7 +5,7 @@
 **Your decision is needed on:**
 - Together only leads for now, as you asked: it does not listen. Phone clocks decide the shared start, so please try it on 2-3 real phones and tell us whether the beat stays together; that tells us if a time server is needed later.
 
-**Status:** Not ready: a damaged room link can blank the app; this is being fixed before the preview check.
+**Status:** Ready to merge once you have checked the preview.
 
 ## QA brief (for the preview check)
 - **Applies to browser QA:** yes
