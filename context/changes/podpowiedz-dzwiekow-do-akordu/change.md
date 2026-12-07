@@ -1,7 +1,7 @@
 ---
 change_id: podpowiedz-dzwiekow-do-akordu
 title: Notes that fit the current chord, for the player's instrument
-status: new
+status: planned
 created: 2026-12-07
 updated: 2026-12-07
 archived_at: null
