@@ -50,7 +50,7 @@ Minutes in Graj reuse `startListening` and `createIndexedDbPlaySessionStore` fro
 
 | # | Name | Phases | Depends on | User-visible | Status | PR |
 |---|---|---|---|---|---|---|
-| 1 | Graj: start screen and backing track | 1-4 | — | yes | pending | — |
+| 1 | Graj: start screen and backing track | 1-4 | — | yes | in-progress | — |
 
 ## Critical Implementation Details
 
