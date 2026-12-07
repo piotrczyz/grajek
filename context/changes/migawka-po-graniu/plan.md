@@ -203,9 +203,9 @@ None. The `snapshot` field is optional on an existing store; an older build igno
 
 ### Phase 4: Snapshot card, end-to-end check and docs
 #### Automated
-- [x] 4.1 `pnpm vitest run src/snapshot src/graj` passes, covering: the card shows the program note, every row of a described, an uncertain and a minutes-only snapshot, and the wake lock request and release; the ended Graj screen shows the card, keeps the retry button on a failed save, and hides the card without a snapshot
-- [x] 4.2 `pnpm test && pnpm lint && pnpm typecheck && pnpm build` pass
-- [x] 4.3 `pnpm test:e2e` passes in full, including the two new snapshot tests, the practice-log specs and the `?spike=nuty` spec
+- [x] 4.1 `pnpm vitest run src/snapshot src/graj` passes, covering: the card shows the program note, every row of a described, an uncertain and a minutes-only snapshot, and the wake lock request and release; the ended Graj screen shows the card, keeps the retry button on a failed save, and hides the card without a snapshot — 2d82ef0
+- [x] 4.2 `pnpm test && pnpm lint && pnpm typecheck && pnpm build` pass — 2d82ef0
+- [x] 4.3 `pnpm test:e2e` passes in full, including the two new snapshot tests, the practice-log specs and the `?spike=nuty` spec — 2d82ef0
 #### Manual
 - [ ] 4.4 On a real phone propped on a music stand about a metre away, the snapshot can be read without holding the phone and the screen stays on for at least a minute
 - [ ] 4.5 Playing a one-note instrument along with the backing in a quiet room gives a notes line that matches what was played; with the phone far away or in noise the snapshot says it could not recognise (evidence for T2)
