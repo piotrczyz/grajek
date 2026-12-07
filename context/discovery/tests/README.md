@@ -4,14 +4,14 @@ One card per test, each runnable as written. Source: section 8 of [master-plan-v
 
 | Card | Test | Question in one line | Needs (roadmap) |
 |---|---|---|---|
-| [F1](F1-playing-with-a-backing-track.md) | Playing with a backing track | Do people play more with a backing track and note suggestions than without Grajek? | F-01, F-02, S-01, S-02 |
+| [F1](F1-playing-with-a-backing-track.md) | Playing with a backing track | Do people play more with a backing track and note suggestions than without Grajek? | F-01, S-01, S-02 |
 | [F2](F2-snapshot-after-playing.md) | Snapshot | Does a snapshot make people want to play again, and does a model add anything over rules? | S-04, S-10 |
 | [F3](F3-overdub.md) | Overdub | Do groups finish recording tracks to a shared backing track and ask for another piece? | S-06, S-07 |
 | [F4](F4-together-in-one-room.md) | Together in one room | Does the mode have to listen, or is shared tempo and chords enough? | S-08 |
 | [N1](N1-teacher-tool.md) | Teacher tool | Does seeing students' progress help a teacher in their work? | O1 first |
 | [N2](N2-parent-view.md) | Parent view | Do parents open a weekly summary, without children playing under pressure? | O1 first, F1 |
-| [T1](T1-backing-track-and-microphone.md) | Backing track and microphone together | Is the installable web app enough, or is a native wrapper or module needed? | F-02, S-01 |
-| [T2](T2-recognizing-notes-in-free-playing.md) | Recognizing notes in free playing | Per instrument: is the description of a session true? | F-02, S-04 |
+| [T1](T1-backing-track-and-microphone.md) | Backing track and microphone together | Is the installable web app enough, or is a native wrapper or module needed? | F-01, S-01 |
+| [T2](T2-recognizing-notes-in-free-playing.md) | Recognizing notes in free playing | Per instrument: is the description of a session true? | F-01, S-04 |
 | [O1](O1-legal-consultation.md) | Legal consultation and documents | What must be settled before a child's data reaches a server? | none |
 
 The questions for the lawyer are in [O1-questions-for-the-lawyer.md](O1-questions-for-the-lawyer.md).

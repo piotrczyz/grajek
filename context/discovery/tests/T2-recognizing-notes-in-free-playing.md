@@ -1,6 +1,6 @@
 # T2 — Recognizing notes in free playing, instrument by instrument
 
-Stage 1. Successor of the earlier accuracy test W1. Source: [master-plan-v0.2.md](../wizja-2/master-plan-v0.2.md) section 8, T2 and section 4; [research-natywna-vs-pwa.md](../wizja-2/research-natywna-vs-pwa.md) section 5.1. Needs played minutes and the note description of a snapshot (slices F-02, S-04).
+Stage 1. Successor of the earlier accuracy test W1. Source: [master-plan-v0.2.md](../wizja-2/master-plan-v0.2.md) section 8, T2 and section 4; [research-natywna-vs-pwa.md](../wizja-2/research-natywna-vs-pwa.md) section 5.1. Needs played minutes and the note description of a snapshot (slices F-01, S-04).
 
 ## Question
 
