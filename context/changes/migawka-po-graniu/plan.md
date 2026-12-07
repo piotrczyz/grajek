@@ -192,14 +192,14 @@ None. The `snapshot` field is optional on an existing store; an older build igno
 
 ### Phase 2: Snapshot assembly and wording
 #### Automated
-- [x] 2.1 `pnpm vitest run src/snapshot` passes, covering: tempo trail with several changes and short blips; change facts with and without a previous snapshot, with a described and an uncertain side; each suggestion rule and their order; builder for a chord instrument, an uncertain and a described session; the copy test over a grid of snapshots finds no judging or colour words and always contains the program marker
-- [x] 2.2 `pnpm typecheck && pnpm lint` pass
+- [x] 2.1 `pnpm vitest run src/snapshot` passes, covering: tempo trail with several changes and short blips; change facts with and without a previous snapshot, with a described and an uncertain side; each suggestion rule and their order; builder for a chord instrument, an uncertain and a described session; the copy test over a grid of snapshots finds no judging or colour words and always contains the program marker — 0848737
+- [x] 2.2 `pnpm typecheck && pnpm lint` pass — 0848737
 
 ### Phase 3: Wiring into the session and the store
 #### Automated
-- [ ] 3.1 `pnpm vitest run src/played-minutes src/graj` passes, covering: `onFrame` per poll and silence after stop; snapshot field round-trip and unchanged records without it; the lookup (same instrument, older only, skips no-snapshot and other versions, newest wins); session ends with a snapshot, with a failing lookup, with a throwing builder, with a failed save and retry, and with no playing
-- [ ] 3.2 `pnpm test` passes in full
-- [ ] 3.3 `pnpm typecheck && pnpm lint` pass
+- [x] 3.1 `pnpm vitest run src/played-minutes src/graj` passes, covering: `onFrame` per poll and silence after stop; snapshot field round-trip and unchanged records without it; the lookup (same instrument, older only, skips no-snapshot and other versions, newest wins); session ends with a snapshot, with a failing lookup, with a throwing builder, with a failed save and retry, and with no playing
+- [x] 3.2 `pnpm test` passes in full
+- [x] 3.3 `pnpm typecheck && pnpm lint` pass
 
 ### Phase 4: Snapshot card, end-to-end check and docs
 #### Automated

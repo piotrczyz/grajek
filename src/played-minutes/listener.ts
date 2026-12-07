@@ -10,6 +10,7 @@ import { PitchDetector } from 'pitchy';
 import { createAudioContext, MicError, openMic, type Mic } from '../spike-nuty/audio/mic.ts';
 import { dayKey } from '../practice/week.ts';
 import { createPlayedCounter } from './counter.ts';
+import type { HeardFrame } from './heard.ts';
 
 export { MicError, type MicErrorKind } from '../spike-nuty/audio/mic.ts';
 
@@ -61,6 +62,12 @@ export interface ListenerDeps {
   onPageHidden: (cb: () => void) => () => void;
   /** Best-effort screen wake lock; resolves to null when unsupported or refused. */
   requestWakeLock: () => Promise<WakeLockHandle | null>;
+  /**
+   * Optional: called once per poll with the frame and whether the heard gate
+   * accepted it, right after the counter. Never called after the session
+   * finalized. Nothing is stored here; the caller decides what to keep.
+   */
+  onFrame?: (frame: HeardFrame, heard: boolean) => void;
 }
 
 function defaultOnPageHidden(cb: () => void): () => void {
@@ -155,13 +162,15 @@ export async function startListening(deps: Partial<ListenerDeps> = {}): Promise<
   const poll = () => {
     analyser.getFloatTimeDomainData(buffer);
     const [hz, clarity] = detector.findPitch(buffer, ctx.sampleRate);
-    const result = counter.push({
+    const frame: HeardFrame = {
       timeMs: d.now().getTime() - startMs,
       hz: Number.isFinite(hz) && hz > 0 ? hz : null,
       clarity: Number.isFinite(clarity) ? clarity : 0,
       levelDb: levelDbOf(buffer),
-    });
+    };
+    const result = counter.push(frame);
     playing = result.playing;
+    if (!finished) d.onFrame?.(frame, result.heard);
     emit();
   };
 

@@ -214,4 +214,34 @@ describe('startListening', () => {
     r.tick(3);
     expect(cb).not.toHaveBeenCalled();
   });
+
+  it('calls onFrame once per poll with the frame and the heard verdict, and not after stop', async () => {
+    const r = rig();
+    const onFrame = vi.fn();
+    const listening = await startListening({ ...r.deps, onFrame });
+    r.setSignal(SILENCE);
+    r.tick(3);
+    expect(onFrame).toHaveBeenCalledTimes(3);
+    expect(onFrame.mock.calls[0][0]).toMatchObject({ timeMs: 20, hz: null, clarity: 0 });
+    expect(onFrame.mock.calls.every(([, heard]) => heard === false)).toBe(true);
+
+    r.setSignal(TONE);
+    r.tick(2);
+    expect(onFrame).toHaveBeenCalledTimes(5);
+    const [frame, heard] = onFrame.mock.calls[4];
+    expect(heard).toBe(true);
+    expect(frame.hz).toBe(440);
+    expect(frame.timeMs).toBe(100);
+    expect(frame.levelDb).toBeCloseTo(-20, 0);
+
+    listening.stop();
+    r.tick(5);
+    expect(onFrame).toHaveBeenCalledTimes(5);
+  });
+
+  it('works without onFrame', async () => {
+    const r = rig();
+    await startListening(r.deps);
+    expect(() => r.tick(3)).not.toThrow();
+  });
 });

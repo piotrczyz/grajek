@@ -16,6 +16,7 @@ function baseState(over: Partial<GrajState> = {}): GrajState {
     settings: { styleId: 'pop', bpm: 100, key: 0 },
     result: null,
     failedRecord: null,
+    snapshot: null,
     ...over,
   };
 }

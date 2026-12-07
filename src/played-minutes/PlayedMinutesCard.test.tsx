@@ -86,7 +86,7 @@ describe('PlayedMinutesCard', () => {
 
   it('does not render when the totals cannot be loaded', async () => {
     const weekTotals = vi.fn(() => Promise.reject(new Error('no db')));
-    const store: PlaySessionStore = { save: vi.fn(), weekTotals };
+    const store: PlaySessionStore = { save: vi.fn(), weekTotals, previousSnapshotSession: vi.fn(() => Promise.resolve(null)) };
     const { container } = renderCard(store, vi.fn());
     await waitFor(() => expect(weekTotals).toHaveBeenCalled());
     await act(async () => {});
