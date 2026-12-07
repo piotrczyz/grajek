@@ -131,16 +131,16 @@ Vitest for the pure core (table-driven over all 12 keys, instruments and qualiti
 
 ### Phase 1: Hint logic and data
 #### Automated
-- [x] 1.1 `pnpm exec vitest run src/graj/hints src/graj/music` passes: the cases above, a table test that every transposition entry gives `writtenRoot = (soundingRoot + semitones) mod 12` for all 12 keys, and every key and quality yields tones that are the chord's own pitch classes in the written key
-- [x] 1.2 Every written spelling of a diatonic chord uses each letter at most once per chord (no "Fis" and "Ges" in one chord) for all 12 keys, all instruments of the table and all three qualities
-- [x] 1.3 `pnpm lint && pnpm typecheck` passes
+- [x] 1.1 `pnpm exec vitest run src/graj/hints src/graj/music` passes: the cases above, a table test that every transposition entry gives `writtenRoot = (soundingRoot + semitones) mod 12` for all 12 keys, and every key and quality yields tones that are the chord's own pitch classes in the written key — 3940367
+- [x] 1.2 Every written spelling of a diatonic chord uses each letter at most once per chord (no "Fis" and "Ges" in one chord) for all 12 keys, all instruments of the table and all three qualities — 3940367
+- [x] 1.3 `pnpm lint && pnpm typecheck` passes — 3940367
 #### Manual
 - [ ] 1.4 A trumpet or clarinet player (or a teacher) agrees the written notes in the cases above are the notes they would read
 
 ### Phase 2: Session state and screen panel
 #### Automated
-- [ ] 2.1 `pnpm exec vitest run src/graj` passes: session test (hint present after the first chord, follows a chord change, follows a key change, uses the session instrument), screen tests (tones and extras rendered, key line only for a transposed instrument, drum and unknown-instrument lines, panel absent after Stop, no wording that judges notes)
-- [ ] 2.2 `pnpm lint && pnpm typecheck` passes
+- [x] 2.1 `pnpm exec vitest run src/graj` passes: session test (hint present after the first chord, follows a chord change, follows a key change, uses the session instrument), screen tests (tones and extras rendered, key line only for a transposed instrument, drum and unknown-instrument lines, panel absent after Stop, no wording that judges notes)
+- [x] 2.2 `pnpm lint && pnpm typecheck` passes
 #### Manual
 - [ ] 2.3 On a phone the panel is readable at arm's length and does not push the Stop button off the first screen height on a 360 px wide viewport
 

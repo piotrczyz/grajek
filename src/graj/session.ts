@@ -25,6 +25,7 @@ import {
 } from '../played-minutes/index.ts';
 import { createBackingEngine, type BackingEngine } from './audio/engine.ts';
 import type { BackingContext } from './audio/voices.ts';
+import { chordHint, type ChordHint } from './hints/index.ts';
 import { clampKey, clampTempo } from './music/theory.ts';
 import type { Settings } from './music/sequencer.ts';
 import { DEFAULT_STYLE_ID, findStyle } from './repertoire/index.ts';
@@ -36,6 +37,8 @@ export interface GrajState {
   phase: 'playing' | 'ended';
   /** Name of the chord sounding now (`null` before the first one). */
   chord: string | null;
+  /** Notes that fit the chord, written for the instrument (`null` before the first chord). */
+  hint: ChordHint | null;
   /** An instrument is heard right now. */
   heard: boolean;
   playedMs: number;
@@ -126,6 +129,7 @@ export function startGraj(given: Pick<GrajDeps, 'instrument'> & Partial<GrajDeps
   let state: GrajState = {
     phase: 'playing',
     chord: null,
+    hint: null,
     heard: false,
     playedMs: 0,
     elapsedMs: 0,
@@ -149,7 +153,7 @@ export function startGraj(given: Pick<GrajDeps, 'instrument'> & Partial<GrajDeps
     emit();
   };
 
-  cleanups.push(engine.onChord((chord) => update({ chord: chord.name })));
+  cleanups.push(engine.onChord((chord) => update({ chord: chord.name, hint: chordHint(chord, d.instrument) })));
 
   const persist = (record: PlaySession) => {
     store ??= createIndexedDbPlaySessionStore();

@@ -19,6 +19,19 @@ export const OPENING_MIC = 'Włączam mikrofon…';
 export const SAVING = 'Zapisuję…';
 export const MINUTES_NOT_COUNTED = 'Minuty nie były liczone, bo nie było mikrofonu.';
 
+export const HINT_HEADING = 'Dźwięki do tego akordu';
+export const HINT_TONES_LABEL = 'Najlepiej pasują';
+export const HINT_EXTRAS_LABEL = 'Pasują też';
+export const HINT_UNPITCHED = 'Perkusja nie ma wysokości dźwięków: do każdego akordu pasuje dowolny rytm.';
+export const HINT_UNKNOWN = 'Nie znam zapisu dla tego instrumentu, więc dźwięki są takie, jak brzmią (zapis koncertowy).';
+export const HINT_NO_WRONG = 'To tylko podpowiedzi: graj, co lubisz, każdy dźwięk jest w porządku.';
+
+/** "Zapis dla instrumentu Trąbka (strój B): D-dur"; shown only for a transposing instrument. */
+export function hintKeyLine(instrument: string, writtenKey: string, tuning?: string): string {
+  const tuned = tuning ? ` (${tuning})` : '';
+  return `Zapis dla instrumentu ${instrument}${tuned}: ${writtenKey}`;
+}
+
 export const tempoLabel = (bpm: number) => `${bpm} BPM`;
 
 /** Why minutes are not counted while the music plays. */
