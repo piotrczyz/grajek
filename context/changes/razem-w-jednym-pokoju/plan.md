@@ -196,18 +196,18 @@ The scheduler is the existing lookahead loop; `resync` runs only after a stall. 
 
 ### Phase 2: Together session (no microphone)
 #### Automated
-- [x] 2.1 Session tests pass: one context created and resumed before the first await; start at the next bar line at least 0.3 s ahead and only once the context runs; two sessions with different audio-clock origins schedule the same chord at the same wall-clock time; no setters
-- [x] 2.2 Session tests pass: lag calls `resync` onto a bar line; `stop`, hidden page and engine error end once and close the context; nothing scheduled after `stop`
-- [x] 2.3 A whole session calls neither `getUserMedia` nor `fetch`
-- [x] 2.4 `pnpm lint && pnpm typecheck` passes
+- [x] 2.1 Session tests pass: one context created and resumed before the first await; start at the next bar line at least 0.3 s ahead and only once the context runs; two sessions with different audio-clock origins schedule the same chord at the same wall-clock time; no setters — a7458e5
+- [x] 2.2 Session tests pass: lag calls `resync` onto a bar line; `stop`, hidden page and engine error end once and close the context; nothing scheduled after `stop` — a7458e5
+- [x] 2.3 A whole session calls neither `getUserMedia` nor `fetch` — a7458e5
+- [x] 2.4 `pnpm lint && pnpm typecheck` passes — a7458e5
 #### Manual
 
 ### Phase 3: Together screen, route and start-screen entry
 #### Automated
-- [ ] 3.1 Screen tests pass: code follows the settings, a typed valid code makes the settings read-only and equal, an invalid code shows the message, Start calls the session once, waiting, playing and ended views, unmount stops, nothing changes the settings while playing
-- [ ] 3.2 Route and shell tests pass: `#razem` and `#razem/CODE` open Together with the code, Razem enabled and one "wkrótce" left, unknown hash is the start screen, `#graj` and `#dziennik` unchanged
-- [ ] 3.3 `pnpm test` (full unit suite) passes
-- [ ] 3.4 `pnpm lint && pnpm typecheck && pnpm build` passes
+- [x] 3.1 Screen tests pass: code follows the settings, a typed valid code makes the settings read-only and equal, an invalid code shows the message, Start calls the session once, waiting, playing and ended views, unmount stops, nothing changes the settings while playing
+- [x] 3.2 Route and shell tests pass: `#razem` and `#razem/CODE` open Together with the code, Razem enabled and one "wkrótce" left, unknown hash is the start screen, `#graj` and `#dziennik` unchanged
+- [x] 3.3 `pnpm test` (full unit suite) passes
+- [x] 3.4 `pnpm lint && pnpm typecheck && pnpm build` passes
 #### Manual
 
 ### Phase 4: End-to-end checks, README and the room test
