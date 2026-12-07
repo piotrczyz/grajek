@@ -225,11 +225,11 @@ First sound is the product bar. The engine schedules its first note without awai
 
 ### Phase 1: Repertoire data and pure sequencer
 #### Automated
-- [ ] 1.1 Repertoire data tests pass: ids unique, 3 styles, one piece, bar lengths match the meter, every style defines a pad voice
-- [ ] 1.2 Theory tests pass: transposition, voicing window for all 12 keys, chord and key names, tempo and key clamping
-- [ ] 1.3 Sequencer tests pass: events per step, looping over the progression, chord at a step, key change applies from the next bar
-- [ ] 1.4 Backing level test passes: in every style and every key no step of the loop is silent and loudest/quietest loudness is at most 2
-- [ ] 1.5 `pnpm lint && pnpm typecheck` passes
+- [x] 1.1 Repertoire data tests pass: ids unique, 3 styles, one piece, bar lengths match the meter, every style defines a pad voice
+- [x] 1.2 Theory tests pass: transposition, voicing window for all 12 keys, chord and key names, tempo and key clamping
+- [x] 1.3 Sequencer tests pass: events per step, looping over the progression, chord at a step, key change applies from the next bar
+- [x] 1.4 Backing level test passes: in every style and every key no step of the loop is silent and loudest/quietest loudness is at most 2
+- [x] 1.5 `pnpm lint && pnpm typecheck` passes
 #### Manual
 
 ### Phase 2: Web Audio engine
