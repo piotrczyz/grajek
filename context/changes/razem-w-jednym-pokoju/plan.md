@@ -49,7 +49,7 @@ The wall clock is read once, when the context is running, to map a target epoch 
 
 | # | Name | Phases | Depends on | User-visible | Status | PR |
 |---|---|---|---|---|---|---|
-| 1 | Together: shared start, tempo and chords in one room | 1-4 | — | yes | pending | — |
+| 1 | Together: shared start, tempo and chords in one room | 1-4 | — | yes | in-progress | — |
 
 (The increment is stacked on S-01's branch `feat/graj-z-podkladem/1` by the orchestrator, not by `Depends on`: S-01 is a different change.)
 
