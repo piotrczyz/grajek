@@ -23,7 +23,7 @@
 - **Location**: src/together/roomCode.ts:93 (called during render at src/start/StartShell.tsx:51)
 - **Detail**: `parseRoomHash` calls `decodeURIComponent` unguarded. A hash such as `#razem/%` or `#razem/%E0%A4%A` throws `URIError` (verified: `decodeURIComponent('%')` throws). `StartShell` calls it during render and the app has no error boundary, so a bad or hand-edited link blanks the app, and a reload keeps doing it while the hash stays. No test covers it.
 - **Fix**: Wrap the decode in try/catch and return `null` (or the raw slice) on failure; add a `roomCode.test.ts` case for `#razem/%zz` and a `StartShell.test.tsx` case that the shell still renders Together with an empty code.
-- **Decision**: FIX - one unambiguous fix, real crash on a shareable link.
+- **Decision**: FIXED (SHA)
 
 ### F2 - E2E waiting-view assertion can miss the short waiting window
 - **Severity**: WARNING
@@ -32,7 +32,7 @@
 - **Location**: e2e/razem.spec.ts:79
 - **Detail**: After both clicks, `first.getByTestId('waiting')` must contain "Wchodzimy za". The waiting phase lasts from the tap to the first sounding note: at least 0.3 s, at most one bar (about 2.3 s at 105 BPM). Playwright's poll interval plus click round-trips make a miss possible when the next bar line is close, so the spec can flake in CI. It passed here (25/25).
 - **Fix**: Do not depend on catching the waiting view after the click: assert it with a locator promise started before the click (`const waiting = expect(...).toContainText(...)` awaited with the playing check), or assert the countdown only on a unit level (already covered in `TogetherScreen.test.tsx`).
-- **Decision**: FIX - flaky test is a CI cost; fix is local to the spec.
+- **Decision**: FIXED (SHA)
 
 ### F3 - Late context start puts a phone permanently off the grid
 - **Severity**: WARNING

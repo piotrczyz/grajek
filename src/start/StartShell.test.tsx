@@ -89,6 +89,13 @@ describe('Razem', () => {
     expect(screen.getByTestId('initial-code')).toHaveTextContent('K7QM');
   });
 
+  it('still renders Together with no code when the room link is malformed', () => {
+    window.location.hash = '#razem/%zz';
+    render(<StartShell practiceStore={practiceStore()} />);
+    expect(screen.getByRole('heading', { name: 'Ekran Razem' })).toBeInTheDocument();
+    expect(screen.getByTestId('initial-code')).toHaveTextContent('brak');
+  });
+
   it('hands a code to Together that was opened after the shell was already on Together', () => {
     window.location.hash = '#razem';
     render(<StartShell practiceStore={practiceStore()} />);

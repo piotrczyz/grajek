@@ -113,4 +113,10 @@ describe('room hash', () => {
     expect(parseRoomHash('#graj/K7QM')).toBeNull();
     expect(parseRoomHash('')).toBeNull();
   });
+
+  it('treats a malformed percent-escape as no code instead of throwing', () => {
+    expect(parseRoomHash('#razem/%')).toBeNull();
+    expect(parseRoomHash('#razem/%zz')).toBeNull();
+    expect(parseRoomHash('#razem/%E0%A4%A')).toBeNull();
+  });
 });

@@ -87,9 +87,15 @@ export function roomLink(code: string): string {
   return `${HASH_PREFIX}/${code}`;
 }
 
-/** The code part of `#razem/<code>`, or `null` when the hash has none. */
+/** The code part of `#razem/<code>`, or `null` when the hash has none or cannot be decoded. */
 export function parseRoomHash(hash: string): string | null {
   if (!hash.startsWith(`${HASH_PREFIX}/`)) return null;
-  const code = decodeURIComponent(hash.slice(HASH_PREFIX.length + 1)).trim();
+  let code: string;
+  try {
+    code = decodeURIComponent(hash.slice(HASH_PREFIX.length + 1)).trim();
+  } catch {
+    // A hand-edited or truncated link (`#razem/%`) is the same as no code.
+    return null;
+  }
   return code === '' ? null : code;
 }

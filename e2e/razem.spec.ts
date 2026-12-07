@@ -75,9 +75,11 @@ test('two phones open the same room, both play, and neither uses the microphone 
   const requests: string[] = [];
   for (const page of [first, second]) page.on('request', (request) => requests.push(request.url()));
 
+  // The waiting view lasts from the tap to the first note (0.3 s to one bar): start polling for it
+  // before the click instead of hoping to catch it afterwards.
+  const waitingShown = expect(first.getByTestId('waiting')).toContainText('Wchodzimy za');
   await Promise.all([first.getByRole('button', { name: 'Graj razem' }).click(), second.getByRole('button', { name: 'Graj razem' }).click()]);
-  await expect(first.getByTestId('waiting')).toContainText('Wchodzimy za');
-  await Promise.all([expectPlaying(first), expectPlaying(second)]);
+  await Promise.all([waitingShown, expectPlaying(first), expectPlaying(second)]);
 
   expect(requests).toEqual([]);
   for (const page of [first, second]) {
