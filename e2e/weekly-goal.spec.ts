@@ -7,7 +7,7 @@ const goalStatus = (page: Page) => page.getByRole('region', { name: 'Cel tygodni
 
 test('the weekly goal shows progress after a log and survives an offline reload', async ({ page, context }) => {
   await page.clock.setFixedTime(WEDNESDAY);
-  await page.goto('./');
+  await page.goto('./#dziennik');
 
   await page.getByLabel('Jak masz na imię? Może być pseudonim.').fill('Ola');
   await page.getByRole('radio', { name: 'Gitara' }).click();

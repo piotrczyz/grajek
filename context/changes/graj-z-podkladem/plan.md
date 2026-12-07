@@ -243,21 +243,21 @@ First sound is the product bar. The engine schedules its first note without awai
 
 ### Phase 3: Graj session and screen
 #### Automated
-- [x] 3.1 Store tests pass: a session saved with `withBacking` and `instrument` reads back with them and `weekTotals` still sums it; a record without them is unaffected
-- [x] 3.2 Session tests pass: backing starts before the listener; both contexts created before the first await; a refused mic leaves the backing playing with status `denied`; stop ends both once and saves once with `withBacking: true` and the instrument; no heard playing saves nothing; page hidden ends both; live setters reach the engine
-- [x] 3.3 Screen tests pass: instrument tap starts the session, chord/style/tempo/key controls call the session, Stop shows the saved or no-playing message, unmount stops the session, instrument order puts profile instruments first
-- [x] 3.4 `pnpm lint && pnpm typecheck` passes
+- [x] 3.1 Store tests pass: a session saved with `withBacking` and `instrument` reads back with them and `weekTotals` still sums it; a record without them is unaffected — b6165c4
+- [x] 3.2 Session tests pass: backing starts before the listener; both contexts created before the first await; a refused mic leaves the backing playing with status `denied`; stop ends both once and saves once with `withBacking: true` and the instrument; no heard playing saves nothing; page hidden ends both; live setters reach the engine — b6165c4
+- [x] 3.3 Screen tests pass: instrument tap starts the session, chord/style/tempo/key controls call the session, Stop shows the saved or no-playing message, unmount stops the session, instrument order puts profile instruments first — b6165c4
+- [x] 3.4 `pnpm lint && pnpm typecheck` passes — b6165c4
 #### Manual
 - [ ] 3.5 On a real phone with a real instrument and the speaker backing, the minutes counted for a stretch of silence with only the backing playing stay close to zero (first look at the T1 risk; not a pass/fail gate)
 
 ### Phase 4: Start screen, routing and end-to-end checks
 #### Automated
-- [ ] 4.1 Route and start screen tests pass: hash parsing, three entries (two disabled), log link, shell switches views and back
-- [ ] 4.2 `App` and push worker tests pass with the new `onHome` button and the `#dziennik` notification target
-- [ ] 4.3 `pnpm test` (full unit suite) passes
-- [ ] 4.4 `pnpm lint && pnpm typecheck && pnpm build` passes
-- [ ] 4.5 `pnpm test:e2e` (all existing specs on `./#dziennik`, the spike spec, the new `graj.spec.ts`) passes
-- [ ] 4.6 `graj.spec.ts` first-sound check: backing running within 12 s of page load under 4x CPU throttling
+- [x] 4.1 Route and start screen tests pass: hash parsing, three entries (two disabled), log link, shell switches views and back
+- [x] 4.2 `App` and push worker tests pass with the new `onHome` button and the `#dziennik` notification target
+- [x] 4.3 `pnpm test` (full unit suite) passes
+- [x] 4.4 `pnpm lint && pnpm typecheck && pnpm build` passes
+- [x] 4.5 `pnpm test:e2e` (all existing specs on `./#dziennik`, the spike spec, the new `graj.spec.ts`) passes
+- [x] 4.6 `graj.spec.ts` first-sound check: backing running within 12 s of page load under 4x CPU throttling
 #### Manual
 - [ ] 4.7 On a real phone the whole path (open the app, Graj, instrument, first sound) takes a dozen seconds or less and the start screen is readable at arm's length
 - [ ] 4.8 The installed app (home-screen icon) opens the start screen and the practice log is one tap away

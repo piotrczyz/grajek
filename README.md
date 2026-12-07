@@ -6,9 +6,17 @@ iOS) and works without internet. All practice data stays on the device; the
 only server part is an anonymous registry for push notifications (see
 [Notifications backend](#notifications-backend)).
 
-This repository currently holds the app skeleton: a Polish welcome screen, the
+This repository currently holds the app skeleton: a Polish start screen
+(`src/start/`: Graj, Dograj się and Razem, the last two shown as "wkrótce", plus a link
+to the practice log), Graj (`src/graj/`: a backing track the app generates from chords
+with Web Audio, no files and no network, with style, tempo and key controls and the
+microphone minutes counter running alongside), the practice log behind `#dziennik`, the
 on-device storage contract (`src/storage/`), the offline-capable static build and
 anonymous push registration with a test notification (`src/push/`, `functions/`).
+
+The Graj repertoire is plain data: the starter piece (chords by scale degree) is in
+`src/graj/repertoire/pieces.ts` and the styles (per-voice step patterns) in
+`src/graj/repertoire/styles.ts`; swapping or adding a piece or style edits only those two files.
 
 ## Prerequisites
 

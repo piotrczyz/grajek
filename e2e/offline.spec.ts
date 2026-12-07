@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('reloading without network still shows the welcome screen', async ({ page, context }) => {
-  await page.goto('./');
+  await page.goto('./#dziennik');
   await expect(page.getByRole('heading', { level: 1, name: 'Grajek' })).toBeVisible();
 
   // Wait until the service worker is active, then make sure it controls this page.

@@ -17,7 +17,7 @@ test('returning to the foreground asks the browser for a new service worker', as
     };
   });
 
-  await page.goto('./');
+  await page.goto('./#dziennik');
   await expect(page.getByRole('heading', { level: 1, name: 'Grajek' })).toBeVisible();
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;

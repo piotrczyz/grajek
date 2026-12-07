@@ -7,7 +7,7 @@ const expectProfile = async (page: Page) => {
 };
 
 test('the profile survives a reload, online and offline', async ({ page, context }) => {
-  await page.goto('./');
+  await page.goto('./#dziennik');
 
   await page.getByLabel('Jak masz na imię? Może być pseudonim.').fill('Ola');
   await page.getByRole('radio', { name: 'Gitara' }).click();

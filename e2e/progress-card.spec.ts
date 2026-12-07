@@ -8,7 +8,7 @@ declare global {
 
 /** Creates a profile, checks the card button is absent, logs one practice and goes offline. */
 async function logPracticeOffline(page: Page, setOffline: (offline: boolean) => Promise<void>) {
-  await page.goto('./');
+  await page.goto('./#dziennik');
   await page.getByLabel('Jak masz na imię? Może być pseudonim.').fill('Ola');
   await page.getByRole('radio', { name: 'Gitara' }).click();
   await page.getByRole('button', { name: 'Gotowe' }).click();
