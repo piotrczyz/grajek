@@ -225,19 +225,19 @@ First sound is the product bar. The engine schedules its first note without awai
 
 ### Phase 1: Repertoire data and pure sequencer
 #### Automated
-- [x] 1.1 Repertoire data tests pass: ids unique, 3 styles, one piece, bar lengths match the meter, every style defines a pad voice
-- [x] 1.2 Theory tests pass: transposition, voicing window for all 12 keys, chord and key names, tempo and key clamping
-- [x] 1.3 Sequencer tests pass: events per step, looping over the progression, chord at a step, key change applies from the next bar
-- [x] 1.4 Backing level test passes: in every style and every key no step of the loop is silent and loudest/quietest loudness is at most 2
-- [x] 1.5 `pnpm lint && pnpm typecheck` passes
+- [x] 1.1 Repertoire data tests pass: ids unique, 3 styles, one piece, bar lengths match the meter, every style defines a pad voice — 9203a97
+- [x] 1.2 Theory tests pass: transposition, voicing window for all 12 keys, chord and key names, tempo and key clamping — 9203a97
+- [x] 1.3 Sequencer tests pass: events per step, looping over the progression, chord at a step, key change applies from the next bar — 9203a97
+- [x] 1.4 Backing level test passes: in every style and every key no step of the loop is silent and loudest/quietest loudness is at most 2 — 9203a97
+- [x] 1.5 `pnpm lint && pnpm typecheck` passes — 9203a97
 #### Manual
 
 ### Phase 2: Web Audio engine
 #### Automated
-- [ ] 2.1 Engine tests (fake context and fake timer) pass: first event is scheduled within 0.2 s of `start()` on the fake clock and `start()` does not await `resume()`
-- [ ] 2.2 Engine tests pass: tempo, style and key changes apply at the right boundary and nothing is rescheduled twice; the master gain is set once
-- [ ] 2.3 Engine tests pass: `stop()` is idempotent, clears the timer and schedules nothing afterwards; chord callback follows the progression
-- [ ] 2.4 `pnpm lint && pnpm typecheck` passes
+- [x] 2.1 Engine tests (fake context and fake timer) pass: first event is scheduled within 0.2 s of `start()` on the fake clock and `start()` does not await `resume()`
+- [x] 2.2 Engine tests pass: tempo, style and key changes apply at the right boundary and nothing is rescheduled twice; the master gain is set once
+- [x] 2.3 Engine tests pass: `stop()` is idempotent, clears the timer and schedules nothing afterwards; chord callback follows the progression
+- [x] 2.4 `pnpm lint && pnpm typecheck` passes
 #### Manual
 - [ ] 2.5 On a real phone each style sounds like a soft, steady backing and is not harsh or clipping at default volume
 
