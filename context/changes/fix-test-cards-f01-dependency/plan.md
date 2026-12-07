@@ -46,10 +46,10 @@ Three cards and three README rows carry the wrong prerequisite slice.
 
 ### Phase 1: Fix F-01 dependency in test cards
 #### Automated
-- [x] 1.1 `! grep -rq 'F-02' context/discovery/tests` exits 0
-- [x] 1.2 `grep -q 'F-01, S-01, S-02' context/discovery/tests/F1-playing-with-a-backing-track.md` exits 0
-- [x] 1.3 `grep -q 'slices F-01, S-01' context/discovery/tests/T1-backing-track-and-microphone.md` exits 0
-- [x] 1.4 `grep -q 'slices F-01, S-04' context/discovery/tests/T2-recognizing-notes-in-free-playing.md` exits 0
-- [x] 1.5 `git diff --stat main -- . ':!context/changes'` touches only the four files under `context/discovery/tests`
+- [x] 1.1 `! grep -rq 'F-02' context/discovery/tests` exits 0 — 52f00b3
+- [x] 1.2 `grep -q 'F-01, S-01, S-02' context/discovery/tests/F1-playing-with-a-backing-track.md` exits 0 — 52f00b3
+- [x] 1.3 `grep -q 'slices F-01, S-01' context/discovery/tests/T1-backing-track-and-microphone.md` exits 0 — 52f00b3
+- [x] 1.4 `grep -q 'slices F-01, S-04' context/discovery/tests/T2-recognizing-notes-in-free-playing.md` exits 0 — 52f00b3
+- [x] 1.5 `git diff --stat main -- . ':!context/changes'` touches only the four files under `context/discovery/tests` — 52f00b3
 #### Manual
 - [ ] 1.6 The three cards read naturally with F-01 as the prerequisite

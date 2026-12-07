@@ -1,7 +1,7 @@
 ---
 change_id: fix-test-cards-f01-dependency
 title: Fix F-01 dependency in test cards F1, T1 and T2
-status: implementing
+status: implemented
 created: 2026-12-07
 updated: 2026-12-07
 archived_at: null
