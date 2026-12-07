@@ -32,6 +32,8 @@ export interface ChordInfo {
   degree: number;
   quality: ChordQuality;
   name: string;
+  /** The sounding key (0-11 semitones above C) the chord was built with. */
+  key: number;
 }
 
 export function stepsPerBar(piece: Piece): number {
@@ -76,6 +78,7 @@ export function chordAt(config: SequenceConfig, step: number): ChordInfo {
     degree: chord.degree,
     quality: chord.quality,
     name: chordName(chord.degree, chord.quality, config.key),
+    key: config.key,
   };
 }
 
