@@ -204,17 +204,17 @@ The scheduler is the existing lookahead loop; `resync` runs only after a stall. 
 
 ### Phase 3: Together screen, route and start-screen entry
 #### Automated
-- [x] 3.1 Screen tests pass: code follows the settings, a typed valid code makes the settings read-only and equal, an invalid code shows the message, Start calls the session once, waiting, playing and ended views, unmount stops, nothing changes the settings while playing
-- [x] 3.2 Route and shell tests pass: `#razem` and `#razem/CODE` open Together with the code, Razem enabled and one "wkrótce" left, unknown hash is the start screen, `#graj` and `#dziennik` unchanged
-- [x] 3.3 `pnpm test` (full unit suite) passes
-- [x] 3.4 `pnpm lint && pnpm typecheck && pnpm build` passes
+- [x] 3.1 Screen tests pass: code follows the settings, a typed valid code makes the settings read-only and equal, an invalid code shows the message, Start calls the session once, waiting, playing and ended views, unmount stops, nothing changes the settings while playing — fc15c86
+- [x] 3.2 Route and shell tests pass: `#razem` and `#razem/CODE` open Together with the code, Razem enabled and one "wkrótce" left, unknown hash is the start screen, `#graj` and `#dziennik` unchanged — fc15c86
+- [x] 3.3 `pnpm test` (full unit suite) passes — fc15c86
+- [x] 3.4 `pnpm lint && pnpm typecheck && pnpm build` passes — fc15c86
 #### Manual
 
 ### Phase 4: End-to-end checks, README and the room test
 #### Automated
-- [ ] 4.1 `pnpm test:e2e` passes: new `razem.spec.ts` (two pages play, no microphone, no network request, reload, offline), updated `graj.spec.ts`, practice-log specs, spike spec
-- [ ] 4.2 `pnpm test && pnpm lint && pnpm typecheck && pnpm build` passes
-- [ ] 4.3 No change under `functions/`, `firestore.rules`, `firebase.json`, `package.json` or `pnpm-lock.yaml`
+- [x] 4.1 `pnpm test:e2e` passes: new `razem.spec.ts` (two pages play, no microphone, no network request, reload, offline), updated `graj.spec.ts`, practice-log specs, spike spec
+- [x] 4.2 `pnpm test && pnpm lint && pnpm typecheck && pnpm build` passes
+- [x] 4.3 No change under `functions/`, `firestore.rules`, `firebase.json`, `package.json` or `pnpm-lock.yaml`
 #### Manual
 - [ ] 4.4 With 2-3 real phones in one room and the same code, the music is audibly on the same beat and chord
 - [ ] 4.5 Over a few minutes the phones do not drift audibly; offsets are noted for the F4 write-up
