@@ -252,12 +252,12 @@ First sound is the product bar. The engine schedules its first note without awai
 
 ### Phase 4: Start screen, routing and end-to-end checks
 #### Automated
-- [x] 4.1 Route and start screen tests pass: hash parsing, three entries (two disabled), log link, shell switches views and back
-- [x] 4.2 `App` and push worker tests pass with the new `onHome` button and the `#dziennik` notification target
-- [x] 4.3 `pnpm test` (full unit suite) passes
-- [x] 4.4 `pnpm lint && pnpm typecheck && pnpm build` passes
-- [x] 4.5 `pnpm test:e2e` (all existing specs on `./#dziennik`, the spike spec, the new `graj.spec.ts`) passes
-- [x] 4.6 `graj.spec.ts` first-sound check: backing running within 12 s of page load under 4x CPU throttling
+- [x] 4.1 Route and start screen tests pass: hash parsing, three entries (two disabled), log link, shell switches views and back — eb3ed91
+- [x] 4.2 `App` and push worker tests pass with the new `onHome` button and the `#dziennik` notification target — eb3ed91
+- [x] 4.3 `pnpm test` (full unit suite) passes — eb3ed91
+- [x] 4.4 `pnpm lint && pnpm typecheck && pnpm build` passes — eb3ed91
+- [x] 4.5 `pnpm test:e2e` (all existing specs on `./#dziennik`, the spike spec, the new `graj.spec.ts`) passes — eb3ed91
+- [x] 4.6 `graj.spec.ts` first-sound check: backing running within 12 s of page load under 4x CPU throttling — eb3ed91
 #### Manual
 - [ ] 4.7 On a real phone the whole path (open the app, Graj, instrument, first sound) takes a dozen seconds or less and the start screen is readable at arm's length
 - [ ] 4.8 The installed app (home-screen icon) opens the start screen and the practice log is one tap away
