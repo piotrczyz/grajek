@@ -187,11 +187,11 @@ The scheduler is the existing lookahead loop; `resync` runs only after a stall. 
 
 ### Phase 1: Shared grid, room code, and an engine that can start on the grid
 #### Automated
-- [ ] 1.1 Grid tests pass: same bar line and step for phones whose "now" differs inside one bar, one bar apart across a bar line, minimum lead honoured, 4-bar loop wraps, 85 BPM agrees
-- [ ] 1.2 Room-code tests pass: all combinations round-trip, case and look-alikes accepted, typo rejected by the check character, unknown indexes rejected, list-size guard
-- [ ] 1.3 Sequencer tests pass: start step and `seek` continue on the right bar; defaults unchanged
-- [ ] 1.4 Engine tests pass: `startAtAudioTime` honoured and `start()` synchronous; `resync` lands on the returned step and time; Graj engine tests untouched and green
-- [ ] 1.5 `pnpm lint && pnpm typecheck` passes
+- [x] 1.1 Grid tests pass: same bar line and step for phones whose "now" differs inside one bar, one bar apart across a bar line, minimum lead honoured, 4-bar loop wraps, 85 BPM agrees
+- [x] 1.2 Room-code tests pass: all combinations round-trip, case and look-alikes accepted, typo rejected by the check character, unknown indexes rejected, list-size guard
+- [x] 1.3 Sequencer tests pass: start step and `seek` continue on the right bar; defaults unchanged
+- [x] 1.4 Engine tests pass: `startAtAudioTime` honoured and `start()` synchronous; `resync` lands on the returned step and time; Graj engine tests untouched and green
+- [x] 1.5 `pnpm lint && pnpm typecheck` passes
 #### Manual
 
 ### Phase 2: Together session (no microphone)
