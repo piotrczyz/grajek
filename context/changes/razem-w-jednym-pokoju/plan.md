@@ -212,9 +212,9 @@ The scheduler is the existing lookahead loop; `resync` runs only after a stall. 
 
 ### Phase 4: End-to-end checks, README and the room test
 #### Automated
-- [x] 4.1 `pnpm test:e2e` passes: new `razem.spec.ts` (two pages play, no microphone, no network request, reload, offline), updated `graj.spec.ts`, practice-log specs, spike spec
-- [x] 4.2 `pnpm test && pnpm lint && pnpm typecheck && pnpm build` passes
-- [x] 4.3 No change under `functions/`, `firestore.rules`, `firebase.json`, `package.json` or `pnpm-lock.yaml`
+- [x] 4.1 `pnpm test:e2e` passes: new `razem.spec.ts` (two pages play, no microphone, no network request, reload, offline), updated `graj.spec.ts`, practice-log specs, spike spec — 02cb6ee
+- [x] 4.2 `pnpm test && pnpm lint && pnpm typecheck && pnpm build` passes — 02cb6ee
+- [x] 4.3 No change under `functions/`, `firestore.rules`, `firebase.json`, `package.json` or `pnpm-lock.yaml` — 02cb6ee
 #### Manual
 - [ ] 4.4 With 2-3 real phones in one room and the same code, the music is audibly on the same beat and chord
 - [ ] 4.5 Over a few minutes the phones do not drift audibly; offsets are noted for the F4 write-up
