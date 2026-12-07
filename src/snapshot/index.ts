@@ -15,3 +15,5 @@ export type {
   UncertainReason,
   UsedPitchClass,
 } from './types.ts';
+export { SnapshotCard } from './SnapshotCard.tsx';
+export { keepScreenOn } from './keepScreenOn.ts';

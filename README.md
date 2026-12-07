@@ -18,6 +18,12 @@ The Graj repertoire is plain data: the starter piece (chords by scale degree) is
 `src/graj/repertoire/pieces.ts` and the styles (per-voice step patterns) in
 `src/graj/repertoire/styles.ts`; swapping or adding a piece or style edits only those two files.
 
+After a Graj session the player gets a snapshot computed by rules on the phone
+(`src/snapshot/`): minutes, tempo, notes and scale for one-note instruments, what changed
+since last time and one suggestion, stored as numbers in the session record; when the note
+recognition is not sure enough it says so. Its thresholds are guesses in
+`src/snapshot/recognition.ts` until test T2.
+
 ## Prerequisites
 
 - Node.js 22.12 or newer (`.nvmrc` pins 24)

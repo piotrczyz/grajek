@@ -11,6 +11,7 @@ import {
   type PlaySessionStore,
 } from '../played-minutes/index.ts';
 import { useUnsavedWork } from '../pwa/index.ts';
+import { SnapshotCard } from '../snapshot/index.ts';
 import {
   AGAIN,
   BACK,
@@ -172,7 +173,10 @@ export function GrajScreen({ onBack, profileStore: injectedProfile, store, start
   const micOff = view.mic === 'denied' || view.mic === 'unavailable' || view.mic === 'failed';
 
   return (
-    <section aria-labelledby="graj-title" className="flex w-full max-w-sm flex-col items-center gap-4">
+    <section
+      aria-labelledby="graj-title"
+      className={`flex w-full ${ended ? 'max-w-md' : 'max-w-sm'} flex-col items-center gap-4`}
+    >
       <h1 id="graj-title" className="text-2xl font-extrabold">
         {TITLE}: {DEFAULT_PIECE.title}
       </h1>
@@ -262,6 +266,7 @@ export function GrajScreen({ onBack, profileStore: injectedProfile, store, start
               </button>
             </>
           )}
+          {view.snapshot && <SnapshotCard snapshot={view.snapshot} playedMs={view.playedMs} />}
           <button type="button" onClick={reset} className={primaryButton}>
             {AGAIN}
           </button>

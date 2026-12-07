@@ -130,6 +130,38 @@ test('the backing is playing within 12 s of page load under 4x CPU throttling, a
   await expect(page.getByRole('button', { name: /^Graj/ })).toBeVisible();
 });
 
+async function playAndStop(page: Page, instrument: string) {
+  await trackAudioContexts(page);
+  await page.goto('./');
+  await page.getByRole('button', { name: /^Graj/ }).click();
+  await page.getByRole('button', { name: instrument, exact: true }).click();
+  await expect(page.getByText('Słyszę, że grasz')).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(2500);
+  await page.getByRole('button', { name: 'Skończ' }).click();
+  await expect(page.getByText(/^Zapisane\. Zagrane: /)).toBeVisible();
+  return page.getByRole('region', { name: 'Migawka' });
+}
+
+test('a chord instrument gets a snapshot with minutes and tempo only', async ({ page }) => {
+  const snapshot = await playAndStop(page, 'Gitara');
+  await expect(snapshot).toBeVisible();
+  await expect(snapshot.getByText('Napisane przez program na Twoim telefonie')).toBeVisible();
+  await expect(snapshot.getByText('Zagrane', { exact: true })).toBeVisible();
+  await expect(snapshot.getByText('Tempo', { exact: true })).toBeVisible();
+  await expect(snapshot.getByText(/^\d+ BPM/)).toBeVisible();
+  await expect(snapshot.getByText('Dla tego instrumentu opisuję tylko minuty i tempo.')).toBeVisible();
+  await expect(snapshot.getByText('Na następny raz')).toBeVisible();
+});
+
+test('a one-note instrument with a single steady tone is not described, and says so', async ({ page }) => {
+  const snapshot = await playAndStop(page, 'Flet');
+  await expect(snapshot).toBeVisible();
+  await expect(snapshot.getByText('Napisane przez program na Twoim telefonie')).toBeVisible();
+  await expect(snapshot.getByText(/Nie rozpoznałem dźwięków wystarczająco pewnie/)).toBeVisible();
+  await expect(snapshot.getByText(/bliżej instrumentu/)).toBeVisible();
+  await expect(snapshot.getByText('Skala', { exact: true })).toHaveCount(0);
+});
+
 test('the start screen and Graj open offline after a reload', async ({ page, context }) => {
   await trackAudioContexts(page);
   await page.goto('./');

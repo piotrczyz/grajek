@@ -197,15 +197,15 @@ None. The `snapshot` field is optional on an existing store; an older build igno
 
 ### Phase 3: Wiring into the session and the store
 #### Automated
-- [x] 3.1 `pnpm vitest run src/played-minutes src/graj` passes, covering: `onFrame` per poll and silence after stop; snapshot field round-trip and unchanged records without it; the lookup (same instrument, older only, skips no-snapshot and other versions, newest wins); session ends with a snapshot, with a failing lookup, with a throwing builder, with a failed save and retry, and with no playing
-- [x] 3.2 `pnpm test` passes in full
-- [x] 3.3 `pnpm typecheck && pnpm lint` pass
+- [x] 3.1 `pnpm vitest run src/played-minutes src/graj` passes, covering: `onFrame` per poll and silence after stop; snapshot field round-trip and unchanged records without it; the lookup (same instrument, older only, skips no-snapshot and other versions, newest wins); session ends with a snapshot, with a failing lookup, with a throwing builder, with a failed save and retry, and with no playing — 0dc6d73
+- [x] 3.2 `pnpm test` passes in full — 0dc6d73
+- [x] 3.3 `pnpm typecheck && pnpm lint` pass — 0dc6d73
 
 ### Phase 4: Snapshot card, end-to-end check and docs
 #### Automated
-- [ ] 4.1 `pnpm vitest run src/snapshot src/graj` passes, covering: the card shows the program note, every row of a described, an uncertain and a minutes-only snapshot, and the wake lock request and release; the ended Graj screen shows the card, keeps the retry button on a failed save, and hides the card without a snapshot
-- [ ] 4.2 `pnpm test && pnpm lint && pnpm typecheck && pnpm build` pass
-- [ ] 4.3 `pnpm test:e2e` passes in full, including the two new snapshot tests, the practice-log specs and the `?spike=nuty` spec
+- [x] 4.1 `pnpm vitest run src/snapshot src/graj` passes, covering: the card shows the program note, every row of a described, an uncertain and a minutes-only snapshot, and the wake lock request and release; the ended Graj screen shows the card, keeps the retry button on a failed save, and hides the card without a snapshot
+- [x] 4.2 `pnpm test && pnpm lint && pnpm typecheck && pnpm build` pass
+- [x] 4.3 `pnpm test:e2e` passes in full, including the two new snapshot tests, the practice-log specs and the `?spike=nuty` spec
 #### Manual
 - [ ] 4.4 On a real phone propped on a music stand about a metre away, the snapshot can be read without holding the phone and the screen stays on for at least a minute
 - [ ] 4.5 Playing a one-note instrument along with the backing in a quiet room gives a notes line that matches what was played; with the phone far away or in noise the snapshot says it could not recognise (evidence for T2)
