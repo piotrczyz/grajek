@@ -130,6 +130,35 @@ test('the backing is playing within 12 s of page load under 4x CPU throttling, a
   await expect(page.getByRole('button', { name: /^Graj/ })).toBeVisible();
 });
 
+test('the note hints are written for the chosen instrument and follow the key', async ({ page }) => {
+  await trackAudioContexts(page);
+  await page.goto('./');
+  await page.getByRole('button', { name: /^Graj/ }).click();
+
+  // A piano reads concert pitch: no key line.
+  await page.getByRole('button', { name: 'Pianino' }).click();
+  await expect(page.getByTestId('chord')).toHaveText('C');
+  await expect(page.getByRole('region', { name: 'Dźwięki do tego akordu' })).toBeVisible();
+  await expect(page.getByTestId('hint-tones').locator('li')).toHaveText(['C', 'E', 'G']);
+  await expect(page.getByTestId('hint-extras').locator('li')).toHaveText(['D', 'A']);
+  await expect(page.getByTestId('hint-key')).toHaveCount(0);
+
+  // A trumpet in B reads a tone higher.
+  await page.getByRole('button', { name: 'Wróć' }).first().click();
+  await page.getByRole('button', { name: /^Graj/ }).click();
+  await page.getByRole('button', { name: 'Trąbka' }).click();
+  await expect(page.getByTestId('chord')).toHaveText('C');
+  await expect(page.getByTestId('hint-tones').locator('li')).toHaveText(['D', 'Fis', 'A']);
+  await expect(page.getByTestId('hint-key')).toContainText('D-dur');
+
+  // One step up in key: the written key follows after the next bar line.
+  await page.getByRole('button', { name: 'Tonacja wyżej' }).click();
+  await expect(page.getByTestId('hint-key')).toContainText('Es-dur', { timeout: 15_000 });
+  await expect(page.getByTestId('hint-tones').locator('li').first()).not.toHaveText('D');
+
+  await page.getByRole('button', { name: 'Skończ' }).click();
+});
+
 test('the start screen and Graj open offline after a reload', async ({ page, context }) => {
   await trackAudioContexts(page);
   await page.goto('./');

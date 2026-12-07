@@ -139,15 +139,15 @@ Vitest for the pure core (table-driven over all 12 keys, instruments and qualiti
 
 ### Phase 2: Session state and screen panel
 #### Automated
-- [x] 2.1 `pnpm exec vitest run src/graj` passes: session test (hint present after the first chord, follows a chord change, follows a key change, uses the session instrument), screen tests (tones and extras rendered, key line only for a transposed instrument, drum and unknown-instrument lines, panel absent after Stop, no wording that judges notes)
-- [x] 2.2 `pnpm lint && pnpm typecheck` passes
+- [x] 2.1 `pnpm exec vitest run src/graj` passes: session test (hint present after the first chord, follows a chord change, follows a key change, uses the session instrument), screen tests (tones and extras rendered, key line only for a transposed instrument, drum and unknown-instrument lines, panel absent after Stop, no wording that judges notes) — 69b0183
+- [x] 2.2 `pnpm lint && pnpm typecheck` passes — 69b0183
 #### Manual
 - [ ] 2.3 On a phone the panel is readable at arm's length and does not push the Stop button off the first screen height on a 360 px wide viewport
 
 ### Phase 3: End-to-end check and docs
 #### Automated
-- [ ] 3.1 `pnpm test:e2e` passes (the new test, the other Graj specs, the practice-log specs and the `?spike=nuty` spec)
-- [ ] 3.2 `pnpm build` passes
-- [ ] 3.3 `pnpm test` passes
+- [x] 3.1 `pnpm test:e2e` passes (the new test, the other Graj specs, the practice-log specs and the `?spike=nuty` spec)
+- [x] 3.2 `pnpm build` passes
+- [x] 3.3 `pnpm test` passes
 #### Manual
 - [ ] 3.4 A music teacher looks at three instruments on a real phone (a piano, a transposing wind and a drum) and confirms the shown notes are the ones they would suggest
