@@ -7,6 +7,8 @@ import {
   clampKey,
   clampTempo,
   keyName,
+  midiNoteName,
+  pitchClassName,
   rootPitchClass,
   VOICING_HIGH,
   VOICING_LOW,
@@ -75,5 +77,29 @@ describe('clamping', () => {
     expect(clampKey(12)).toBe(11);
     expect(clampKey(4.4)).toBe(4);
     expect(clampKey(Number.NaN)).toBe(0);
+  });
+});
+
+describe('note names', () => {
+  it('names pitch classes with the Polish root names', () => {
+    expect([0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map(pitchClassName)).toEqual([
+      'C', 'Des', 'D', 'Es', 'E', 'F', 'Fis', 'G', 'As', 'A', 'B', 'H',
+    ]);
+    expect(pitchClassName(12)).toBe('C');
+    expect(pitchClassName(-1)).toBe('H');
+  });
+
+  it('names MIDI notes with the scientific octave', () => {
+    expect(midiNoteName(60)).toBe('C4');
+    expect(midiNoteName(61)).toBe('Des4');
+    expect(midiNoteName(69)).toBe('A4');
+    expect(midiNoteName(71)).toBe('H4');
+    expect(midiNoteName(72)).toBe('C5');
+    expect(midiNoteName(59)).toBe('H3');
+    expect(midiNoteName(0)).toBe('C-1');
+  });
+
+  it('agrees with the key names', () => {
+    for (let key = 0; key < 12; key += 1) expect(keyName(key)).toBe(`${pitchClassName(key)}-dur`);
   });
 });

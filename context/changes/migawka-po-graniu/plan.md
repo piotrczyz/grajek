@@ -187,8 +187,8 @@ None. The `snapshot` field is optional on an existing store; an older build igno
 
 ### Phase 1: Notes from the microphone frames
 #### Automated
-- [ ] 1.1 `pnpm vitest run src/snapshot/noteCollector.test.ts src/snapshot/scale.test.ts src/snapshot/describeNotes.test.ts src/snapshot/instruments.test.ts src/graj/music/theory.test.ts` passes, covering: backing-only frames never produce notes; phrase flushing and bounded buffer; unstable and octave-jumping events dropped or flagged; too-few-notes, unclear-signal and described outcomes at each threshold; a unique clear scale, a tie, a chromatic run and fewer than 5 used pitch classes giving `null`
-- [ ] 1.2 `pnpm typecheck && pnpm lint` pass
+- [x] 1.1 `pnpm vitest run src/snapshot/noteCollector.test.ts src/snapshot/scale.test.ts src/snapshot/describeNotes.test.ts src/snapshot/instruments.test.ts src/graj/music/theory.test.ts` passes, covering: backing-only frames never produce notes; phrase flushing and bounded buffer; unstable and octave-jumping events dropped or flagged; too-few-notes, unclear-signal and described outcomes at each threshold; a unique clear scale, a tie, a chromatic run and fewer than 5 used pitch classes giving `null`
+- [x] 1.2 `pnpm typecheck && pnpm lint` pass
 
 ### Phase 2: Snapshot assembly and wording
 #### Automated
