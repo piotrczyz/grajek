@@ -187,19 +187,19 @@ The scheduler is the existing lookahead loop; `resync` runs only after a stall. 
 
 ### Phase 1: Shared grid, room code, and an engine that can start on the grid
 #### Automated
-- [x] 1.1 Grid tests pass: same bar line and step for phones whose "now" differs inside one bar, one bar apart across a bar line, minimum lead honoured, 4-bar loop wraps, 85 BPM agrees
-- [x] 1.2 Room-code tests pass: all combinations round-trip, case and look-alikes accepted, typo rejected by the check character, unknown indexes rejected, list-size guard
-- [x] 1.3 Sequencer tests pass: start step and `seek` continue on the right bar; defaults unchanged
-- [x] 1.4 Engine tests pass: `startAtAudioTime` honoured and `start()` synchronous; `resync` lands on the returned step and time; Graj engine tests untouched and green
-- [x] 1.5 `pnpm lint && pnpm typecheck` passes
+- [x] 1.1 Grid tests pass: same bar line and step for phones whose "now" differs inside one bar, one bar apart across a bar line, minimum lead honoured, 4-bar loop wraps, 85 BPM agrees — 791328a
+- [x] 1.2 Room-code tests pass: all combinations round-trip, case and look-alikes accepted, typo rejected by the check character, unknown indexes rejected, list-size guard — 791328a
+- [x] 1.3 Sequencer tests pass: start step and `seek` continue on the right bar; defaults unchanged — 791328a
+- [x] 1.4 Engine tests pass: `startAtAudioTime` honoured and `start()` synchronous; `resync` lands on the returned step and time; Graj engine tests untouched and green — 791328a
+- [x] 1.5 `pnpm lint && pnpm typecheck` passes — 791328a
 #### Manual
 
 ### Phase 2: Together session (no microphone)
 #### Automated
-- [ ] 2.1 Session tests pass: one context created and resumed before the first await; start at the next bar line at least 0.3 s ahead and only once the context runs; two sessions with different audio-clock origins schedule the same chord at the same wall-clock time; no setters
-- [ ] 2.2 Session tests pass: lag calls `resync` onto a bar line; `stop`, hidden page and engine error end once and close the context; nothing scheduled after `stop`
-- [ ] 2.3 A whole session calls neither `getUserMedia` nor `fetch`
-- [ ] 2.4 `pnpm lint && pnpm typecheck` passes
+- [x] 2.1 Session tests pass: one context created and resumed before the first await; start at the next bar line at least 0.3 s ahead and only once the context runs; two sessions with different audio-clock origins schedule the same chord at the same wall-clock time; no setters
+- [x] 2.2 Session tests pass: lag calls `resync` onto a bar line; `stop`, hidden page and engine error end once and close the context; nothing scheduled after `stop`
+- [x] 2.3 A whole session calls neither `getUserMedia` nor `fetch`
+- [x] 2.4 `pnpm lint && pnpm typecheck` passes
 #### Manual
 
 ### Phase 3: Together screen, route and start-screen entry
