@@ -39,7 +39,7 @@ Alternatives rejected: a separate game screen without the backing (PRD v2 places
 ## Increments
 | # | Name | Phases | Depends on | User-visible | Status | PR |
 |---|---|---|---|---|---|---|
-| 1 | "Play an answer" game in Graj | 1-3 | — | yes | pending | — |
+| 1 | "Play an answer" game in Graj | 1-3 | — | yes | in-progress | — |
 
 ## Phase 1: Phrase generator, game layer and lead voice
 ### Overview
