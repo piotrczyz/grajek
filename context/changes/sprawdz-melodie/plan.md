@@ -137,10 +137,10 @@ None: no storage, no schema.
 
 ### Phase 1: Melody check module
 #### Automated
-- [ ] 1.1 Unit tests for the helpers and the screen pass (`pnpm test src/melodia`)
-- [ ] 1.2 The option imports no telemetry queue, API, settings or device id (`grep -rE "telemetry/(queue|api|settings)|device-id|fetch\(" src/melodia` finds nothing)
-- [ ] 1.3 Nothing under the spike or functions changed (`git diff --quiet feat/graj-z-podkladem/1 -- src/spike-nuty functions`)
-- [ ] 1.4 Lint and typecheck pass (`pnpm lint && pnpm typecheck`)
+- [x] 1.1 Unit tests for the helpers and the screen pass (`pnpm test src/melodia`)
+- [x] 1.2 The option imports no telemetry queue, API, settings or device id (`grep -rE "telemetry/(queue|api|settings)|device-id|fetch\(" src/melodia` finds nothing)
+- [x] 1.3 Nothing under the spike or functions changed (`git diff --quiet feat/graj-z-podkladem/1 -- src/spike-nuty functions`)
+- [x] 1.4 Lint and typecheck pass (`pnpm lint && pnpm typecheck`)
 #### Manual
 - [ ] 1.5 On a phone with a real instrument, playing "Wlazł kotek" from the notes shows most notes as matching, and talking in a quiet room instead shows the could-not-recognize message
 
