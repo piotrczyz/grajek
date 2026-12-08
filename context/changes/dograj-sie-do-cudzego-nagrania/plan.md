@@ -305,19 +305,19 @@ Prove import, recording over a track, playback, persistence and export in a real
 
 ### Phase 2: Base seam, session, playback and export
 #### Automated
-- [x] 2.1 Base tests pass: `pnpm test src/dograj`
-- [x] 2.2 Session tests pass: `pnpm test src/dograj`
-- [x] 2.3 Mixdown tests pass: the layer starts at `-alignMs`, the output is mono at 22 050 Hz, the lead is skipped for a track and the count-in kept for a backing, the file name is as specified: `pnpm test src/dograj`
-- [x] 2.4 Share tests pass: `shareFile` shares, cancels and downloads as specified, and the existing `shareCardImage` tests pass unchanged: `pnpm test src/progress-card`
-- [x] 2.5 `pnpm typecheck && pnpm lint` pass
+- [x] 2.1 Base tests pass: `pnpm test src/dograj` — 355117a
+- [x] 2.2 Session tests pass: `pnpm test src/dograj` — 355117a
+- [x] 2.3 Mixdown tests pass: the layer starts at `-alignMs`, the output is mono at 22 050 Hz, the lead is skipped for a track and the count-in kept for a backing, the file name is as specified: `pnpm test src/dograj` — 355117a
+- [x] 2.4 Share tests pass: `shareFile` shares, cancels and downloads as specified, and the existing `shareCardImage` tests pass unchanged: `pnpm test src/progress-card` — 355117a
+- [x] 2.5 `pnpm typecheck && pnpm lint` pass — 355117a
 #### Manual
 - [ ] 2.6 On a real Android phone and on an iPhone, a take recorded through the speaker over a loaded recording sounds in time on playback (T1).
 
 ### Phase 3: Dograj screen: recordings, import, export
 #### Automated
-- [ ] 3.1 Screen tests pass: `pnpm test src/dograj`
-- [ ] 3.2 Every S-06 screen test still passes: `pnpm test src/dograj`
-- [ ] 3.3 `pnpm typecheck && pnpm lint` pass
+- [x] 3.1 Screen tests pass: `pnpm test src/dograj`
+- [x] 3.2 Every S-06 screen test still passes: `pnpm test src/dograj`
+- [x] 3.3 `pnpm typecheck && pnpm lint` pass
 #### Manual
 - [ ] 3.4 On a phone, the base choice and the recordings list are readable at arm's length and easy to tap while holding an instrument.
 
