@@ -4,6 +4,7 @@ import { RETRY_MESSAGE } from './profile/copy.ts';
 import { CreateProfileScreen } from './profile/CreateProfileScreen.tsx';
 import { ProfileScreen } from './profile/ProfileScreen.tsx';
 import { createIndexedDbPracticeTimeStore, PracticeTimeCard } from './practice-time/index.ts';
+import { PlayedMinutesCard } from './played-minutes/index.ts';
 import { withReminderSync } from './reminder/index.ts';
 import { MonthCard } from './month/index.ts';
 import { InstrumentsCard } from './instruments/index.ts';
@@ -69,6 +70,7 @@ export function App({ store: injected, practiceStore: injectedPractice }: AppPro
               <>
                 <ProfileScreen profile={state.profile} practiceStore={practiceStore} />
                 <PracticeTimeCard store={practiceTimeStore} />
+                <PlayedMinutesCard />
                 <MonthCard />
                 <InstrumentsCard
                   instruments={state.profile.instruments}

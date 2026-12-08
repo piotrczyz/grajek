@@ -123,6 +123,20 @@ describe('returning student', () => {
     expect(screen.queryByLabelText('Jak masz na imię? Może być pseudonim.')).not.toBeInTheDocument();
   });
 
+  it('shows the played minutes card right after the practice time card', async () => {
+    const name = uniqueName();
+    await storeOn(name).create({ name: 'Zosia', instrumentName: 'Skrzypce' });
+
+    render(<App store={storeOn(name)} />);
+
+    const card = await screen.findByRole('heading', { level: 2, name: 'Zagrane minuty' });
+    expect(screen.getByRole('button', { name: 'Zacznij grać' })).toBeInTheDocument();
+    const practiceTime = screen.getByRole('button', { name: 'Ustal porę ćwiczeń' });
+    expect(
+      practiceTime.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
+  });
+
   it('renders no form while the profile is loading', () => {
     const store: ProfileStore = {
       load: () => new Promise(() => {}),
