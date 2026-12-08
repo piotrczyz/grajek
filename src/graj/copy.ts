@@ -5,6 +5,7 @@ import type { MicStatus } from './session.ts';
 export const TITLE = 'Graj';
 export const CHOOSE_INSTRUMENT = 'Na czym grasz?';
 export const BACK = 'Wróć';
+export const CHECK_MELODY = 'Sprawdź melodię';
 export const STOP_LABEL = 'Skończ';
 export const AGAIN = 'Graj jeszcze raz';
 export const CHORD_LABEL = 'Teraz gra akord';

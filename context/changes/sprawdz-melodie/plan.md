@@ -137,19 +137,19 @@ None: no storage, no schema.
 
 ### Phase 1: Melody check module
 #### Automated
-- [x] 1.1 Unit tests for the helpers and the screen pass (`pnpm test src/melodia`)
-- [x] 1.2 The option imports no telemetry queue, API, settings or device id (`grep -rE "telemetry/(queue|api|settings)|device-id|fetch\(" src/melodia` finds nothing)
-- [x] 1.3 Nothing under the spike or functions changed (`git diff --quiet feat/graj-z-podkladem/1 -- src/spike-nuty functions`)
-- [x] 1.4 Lint and typecheck pass (`pnpm lint && pnpm typecheck`)
+- [x] 1.1 Unit tests for the helpers and the screen pass (`pnpm test src/melodia`) — 3e50d43
+- [x] 1.2 The option imports no telemetry queue, API, settings or device id (`grep -rE "telemetry/(queue|api|settings)|device-id|fetch\(" src/melodia` finds nothing) — 3e50d43
+- [x] 1.3 Nothing under the spike or functions changed (`git diff --quiet feat/graj-z-podkladem/1 -- src/spike-nuty functions`) — 3e50d43
+- [x] 1.4 Lint and typecheck pass (`pnpm lint && pnpm typecheck`) — 3e50d43
 #### Manual
 - [ ] 1.5 On a phone with a real instrument, playing "Wlazł kotek" from the notes shows most notes as matching, and talking in a quiet room instead shows the could-not-recognize message
 
 ### Phase 2: Route, Graj entry and end-to-end check
 #### Automated
-- [ ] 2.1 The full unit suite passes (`pnpm test`)
-- [ ] 2.2 The new end-to-end spec passes and records zero requests to `/api/` (`pnpm test:e2e e2e/melodia.spec.ts`)
-- [ ] 2.3 Graj and the spike keep working end to end (`pnpm test:e2e e2e/graj.spec.ts e2e/spike-nuty-narrow.spec.ts`)
-- [ ] 2.4 The production build passes and the main entry chunk contains no VexFlow code (`pnpm build`, then the entry script named in `dist/index.html` has no `VexFlow` string)
-- [ ] 2.5 Lint and typecheck pass (`pnpm lint && pnpm typecheck`)
+- [x] 2.1 The full unit suite passes (`pnpm test`)
+- [x] 2.2 The new end-to-end spec passes and records zero requests to `/api/` (`pnpm test:e2e e2e/melodia.spec.ts`)
+- [x] 2.3 Graj and the spike keep working end to end (`pnpm test:e2e e2e/graj.spec.ts e2e/spike-nuty-narrow.spec.ts`)
+- [x] 2.4 The production build passes and the main entry chunk contains no VexFlow code (`pnpm build`, then the entry script named in `dist/index.html` has no `VexFlow` string)
+- [x] 2.5 Lint and typecheck pass (`pnpm lint && pnpm typecheck`)
 #### Manual
 - [ ] 2.6 On a phone, the start screen still shows three entries and the log link, and "Sprawdź melodię" is reachable on Graj's instrument picker on a 360 px wide screen without crowding it

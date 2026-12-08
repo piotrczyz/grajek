@@ -86,6 +86,25 @@ describe('GrajScreen instrument choice', () => {
     expect(screen.getAllByRole('button')[0]).toHaveTextContent('Pianino');
   });
 
+  it('has no melody check button unless the shell offers one', () => {
+    setup();
+    expect(screen.queryByRole('button', { name: 'Sprawdź melodię' })).not.toBeInTheDocument();
+  });
+
+  it('opens the melody check from the picker without starting a session or a sound', () => {
+    const fake = fakeSession();
+    const start = vi.fn<typeof startGraj>(() => fake.session);
+    const onCheckMelody = vi.fn();
+    render(<GrajScreen onBack={vi.fn()} onCheckMelody={onCheckMelody} profileStore={noProfile} start={start} />);
+    const buttons = screen.getAllByRole('button').map((b) => b.textContent);
+    // Below the instrument grid, above "Wróć".
+    expect(buttons.at(-2)).toBe('Sprawdź melodię');
+    expect(buttons.at(-1)).toBe('Wróć');
+    tap('Sprawdź melodię');
+    expect(onCheckMelody).toHaveBeenCalledTimes(1);
+    expect(start).not.toHaveBeenCalled();
+  });
+
   it('goes back from the choice', () => {
     const { onBack } = setup();
     tap('Wróć');

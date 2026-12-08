@@ -14,6 +14,7 @@ import { useUnsavedWork } from '../pwa/index.ts';
 import {
   AGAIN,
   BACK,
+  CHECK_MELODY,
   CHOOSE_INSTRUMENT,
   CHORD_LABEL,
   FASTER,
@@ -38,6 +39,8 @@ import { startGraj, type GrajSession, type GrajState } from './session.ts';
 
 interface GrajScreenProps {
   onBack: () => void;
+  /** Opens the melody check; the button is shown on the instrument picker only when given. */
+  onCheckMelody?: () => void;
   profileStore?: ProfileStore;
   store?: PlaySessionStore;
   start?: typeof startGraj;
@@ -88,7 +91,7 @@ function Stepper({
 }
 
 /** Graj: choose an instrument, then play with the generated backing track while minutes are counted. */
-export function GrajScreen({ onBack, profileStore: injectedProfile, store, start = startGraj }: GrajScreenProps) {
+export function GrajScreen({ onBack, onCheckMelody, profileStore: injectedProfile, store, start = startGraj }: GrajScreenProps) {
   const [profileStore] = useState(() => injectedProfile ?? createIndexedDbProfileStore());
   const [profileInstruments, setProfileInstruments] = useState<string[]>([]);
   const [session, setSession] = useState<GrajSession | null>(null);
@@ -160,6 +163,11 @@ export function GrajScreen({ onBack, profileStore: injectedProfile, store, start
             </button>
           ))}
         </div>
+        {onCheckMelody && (
+          <button type="button" onClick={onCheckMelody} className={bigButton}>
+            {CHECK_MELODY}
+          </button>
+        )}
         <button type="button" onClick={onBack} className={bigButton}>
           {BACK}
         </button>
