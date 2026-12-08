@@ -3,7 +3,7 @@ change_id: migawka-po-graniu
 title: Snapshot after playing (rules only)
 status: implemented
 created: 2026-12-07
-updated: 2026-12-07
+updated: 2026-12-08
 archived_at: null
 ---
 
