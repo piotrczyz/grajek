@@ -153,5 +153,5 @@ None. Nothing new is stored; the store method is a read.
 - [x] 3.2 `pnpm test && pnpm lint && pnpm typecheck && pnpm build` pass — e35d3db
 - [x] 3.3 `pnpm test:e2e` passes in full, including the new weekly-report spec, the Graj and snapshot specs and the practice-log specs — e35d3db
 #### Manual
-- [x] 3.4 On a real phone, after a week with a few Graj sessions, the start screen on Monday shows the report; it reads as a description, not a grade, and nothing in it depends on colour — e35d3db
-- [x] 3.5 After a week without playing the start screen shows only the neutral sentence, and after two quiet weeks no report — e35d3db
+- [ ] 3.4 On a real phone, after a week with a few Graj sessions, the start screen on Monday shows the report; it reads as a description, not a grade, and nothing in it depends on colour
+- [ ] 3.5 After a week without playing the start screen shows only the neutral sentence, and after two quiet weeks no report
