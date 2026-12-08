@@ -7,10 +7,11 @@ only server part is an anonymous registry for push notifications (see
 [Notifications backend](#notifications-backend)).
 
 This repository currently holds the app skeleton: a Polish start screen
-(`src/start/`: Graj, Dograj się and Razem, the last two shown as "wkrótce", plus a link
+(`src/start/`: Graj, Razem and Dograj się, the last one shown as "wkrótce", plus a link
 to the practice log), Graj (`src/graj/`: a backing track the app generates from chords
 with Web Audio, no files and no network, with style, tempo and key controls and the
-microphone minutes counter running alongside), the practice log behind `#dziennik`, the
+microphone minutes counter running alongside), Razem (`src/together/`, see
+[Together](#together-razem)), the practice log behind `#dziennik`, the
 on-device storage contract (`src/storage/`), the offline-capable static build and
 anonymous push registration with a test notification (`src/push/`, `functions/`).
 
@@ -23,6 +24,18 @@ After a Graj session the player gets a snapshot computed by rules on the phone
 since last time and one suggestion, stored as numbers in the session record; when the note
 recognition is not sure enough it says so. Its thresholds are guesses in
 `src/snapshot/recognition.ts` until test T2.
+
+## Together (Razem)
+
+Several players in one room play to the same backing track on their own phones: the
+same tempo, chords and bar. One player picks style, tempo and key and gets a
+4-character room code (and a link `#razem/<code>`); the others type the code or open
+the link. Phones find each other without any server: the code only carries the
+settings, and the music is a pure function of those settings and the shared wall clock
+(the bar grid is anchored to Unix time), so every phone enters on the same bar line.
+Together uses no microphone, makes no network request and saves nothing. How close real
+phones stay is the open question of test F4
+(`context/discovery/tests/F4-together-in-one-room.md`).
 
 ## Prerequisites
 
