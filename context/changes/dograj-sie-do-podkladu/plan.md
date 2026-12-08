@@ -69,7 +69,7 @@ Listing takes therefore never loads audio. The backing itself is never stored: i
 ## Increments
 | # | Name | Phases | Depends on | User-visible | Status | PR |
 |---|---|---|---|---|---|---|
-| 1 | Dograj się: record to the backing and listen | 1-4 | — | yes | pending | — |
+| 1 | Dograj się: record to the backing and listen | 1-4 | — | yes | in-progress | — |
 
 ## Critical Implementation Details
 - **iOS gesture:** the recording `AudioContext` is created and resumed synchronously inside the "Nagrywaj" tap, and `openMic` is called before the first await, as in `src/graj/session.ts`. Every other step (offline render, worklet `addModule`) awaits after that. Playing an old take creates its own context inside the "Odsłuchaj" tap.
