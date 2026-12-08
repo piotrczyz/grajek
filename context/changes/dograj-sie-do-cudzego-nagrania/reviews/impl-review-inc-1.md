@@ -55,7 +55,7 @@ Unplanned additions are small and justified: `TrackStoreError`, the `PlayDeps` t
 - **Location**: src/dograj/DograjScreen.tsx:262-268 (`again`), :343-355 (`prepareExport`), :642 (`shareControl('current', …)`)
 - **Detail**: The share state of the take just recorded is always keyed `'current'`, and `again()` does not reset `exporting` (`setExporting` is only called at :344, :352, :354, :360, :361). A take A is prepared ("Udostępnij" → "Wyślij plik" shown) but not sent. The player records again, and take B finishes. Take B's share control then reads `exporting.id === 'current'` with `status: 'ready'` and offers "Wyślij plik" with take A's WAV. A friend receives the wrong recording, with no sign of it on the screen. The same happens when A's prepare is still running: its late resolution passes the `now?.id === id` guard and sets the old file as ready for B. Export is a core deliverable of this slice (F3 hand-over), so the dimension is FAIL (non-critical).
 - **Fix**: key the just-recorded take's share control by its take id (`view.take.id`) instead of `'current'`, or call `setExporting(null)` in `again()` and on a new `record()`. Add a screen test: prepare the share of take A, record take B, then assert that B's control shows "Udostępnij" (not "Wyślij plik") and that the shared file comes from B.
-- **Decision**: FIX — one unambiguous fix; a wrong file reaching a friend defeats the export.
+- **Decision**: FIXED (b6bb798)
 
 ### F2 — `trackStore.remove` collects delete promises without handlers until the cursor loop ends
 - **Severity**: OBSERVATION
