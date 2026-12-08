@@ -1,6 +1,6 @@
 # F1 — Playing with a backing track
 
-Stage 1. Source: [master-plan-v0.2.md](../wizja-2/master-plan-v0.2.md) section 8, F1. Needs the roadmap slices F-01, F-02, S-01, S-02 (a prototype with one piece in 2-3 styles).
+Stage 1. Source: [master-plan-v0.2.md](../wizja-2/master-plan-v0.2.md) section 8, F1. Needs the roadmap slices F-01, S-01, S-02 (a prototype with one piece in 2-3 styles).
 
 ## Question
 

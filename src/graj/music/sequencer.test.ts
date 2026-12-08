@@ -101,7 +101,7 @@ describe('createSequencer', () => {
   it('starting at a bar line gives the same events and chords as a default one after that many steps', () => {
     const settings = { styleId: 'pop', bpm: 100, key: 0 };
     const reference = run(createSequencer(settings), 8 * 3 + 8);
-    const started = run(createSequencer(settings, DEFAULT_PIECE, 8 * 3), 8);
+    const started = run(createSequencer(settings, DEFAULT_PIECE, undefined, 8 * 3), 8);
     expect(started.map((r) => r.step)).toEqual(reference.slice(24).map((r) => r.step));
     expect(started.map((r) => r.chord.name)).toEqual(reference.slice(24).map((r) => r.chord.name));
     expect(started.map((r) => r.events)).toEqual(reference.slice(24).map((r) => r.events));
@@ -116,5 +116,49 @@ describe('createSequencer', () => {
     expect(after.map((r) => r.step)).toEqual([8, 9, 10]);
     expect(after[0].barStart).toBe(true);
     expect(after[0].chord.name).toBe('G7');
+  });
+});
+
+describe('answer game layer', () => {
+  const settings = { styleId: 'pop', bpm: 100, key: 0 };
+  const perBar = stepsPerBar(DEFAULT_PIECE);
+  const run = (sequencer: ReturnType<typeof createSequencer>, steps: number) =>
+    Array.from({ length: steps }, () => sequencer.next());
+
+  it('with the game off the output equals the plain step events and turn is null', () => {
+    const results = run(createSequencer(settings, DEFAULT_PIECE, () => 0.5), perBar * 4);
+    results.forEach((result) => {
+      expect(result.turn).toBeNull();
+      expect(result.events).toEqual(stepEvents(config('pop'), result.step));
+    });
+  });
+
+  it('adopts the game on the next bar line, alternating call and answer from a call', () => {
+    const sequencer = createSequencer(settings, DEFAULT_PIECE, () => 0.5);
+    run(sequencer, 3);
+    sequencer.setGame(true);
+    const rest = run(sequencer, perBar - 3 + perBar * 4);
+    rest.slice(0, perBar - 3).forEach((result) => expect(result.turn).toBeNull());
+    const turns = rest.slice(perBar - 3).map((result) => result.turn);
+    const expected = ['call', 'answer', 'call', 'answer'].flatMap((turn) => Array<string>(perBar).fill(turn));
+    expect(turns).toEqual(expected);
+  });
+
+  it('plays lead events only in call bars and turns the game off at the next bar line', () => {
+    const sequencer = createSequencer(settings, DEFAULT_PIECE, () => 0.4);
+    sequencer.setGame(true);
+    const results = run(sequencer, perBar * 4);
+    results.forEach((result) => {
+      const lead = result.events.filter((event) => event.voice === 'lead');
+      if (result.turn === 'answer') expect(lead).toEqual([]);
+    });
+    const calls = results.filter((result) => result.turn === 'call');
+    expect(calls.some((result) => result.events.some((event) => event.voice === 'lead'))).toBe(true);
+    sequencer.setGame(false);
+    const after = run(sequencer, perBar * 2);
+    after.forEach((result) => {
+      expect(result.turn).toBeNull();
+      expect(result.events.some((event) => event.voice === 'lead')).toBe(false);
+    });
   });
 });
