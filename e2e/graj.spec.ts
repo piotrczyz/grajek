@@ -159,6 +159,29 @@ test('the note hints are written for the chosen instrument and follow the key', 
   await page.getByRole('button', { name: 'Skończ' }).click();
 });
 
+test('the answer game alternates "Posłuchaj" and "Twoja kolej" without judging, and Stop ends as usual', async ({
+  page,
+}) => {
+  await trackAudioContexts(page);
+  await page.goto('./');
+  await page.getByRole('button', { name: /^Graj/ }).click();
+  await page.getByRole('button', { name: 'Gitara' }).click();
+  await expect(page.getByTestId('chord')).toHaveText('C');
+
+  await page.getByRole('button', { name: 'Zagraj odpowiedź' }).click();
+  const turn = page.getByTestId('answer-turn');
+  await expect(turn).toContainText('Posłuchaj', { timeout: 20_000 });
+  await expect(turn).toContainText('Twoja kolej', { timeout: 20_000 });
+  await expect(turn).toContainText('Posłuchaj', { timeout: 20_000 });
+  const text = (await page.locator('main, body').first().innerText()).toLowerCase();
+  expect(text).not.toMatch(/dobrze|brawo|błąd|punkt|wynik|poprawn/);
+
+  await page.getByRole('button', { name: 'Koniec zabawy' }).click();
+  await expect(page.getByTestId('answer-turn')).toHaveCount(0);
+  await page.getByRole('button', { name: 'Skończ' }).click();
+  await expect(page.getByRole('button', { name: 'Graj jeszcze raz' })).toBeVisible();
+});
+
 test('the start screen and Graj open offline after a reload', async ({ page, context }) => {
   await trackAudioContexts(page);
   await page.goto('./');

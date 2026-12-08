@@ -143,16 +143,16 @@ One phrase per two bars, generated at a bar line from a few numbers; the engine 
 
 ### Phase 2: Engine, session state and screen
 #### Automated
-- [x] 2.1 `pnpm exec vitest run src/graj` passes: engine (`onTurn` fires on change only, `setGame` reaches the sequencer), session (game state follows `setGame` and turn changes, Stop with the game on saves the same record as without it), screen (toggle on/off, turn texts, no game UI after Stop or with the game off), copy (no judging words)
-- [x] 2.2 `pnpm lint && pnpm typecheck` passes
+- [x] 2.1 `pnpm exec vitest run src/graj` passes: engine (`onTurn` fires on change only, `setGame` reaches the sequencer), session (game state follows `setGame` and turn changes, Stop with the game on saves the same record as without it), screen (toggle on/off, turn texts, no game UI after Stop or with the game off), copy (no judging words) — 9280645
+- [x] 2.2 `pnpm lint && pnpm typecheck` passes — 9280645
 #### Manual
 - [ ] 2.3 On a 360 px wide phone the game button and the turn line fit without pushing Stop off the first screen height
 
 ### Phase 3: End-to-end check and docs
 #### Automated
-- [ ] 3.1 `pnpm test:e2e` passes (the new test, the other Graj specs, the practice-log specs and the `?spike=nuty` spec)
-- [ ] 3.2 `pnpm build` passes
-- [ ] 3.3 `pnpm test` passes
+- [x] 3.1 `pnpm test:e2e` passes (the new test, the other Graj specs, the practice-log specs and the `?spike=nuty` spec)
+- [x] 3.2 `pnpm build` passes
+- [x] 3.3 `pnpm test` passes
 #### Manual
 - [ ] 3.4 With the game on and the player silent for a minute on a real phone, the played minutes do not grow from the app's own phrases
 - [ ] 3.5 A child (or a teacher) plays a few rounds and the alternation feels like a musical conversation, not a test

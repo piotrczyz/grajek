@@ -20,6 +20,8 @@ The Graj repertoire is plain data: the starter piece (chords by scale degree) is
 The note hints shown while playing are data too, in `src/graj/hints/`: the transposition table
 (`transpositions.ts`: one line per instrument with its semitone shift) and one scale per chord
 quality (`scales.ts`); to add an instrument, add a line to the table.
+The "play an answer" game builds its phrases from the same scales: the phrase rhythms are data in
+`src/graj/answer/rhythms.ts` and the phrase notes come from the hint scales.
 
 ## Prerequisites
 
