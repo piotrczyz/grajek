@@ -271,18 +271,18 @@ Turn the entry on and prove the whole flow in a real browser.
 
 ### Phase 1: Take model, backing render and take store
 #### Automated
-- [x] 1.1 Unit tests for take length, the PCM round trip, the render (a fake offline context gets the count-in plus the expected number of steps at the right times) and the take store (save/list/load/remove, one transaction, newest first, a failed audio write leaves no metadata row) pass: `pnpm test src/dograj src/storage`
-- [x] 1.2 The `countPlayedMs` tests pass: silence → 0, a steady tone after a quiet lead-in → close to the tone length, and the same result as feeding the same frames to `createPlayedCounter`: `pnpm test src/played-minutes`
-- [x] 1.3 The storage tests show v7 upgrades a v6 database while keeping existing rows, and a v6 build still opens a v7 database: `pnpm test src/storage`
-- [x] 1.4 `pnpm typecheck && pnpm lint` pass
+- [x] 1.1 Unit tests for take length, the PCM round trip, the render (a fake offline context gets the count-in plus the expected number of steps at the right times) and the take store (save/list/load/remove, one transaction, newest first, a failed audio write leaves no metadata row) pass: `pnpm test src/dograj src/storage` — bc1df25
+- [x] 1.2 The `countPlayedMs` tests pass: silence → 0, a steady tone after a quiet lead-in → close to the tone length, and the same result as feeding the same frames to `createPlayedCounter`: `pnpm test src/played-minutes` — bc1df25
+- [x] 1.3 The storage tests show v7 upgrades a v6 database while keeping existing rows, and a v6 build still opens a v7 database: `pnpm test src/storage` — bc1df25
+- [x] 1.4 `pnpm typecheck && pnpm lint` pass — bc1df25
 #### Manual
 
 ### Phase 2: Recorder and mixer
 #### Automated
-- [ ] 2.1 Recorder tests pass: the base starts at `t0` and the capture before it; chunks are joined and trimmed so sample 0 = base time 0; `alignMs` comes from `outputLatency`, then `baseLatency`, then input latency, then the fallback; stop and base-end finish exactly once: `pnpm test src/dograj/audio`
-- [ ] 2.2 Mixer tests pass: start times use `alignMs`, stop is idempotent, and `ended` resolves when the longest source ends: `pnpm test src/dograj/audio`
-- [ ] 2.3 `pnpm build` emits the worklet into `dist/`, and the generated service worker precache lists it: `pnpm build && grep -q recorder-worklet dist/sw.js`
-- [ ] 2.4 `pnpm typecheck && pnpm lint` pass
+- [x] 2.1 Recorder tests pass: the base starts at `t0` and the capture before it; chunks are joined and trimmed so sample 0 = base time 0; `alignMs` comes from `outputLatency`, then `baseLatency`, then input latency, then the fallback; stop and base-end finish exactly once: `pnpm test src/dograj/audio`
+- [x] 2.2 Mixer tests pass: start times use `alignMs`, stop is idempotent, and `ended` resolves when the longest source ends: `pnpm test src/dograj/audio`
+- [x] 2.3 `pnpm build` emits the worklet into `dist/`, and the generated service worker precache lists it: `pnpm build && grep -q recorder-worklet dist/sw.js`
+- [x] 2.4 `pnpm typecheck && pnpm lint` pass
 #### Manual
 - [ ] 2.5 On a real Android phone and on an iPhone, a take recorded through the speaker sounds in time with the backing on playback (alignment, T1).
 
