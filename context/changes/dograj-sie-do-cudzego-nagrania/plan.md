@@ -323,9 +323,9 @@ Prove import, recording over a track, playback, persistence and export in a real
 
 ### Phase 4: End-to-end checks and README
 #### Automated
-- [x] 4.1 The whole unit suite passes: `pnpm test`
-- [x] 4.2 `pnpm lint && pnpm typecheck && pnpm build` pass
-- [x] 4.3 The full Playwright suite passes, including the new `e2e/dograj-track.spec.ts` and the unchanged `e2e/dograj.spec.ts`: `pnpm test:e2e`
+- [x] 4.1 The whole unit suite passes: `pnpm test` — 864a3c1
+- [x] 4.2 `pnpm lint && pnpm typecheck && pnpm build` pass — 864a3c1
+- [x] 4.3 The full Playwright suite passes, including the new `e2e/dograj-track.spec.ts` and the unchanged `e2e/dograj.spec.ts`: `pnpm test:e2e` — 864a3c1
 #### Manual
 - [ ] 4.4 On an iPhone and on an Android phone (installed PWA): receive an audio file from a messenger, load it with "Wczytaj nagranie", record over it, listen to the whole, then share the whole to another phone and load it there.
 - [ ] 4.5 A voice message (Ogg/Opus) from a messenger either loads or shows the unreadable message with the hint, never a broken screen.
