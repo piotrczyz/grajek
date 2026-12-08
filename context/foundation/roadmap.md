@@ -28,7 +28,7 @@ Grajek becomes an app that maximizes the joy of playing an instrument: playing a
 
 | ID | Change ID | Outcome | Prerequisites | PRD refs | Status |
 |---|---|---|---|---|---|
-| F-01 | zagrane-minuty-z-mikrofonu | The app can tell when the player's instrument is heard through the microphone and counts those played minutes for each session, kept on the phone. | — | FR-006, US-05, ADR 0003 | ready |
+| F-01 | zagrane-minuty-z-mikrofonu | The app can tell when the player's instrument is heard through the microphone and counts those played minutes for each session, kept on the phone. | — | FR-006, US-05, ADR 0003 | done |
 | F-02 | konto-doroslego-i-kod-dolaczenia | An adult can create an account and generate a code that lets a child join, without the child giving an e-mail or registering alone | — | FR-008, FR-009, US-07, ADR 0004 | blocked |
 | S-01 | graj-z-podkladem | A player opens the app on one start screen, chooses Graj and their instrument, and hears a backing track generated from chords within a dozen or... | F-01 | FR-001, FR-002, FR-010, US-01, US-08 | proposed |
 | S-02 | podpowiedz-dzwiekow-do-akordu | While the backing track plays, a player sees which notes fit the current chord, written for their instrument. | S-01 | FR-003, US-02, ADR 0007 | proposed |
@@ -83,7 +83,7 @@ Grajek becomes an app that maximizes the joy of playing an instrument: playing a
 - **Blockers:** —
 - **Unknowns:** Whether the installable web app keeps the microphone and a backing track working together on iPhone and Android (test T1) — Owner: owner of T1 — Block: no (the minutes counter is built either way; T1 decides the packaging in stage 3)
 - **Risk:** Background noise and a backing track from the speaker can be counted as playing; the main measure is only as good as this detection.
-- **Status:** ready
+- **Status:** done
 - **Unlocks:** S-01, S-04 and every measure of PRD v2 (the main measure and the return measure are counted from played minutes); the T1 and T2 tests.
 
 ### F-02: Konto dorosłego i kod dołączania (stage 2)
@@ -405,4 +405,6 @@ New, across slices:
 - Paid version of the teacher tool — decided only after decision point B.
 
 ## Done
+
+- F-01 zagrane-minuty-z-mikrofonu — archived 2026-12-06 (context/archive/2026-12-06-zagrane-minuty-z-mikrofonu/)
 

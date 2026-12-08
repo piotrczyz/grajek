@@ -47,4 +47,13 @@ export const migrations: readonly Migration[] = [
   (db) => {
     db.createObjectStore('device');
   },
+  // v6 "play sessions" (F-01 zagrane minuty): one row per microphone listening
+  // session, keyed by `id`; `playedMs` is the time an instrument was heard and
+  // `totalMs` the session length. `byDay` (non-unique) indexes the local date
+  // `YYYY-MM-DD` of the session start so a week is one range query. Additive
+  // only: a rolled-back build opens the v6 database and ignores this store.
+  (db) => {
+    const sessions = db.createObjectStore('playSessions', { keyPath: 'id' });
+    sessions.createIndex('byDay', 'day', { unique: false });
+  },
 ];
