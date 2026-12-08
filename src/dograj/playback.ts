@@ -1,13 +1,14 @@
 /**
- * Plays a whole take: the backing, re-rendered from the take's settings, and
+ * Plays a whole take: the base (the backing re-rendered from the take's settings, or the loaded track), and
  * the player's layer together. The context is created and resumed
  * synchronously (call it inside the "Odsłuchaj" tap); loading the audio and
  * rendering happen after.
  */
 import { layerBuffer, playMix, type Mix } from './audio/mixer.ts';
 import { decodePcm } from './pcm.ts';
-import { renderBacking } from './render.ts';
+import { prepareBase, type PrepareBase } from './base.ts';
 import type { Take } from './take.ts';
+import type { TrackStore } from './trackStore.ts';
 
 export interface Playback {
   /** Idempotent; also cancels a playback that has not started yet. */
@@ -16,9 +17,14 @@ export interface Playback {
   ended: Promise<void>;
 }
 
-export type PlayTake = (take: Take, loadPcm: () => Promise<ArrayBuffer | null>) => Playback;
+export interface PlayDeps {
+  prepare?: PrepareBase;
+  trackStore?: Pick<TrackStore, 'loadAudio'>;
+}
 
-export const playTake: PlayTake = (take, loadPcm) => {
+export type PlayTake = (take: Take, loadPcm: () => Promise<ArrayBuffer | null>, deps?: PlayDeps) => Playback;
+
+export const playTake: PlayTake = (take, loadPcm, deps = {}) => {
   const ctx = new AudioContext();
   void Promise.resolve(ctx.resume()).catch(() => {});
   let stopped = false;
@@ -26,10 +32,8 @@ export const playTake: PlayTake = (take, loadPcm) => {
 
   const ended = (async () => {
     try {
-      // Track bases are played from phase 2 on (prepareBase); until then they cannot be rebuilt here.
-      if (take.base.kind !== 'backing') throw new Error('unsupported base');
       const [rendered, pcm] = await Promise.all([
-        renderBacking(take.base, { sampleRate: ctx.sampleRate }),
+        (deps.prepare ?? prepareBase)(take.base, { ctx, sampleRate: ctx.sampleRate, trackStore: deps.trackStore }),
         loadPcm(),
       ]);
       if (!pcm) throw new Error('missing audio');

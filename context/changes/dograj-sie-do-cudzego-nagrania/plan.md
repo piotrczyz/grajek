@@ -297,19 +297,19 @@ Prove import, recording over a track, playback, persistence and export in a real
 
 ### Phase 1: Track model, track store and import
 #### Automated
-- [x] 1.1 Unit tests for the track title, the track store and the import pass: `pnpm test src/dograj`
-- [x] 1.2 The WAV tests pass: the header fields are correct and the samples round-trip within 1/32767: `pnpm test src/dograj`
-- [x] 1.3 The storage tests show v8 upgrades a v7 database with its takes kept, and a v7 build still opens a v8 database: `pnpm test src/storage`
-- [x] 1.4 `pnpm typecheck && pnpm lint` pass
+- [x] 1.1 Unit tests for the track title, the track store and the import pass: `pnpm test src/dograj` — 109d91e
+- [x] 1.2 The WAV tests pass: the header fields are correct and the samples round-trip within 1/32767: `pnpm test src/dograj` — 109d91e
+- [x] 1.3 The storage tests show v8 upgrades a v7 database with its takes kept, and a v7 build still opens a v8 database: `pnpm test src/storage` — 109d91e
+- [x] 1.4 `pnpm typecheck && pnpm lint` pass — 109d91e
 #### Manual
 
 ### Phase 2: Base seam, session, playback and export
 #### Automated
-- [ ] 2.1 Base tests pass: `pnpm test src/dograj`
-- [ ] 2.2 Session tests pass: `pnpm test src/dograj`
-- [ ] 2.3 Mixdown tests pass: the layer starts at `-alignMs`, the output is mono at 22 050 Hz, the lead is skipped for a track and the count-in kept for a backing, the file name is as specified: `pnpm test src/dograj`
-- [ ] 2.4 Share tests pass: `shareFile` shares, cancels and downloads as specified, and the existing `shareCardImage` tests pass unchanged: `pnpm test src/progress-card`
-- [ ] 2.5 `pnpm typecheck && pnpm lint` pass
+- [x] 2.1 Base tests pass: `pnpm test src/dograj`
+- [x] 2.2 Session tests pass: `pnpm test src/dograj`
+- [x] 2.3 Mixdown tests pass: the layer starts at `-alignMs`, the output is mono at 22 050 Hz, the lead is skipped for a track and the count-in kept for a backing, the file name is as specified: `pnpm test src/dograj`
+- [x] 2.4 Share tests pass: `shareFile` shares, cancels and downloads as specified, and the existing `shareCardImage` tests pass unchanged: `pnpm test src/progress-card`
+- [x] 2.5 `pnpm typecheck && pnpm lint` pass
 #### Manual
 - [ ] 2.6 On a real Android phone and on an iPhone, a take recorded through the speaker over a loaded recording sounds in time on playback (T1).
 

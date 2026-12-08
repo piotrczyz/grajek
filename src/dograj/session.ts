@@ -4,7 +4,7 @@
  * `startTake` is called synchronously inside the "Nagrywaj" tap. Before its
  * first await it creates and resumes the audio context and asks for the
  * microphone (iOS needs both inside the gesture). Everything else awaits
- * after that: the offline backing render and the worklet module load.
+ * after that: the base preparation (backing render or track decode) and the worklet module load.
  *
  * Every end (Skończ, the base ending, the page hidden or closed, unmount)
  * funnels into one finalize, in this order: stop the capture and the mic, stop
@@ -20,9 +20,10 @@ import {
 import { dayKey } from '../practice/week.ts';
 import { loadRecorderWorklet, recordOver, type RecordedLayer, type Recording } from './audio/recorder.ts';
 import { encodePcm } from './pcm.ts';
-import { renderBacking, type RenderedBacking } from './render.ts';
-import { countInMs as countInMsOf, pieceOf, type BackingBase, type Take } from './take.ts';
+import { countInMsOf, prepareBase, type PreparedBase } from './base.ts';
+import type { Take, TakeBase } from './take.ts';
 import { createIndexedDbTakeStore, type TakeStore } from './takeStore.ts';
+import type { TrackStore } from './trackStore.ts';
 
 export type TakePhase = 'preparing' | 'count-in' | 'recording' | 'finishing' | 'done' | 'mic-failed' | 'prepare-failed';
 export type TakeResult = 'saved' | 'save-failed' | 'too-short';
@@ -51,11 +52,14 @@ export interface TakeSession {
 
 export interface TakeDeps {
   instrument: string;
-  base: BackingBase;
+  base: TakeBase;
   createContext: () => AudioContext;
   openMic: (ctx: AudioContext) => Promise<Mic>;
   loadWorklet: (ctx: AudioContext) => Promise<void>;
-  render: (base: BackingBase, deps: { sampleRate: number }) => Promise<RenderedBacking>;
+  /** Rebuilds the base track (backing render or track decode) and its count-in. */
+  prepare: typeof prepareBase;
+  /** Source of the bytes of a track base. Default to the IndexedDB store, created on first use. */
+  trackStore?: Pick<TrackStore, 'loadAudio'>;
   record: typeof recordOver;
   countPlayed: typeof countPlayedMs;
   /** Default to the IndexedDB stores, created on first use. */
@@ -87,7 +91,7 @@ export const defaultTakeDeps: Omit<TakeDeps, 'instrument' | 'base'> = {
   createContext: createAudioContext,
   openMic,
   loadWorklet: loadRecorderWorklet,
-  render: renderBacking,
+  prepare: prepareBase,
   record: recordOver,
   countPlayed: countPlayedMs,
   every(fn, ms) {
@@ -131,7 +135,7 @@ export function startTake(given: Pick<TakeDeps, 'instrument' | 'base'> & Partial
   let startedAt: Date | null = null;
   let cancelTick: (() => void) | null = null;
   const removePageListener = d.onPageHidden(() => requestEnd());
-  const countInMs = countInMsOf(pieceOf(d.base), d.base.bpm);
+  const countInMs = countInMsOf(d.base);
 
   function release(): void {
     cancelTick?.();
@@ -240,10 +244,13 @@ export function startTake(given: Pick<TakeDeps, 'instrument' | 'base'> & Partial
       set({ phase: 'done', result: null });
       return;
     }
-    let rendered: RenderedBacking;
+    let rendered: PreparedBase;
     try {
       await Promise.resolve(ctx.resume());
-      [rendered] = await Promise.all([d.render(d.base, { sampleRate: ctx.sampleRate }), d.loadWorklet(ctx)]);
+      [rendered] = await Promise.all([
+        d.prepare(d.base, { ctx, sampleRate: ctx.sampleRate, trackStore: d.trackStore }),
+        d.loadWorklet(ctx),
+      ]);
     } catch {
       release();
       // The microphone opened fine: the backing or the recorder could not be prepared.

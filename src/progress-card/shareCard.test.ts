@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, onTestFinished, vi } from 'vitest';
-import { downloadBlob, shareCardImage } from './shareCard.ts';
+import { downloadBlob, shareCardImage, shareFile } from './shareCard.ts';
 
 const BLOB = new Blob(['png'], { type: 'image/png' });
 
@@ -52,6 +52,39 @@ describe('shareCardImage', () => {
     const download = vi.fn();
     await expect(shareCardImage(BLOB, { navigator: nav, download })).resolves.toBe('downloaded');
     expect(download).toHaveBeenCalledWith(BLOB, 'karta-postepu.png');
+  });
+});
+
+describe('shareFile', () => {
+  const FILE = new File(['wav'], 'grajek-2026-12-08-gitara.wav', { type: 'audio/wav' });
+
+  it('shares the given file with the given texts when file sharing is supported', async () => {
+    const share = vi.fn(async (data: ShareData) => {
+      void data;
+    });
+    const download = vi.fn();
+    await expect(
+      shareFile(FILE, { title: 'T', text: 'X' }, { navigator: { share, canShare: () => true }, download }),
+    ).resolves.toBe('shared');
+    expect(share).toHaveBeenCalledWith({ files: [FILE], title: 'T', text: 'X' });
+    expect(download).not.toHaveBeenCalled();
+  });
+
+  it('does nothing on a cancel', async () => {
+    const share = vi.fn(async () => {
+      throw new DOMException('cancelled', 'AbortError');
+    });
+    const download = vi.fn();
+    await expect(shareFile(FILE, {}, { navigator: { share, canShare: () => true }, download })).resolves.toBe(
+      'cancelled',
+    );
+    expect(download).not.toHaveBeenCalled();
+  });
+
+  it('downloads the file under its own name when sharing files is unsupported', async () => {
+    const download = vi.fn();
+    await expect(shareFile(FILE, {}, { navigator: {}, download })).resolves.toBe('downloaded');
+    expect(download).toHaveBeenCalledWith(FILE, 'grajek-2026-12-08-gitara.wav');
   });
 });
 
