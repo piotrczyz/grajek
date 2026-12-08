@@ -44,7 +44,7 @@ Manual rows pending (no device here): 2.5, 3.5, 4.5, 4.6. They are in the PR sum
 - **Location**: src/dograj/session.ts:233-238; src/dograj/DograjScreen.tsx:338-342
 - **Detail**: When `render` or `loadWorklet` throws, the session sets `phase: 'mic-failed', micError: 'other'`. The screen then shows "Nie udało się włączyć mikrofonu. Spróbuj jeszcze raz." (`src/played-minutes/copy.ts:21`), but the microphone opened fine. On a browser without `AudioWorklet` or `OfflineAudioContext.suspend` (older iPhones and Android WebViews) this fails every time. The player is told to retry a microphone that works and is never told that recording is unavailable on the device. The plan maps only a refused or missing microphone to the F-01 words.
 - **Fix**: Give the prepare step its own end state, e.g. phase `prepare-failed`, with its own Dograj copy line saying the recording could not be prepared on this phone. Show it in the same alert slot with "Nagrywaj" back, and add a session test (render rejects → the new phase, mic and context released) and a screen test for the text.
-- **Decision**: FIX — one unambiguous fix; the current message sends the player in the wrong direction.
+- **Decision**: FIXED (9dd3c3b) — one unambiguous fix; the current message sends the player in the wrong direction.
 
 ### F2 — Skończ or leaving during "Przygotowuję podkład…" gives no feedback, keeps the microphone open and ends on an empty screen
 - **Severity**: WARNING
@@ -53,7 +53,7 @@ Manual rows pending (no device here): 2.5, 3.5, 4.5, 4.6. They are in the PR sum
 - **Location**: src/dograj/session.ts:149-159 (`requestEnd` only sets a flag when `recording` is null), :224-244; src/dograj/DograjScreen.tsx:263, :327-334, :344-367
 - **Detail**: Before the recording exists, `requestEnd` sets `endRequested` and nothing else. The phase stays `preparing`, "Skończ" stays enabled and does nothing visible, and the mic stream (once granted) plus the context stay alive until the full offline render finishes (seconds on a low-end phone). The same holds after unmount, which leaves the browser's mic indicator on after the player has left the screen. The session then ends with `phase: 'done', result: null`. The screen's `finished` view shows no status line and only "Nagraj jeszcze raz", while the setup controls are hidden.
 - **Fix**: In `requestEnd` with no recording, set `phase: 'finishing'` at once (Skończ disables). In `run`, check `endRequested` right after `await micPromise` and release before starting the render. Have the screen treat a session that ends with `result: null` as a cancel and return to the setup view (the same as "Nagraj jeszcze raz"). Add a session test (stop during preparing → finishing, mic stopped before the render resolves) and a screen test.
-- **Decision**: FIX — one unambiguous fix in the files the increment owns.
+- **Decision**: FIXED (9dd3c3b) — one unambiguous fix in the files the increment owns.
 
 ### F3 — A take shorter than the count-in also skips the played-minutes save
 - **Severity**: OBSERVATION
