@@ -16,6 +16,17 @@ vi.mock('../graj/GrajScreen.tsx', () => ({
   ),
 }));
 
+vi.mock('../dograj/DograjScreen.tsx', () => ({
+  DograjScreen: ({ onBack }: { onBack: () => void }) => (
+    <section>
+      <h1>Ekran Dograj</h1>
+      <button type="button" onClick={onBack}>
+        Wróć
+      </button>
+    </section>
+  ),
+}));
+
 let counter = 0;
 const practiceStore = () =>
   createIndexedDbPracticeStore(() => openDb({ name: `grajek-shell-test-${Date.now()}-${(counter += 1)}` }));
@@ -35,13 +46,13 @@ afterEach(() => {
 });
 
 describe('start screen', () => {
-  it('shows the three entries, two of them disabled with "wkrótce", and the log link', () => {
+  it('shows the three entries, only Razem disabled with "wkrótce", and the log link', () => {
     render(<StartShell practiceStore={practiceStore()} />);
     expect(screen.getByRole('heading', { name: 'Grajek' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Graj/ })).toBeEnabled();
-    expect(screen.getByRole('button', { name: /Dograj się/ })).toBeDisabled();
+    expect(screen.getByRole('button', { name: /Dograj się/ })).toBeEnabled();
     expect(screen.getByRole('button', { name: /Razem/ })).toBeDisabled();
-    expect(screen.getAllByText('wkrótce')).toHaveLength(2);
+    expect(screen.getAllByText('wkrótce')).toHaveLength(1);
     expect(screen.getByRole('link', { name: 'Dziennik ćwiczeń' })).toHaveAttribute('href', '#dziennik');
   });
 
@@ -54,6 +65,25 @@ describe('start screen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Wróć' }));
     goTo('');
     expect(screen.getByRole('heading', { name: 'Grajek' })).toBeInTheDocument();
+  });
+});
+
+describe('Dograj się entry', () => {
+  it('opens Dograj się from the entry and comes back', () => {
+    render(<StartShell practiceStore={practiceStore()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Dograj się/ }));
+    expect(window.location.hash).toBe('#dograj');
+    goTo('#dograj');
+    expect(screen.getByRole('heading', { name: 'Ekran Dograj' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Wróć' }));
+    goTo('');
+    expect(screen.getByRole('heading', { name: 'Grajek' })).toBeInTheDocument();
+  });
+
+  it('opens on #dograj (reload keeps the view)', () => {
+    window.location.hash = '#dograj';
+    render(<StartShell practiceStore={practiceStore()} />);
+    expect(screen.getByRole('heading', { name: 'Ekran Dograj' })).toBeInTheDocument();
   });
 });
 

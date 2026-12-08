@@ -288,19 +288,19 @@ Turn the entry on and prove the whole flow in a real browser.
 
 ### Phase 3: Dograj session and screen
 #### Automated
-- [x] 3.1 Session tests pass: the context and mic are requested before the first await; the phases come in order; every end path finalizes once; minutes are saved when positive and skipped when 0; the PlaySession is saved even when the take save fails; a take shorter than the count-in gives `too-short` and no stored take; mic denied → `mic-failed` with the reason: `pnpm test src/dograj`
-- [x] 3.2 Screen tests pass: the instrument → setup flow; controls are locked while recording; after a take, "Odsłuchaj całość" and "Nagraj jeszcze raz" appear; the saved list renders newest first; delete asks for confirmation and removes the take; the save-failed message still allows listening: `pnpm test src/dograj`
-- [x] 3.3 Graj screen tests pass unchanged after the `Stepper` move: `pnpm test src/graj`
-- [x] 3.4 `pnpm typecheck && pnpm lint` pass
+- [x] 3.1 Session tests pass: the context and mic are requested before the first await; the phases come in order; every end path finalizes once; minutes are saved when positive and skipped when 0; the PlaySession is saved even when the take save fails; a take shorter than the count-in gives `too-short` and no stored take; mic denied → `mic-failed` with the reason: `pnpm test src/dograj` — 2f6e41e
+- [x] 3.2 Screen tests pass: the instrument → setup flow; controls are locked while recording; after a take, "Odsłuchaj całość" and "Nagraj jeszcze raz" appear; the saved list renders newest first; delete asks for confirmation and removes the take; the save-failed message still allows listening: `pnpm test src/dograj` — 2f6e41e
+- [x] 3.3 Graj screen tests pass unchanged after the `Stepper` move: `pnpm test src/graj` — 2f6e41e
+- [x] 3.4 `pnpm typecheck && pnpm lint` pass — 2f6e41e
 #### Manual
 - [ ] 3.5 On a phone, the screen is readable at arm's length and the buttons are easy to hit while holding an instrument.
 
 ### Phase 4: Start entry, routing and end-to-end checks
 #### Automated
-- [ ] 4.1 Unit tests for routing and the shell pass: `pnpm test src/start`
-- [ ] 4.2 The whole unit suite passes: `pnpm test`
-- [ ] 4.3 `pnpm lint && pnpm typecheck && pnpm build` pass
-- [ ] 4.4 The full Playwright suite passes, including the new `e2e/dograj.spec.ts`: `pnpm test:e2e`
+- [x] 4.1 Unit tests for routing and the shell pass: `pnpm test src/start`
+- [x] 4.2 The whole unit suite passes: `pnpm test`
+- [x] 4.3 `pnpm lint && pnpm typecheck && pnpm build` pass
+- [x] 4.4 The full Playwright suite passes, including the new `e2e/dograj.spec.ts`: `pnpm test:e2e`
 #### Manual
 - [ ] 4.5 On an iPhone and an Android phone (installed PWA): record a take with an instrument, listen to the whole, reload, play it again; the minutes appear in the practice log.
 - [ ] 4.6 With wired headphones, the playback contains only the instrument over the backing. Through the speaker, the backing bleed is audible but in time (T1).

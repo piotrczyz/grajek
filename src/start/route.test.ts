@@ -6,6 +6,7 @@ describe('parseRoute', () => {
     ['', 'start'],
     ['#', 'start'],
     ['#graj', 'graj'],
+    ['#dograj', 'dograj'],
     ['#dziennik', 'dziennik'],
     ['#unknown', 'start'],
     ['#graj/extra', 'start'],
@@ -16,6 +17,7 @@ describe('parseRoute', () => {
   it('builds the hash back', () => {
     expect(routeHash('start')).toBe('');
     expect(routeHash('graj')).toBe('#graj');
+    expect(routeHash('dograj')).toBe('#dograj');
     expect(parseRoute(routeHash('dziennik'))).toBe('dziennik');
   });
 });

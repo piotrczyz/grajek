@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { App } from '../App.tsx';
+import { DograjScreen } from '../dograj/DograjScreen.tsx';
 import { GrajScreen } from '../graj/GrajScreen.tsx';
 import type { PracticeStore } from '../practice/index.ts';
 import { UpdateBanner } from '../pwa/index.ts';
@@ -14,7 +15,7 @@ function currentRoute(): Route {
   return parseRoute(window.location.hash);
 }
 
-/** The app shell: start screen, Graj, or the practice log, chosen by the URL hash (Back and reload keep working). */
+/** The app shell: start screen, Graj, Dograj się, or the practice log, chosen by the URL hash (Back and reload keep working). */
 export function StartShell({ practiceStore }: StartShellProps) {
   const [route, setRoute] = useState<Route>(currentRoute);
 
@@ -46,6 +47,10 @@ export function StartShell({ practiceStore }: StartShellProps) {
         {route === 'graj' ? (
           <div className="m-auto flex w-full flex-col items-center">
             <GrajScreen onBack={() => navigate('start')} />
+          </div>
+        ) : route === 'dograj' ? (
+          <div className="m-auto flex w-full flex-col items-center">
+            <DograjScreen onBack={() => navigate('start')} />
           </div>
         ) : (
           <StartScreen onNavigate={navigate} />
