@@ -36,7 +36,7 @@ A new domain folder `src/snapshot/` holds pure logic (collector, scale, uncertai
 ## Increments
 | # | Name | Phases | Depends on | User-visible | Status | PR |
 |---|---|---|---|---|---|---|
-| 1 | Snapshot after a Graj session | 1-4 | — | yes | in-progress | — |
+| 1 | Snapshot after a Graj session | 1-4 | — | yes | done | — |
 
 ## Critical Implementation Details
 - **Frame gating.** `NoteCollector.push(frame, heard)`: a frame with `heard === false` enters the buffer as an unvoiced frame (`hz: null`) so the segmenter sees dropouts; a heard frame enters as is and the segmenter's own clarity bar (0.9) rejects the low-clarity "steady loud" frames. The buffer is segmented and folded into aggregates when a run of not-heard frames lasts at least `FLUSH_GAP_MS` (500 ms) or the buffer spans `MAX_BUFFER_MS` (30 s); a flush that yields at least one kept event counts as one phrase. `finish()` flushes the rest.
