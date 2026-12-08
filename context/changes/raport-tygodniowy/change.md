@@ -1,7 +1,7 @@
 ---
 change_id: raport-tygodniowy
 title: Weekly progress report built by rules from the player's snapshots
-status: implemented
+status: impl_reviewed
 created: 2026-12-08
 updated: 2026-12-08
 archived_at: null
