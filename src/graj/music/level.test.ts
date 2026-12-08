@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { DEFAULT_PIECE, STYLES } from '../repertoire/index.ts';
-import { loudnessProxy, progressionSteps, soundingAt, stepEvents } from './sequencer.ts';
+import { createSequencer, loudnessProxy, progressionSteps, soundingAt, stepEvents, type NoteEvent } from './sequencer.ts';
 
 // The microphone counter hears the speaker. It copes with a backing that was
 // already audible and stays within about 12 dB, so the output must never go
@@ -20,6 +20,34 @@ describe('backing level discipline', () => {
         const quietest = Math.min(...levels);
         expect(quietest).toBeGreaterThan(0);
         expect(Math.max(...levels) / quietest).toBeLessThanOrEqual(2);
+      }
+    });
+  }
+
+  // With the answer game on, the app's own phrase must not make the call bars
+  // stand out from the answer bars: same bound, over whole call+answer cycles.
+  for (const style of STYLES) {
+    it(`${style.id} with the game on: no silent step and loudest/quietest <= 2 in all 12 keys`, () => {
+      for (let key = 0; key <= 11; key += 1) {
+        for (const seed of [0.1, 0.5, 0.9]) {
+          const sequencer = createSequencer({ styleId: style.id, bpm: 100, key }, DEFAULT_PIECE, () => seed);
+          sequencer.setGame(true);
+          const results = Array.from({ length: total * 2 + warmUp }, () => sequencer.next());
+          const levels: number[] = [];
+          for (let i = warmUp; i < results.length; i += 1) {
+            const sounding: NoteEvent[] = [];
+            for (let from = Math.max(0, i - 16); from <= i; from += 1) {
+              for (const event of results[from].events) {
+                const startBeat = (from - i) / 2 + event.offsetBeats;
+                if (startBeat <= 0 && startBeat + event.durationBeats > 0) sounding.push(event);
+              }
+            }
+            levels.push(loudnessProxy(sounding));
+          }
+          const quietest = Math.min(...levels);
+          expect(quietest).toBeGreaterThan(0);
+          expect(Math.max(...levels) / quietest).toBeLessThanOrEqual(2);
+        }
       }
     });
   }

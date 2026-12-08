@@ -1,6 +1,6 @@
 # T1 — Backing track and microphone at the same time
 
-Stage 1. The most important technical risk of this direction. Source: [master-plan-v0.2.md](../wizja-2/master-plan-v0.2.md) section 8, T1; [research-natywna-vs-pwa.md](../wizja-2/research-natywna-vs-pwa.md) section 6 (tests D and E, and the decision tree in section 5). Needs a test build with a backing track and microphone (slices F-02, S-01), or a bare test page.
+Stage 1. The most important technical risk of this direction. Source: [master-plan-v0.2.md](../wizja-2/master-plan-v0.2.md) section 8, T1; [research-natywna-vs-pwa.md](../wizja-2/research-natywna-vs-pwa.md) section 6 (tests D and E, and the decision tree in section 5). Needs a test build with a backing track and microphone (slices F-01, S-01), or a bare test page.
 
 ## Question
 
