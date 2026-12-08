@@ -135,9 +135,9 @@ One phrase per two bars, generated at a bar line from a few numbers; the engine 
 
 ### Phase 1: Phrase generator, game layer and lead voice
 #### Automated
-- [ ] 1.1 `pnpm exec vitest run src/graj/answer src/graj/music` passes: phrase notes fit the chord at their step for all 12 keys and all three qualities, the last note is a chord tone, notes stay in the lead window, two consecutive phrases differ for a seeded `random`, game adopted on the bar line, call/answer alternation starting with a call, no lead events in answer bars or with the game off, game-off output identical to before
-- [ ] 1.2 Level test with the game on: no silent step and loudest/quietest <= 2 for every style in all 12 keys over a call+answer cycle
-- [ ] 1.3 `pnpm lint && pnpm typecheck` passes
+- [x] 1.1 `pnpm exec vitest run src/graj/answer src/graj/music` passes: phrase notes fit the chord at their step for all 12 keys and all three qualities, the last note is a chord tone, notes stay in the lead window, two consecutive phrases differ for a seeded `random`, game adopted on the bar line, call/answer alternation starting with a call, no lead events in answer bars or with the game off, game-off output identical to before
+- [x] 1.2 Level test with the game on: no silent step and loudest/quietest <= 2 for every style in all 12 keys over a call+answer cycle
+- [x] 1.3 `pnpm lint && pnpm typecheck` passes
 #### Manual
 - [ ] 1.4 On a phone speaker the phrase is clearly audible above the backing without being harsh
 
