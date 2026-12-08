@@ -134,6 +134,23 @@ describe('answer game turns', () => {
     expect(turns[turns.length - 1]).toBeNull();
   });
 
+  it('reports the turn again after the game is toggled off and on within one bar', () => {
+    const { engine, run } = harness();
+    const turns: unknown[] = [];
+    engine.onTurn((turn) => turns.push(turn));
+    engine.start();
+    engine.setGame(true);
+    // Advance until the answer bar has been scheduled.
+    for (let i = 0; i < 40 && turns[turns.length - 1] !== 'answer'; i++) run(250);
+    expect(turns[turns.length - 1]).toBe('answer');
+    // Inside that bar, toggling off and on is adopted only at the next bar line.
+    const before = turns.length;
+    engine.setGame(false);
+    engine.setGame(true);
+    run(400);
+    expect(turns.slice(before)).toContain('answer');
+  });
+
   it('delivers the current turn to a late subscriber once started', () => {
     const { engine, run } = harness();
     engine.start();

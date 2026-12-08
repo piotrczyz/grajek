@@ -69,6 +69,7 @@ export function createBackingEngine(
   const chordListeners = new Set<(chord: ChordInfo) => void>();
   const turnListeners = new Set<(turn: Turn) => void>();
   let lastTurn: Turn = null;
+  let turnStale = false;
   let soundingListeners: (() => void)[] = [];
   let output: ReturnType<typeof createBackingOutput> | null = null;
   let cancelTimer: (() => void) | null = null;
@@ -92,7 +93,8 @@ export function createBackingEngine(
         lastChord = step.chord;
         for (const cb of [...chordListeners]) cb(step.chord);
       }
-      if (step.turn !== lastTurn) {
+      if (turnStale || step.turn !== lastTurn) {
+        turnStale = false;
         lastTurn = step.turn;
         for (const cb of [...turnListeners]) cb(step.turn);
       }
@@ -132,7 +134,11 @@ export function createBackingEngine(
     setStyle: (styleId) => sequencer.setStyle(styleId),
     setTempo: (bpm) => sequencer.setTempo(bpm),
     setKey: (key) => sequencer.setKey(key),
-    setGame: (on) => sequencer.setGame(on),
+    setGame(on) {
+      // The sequencer adopts the flag at the bar line; the next step reports its turn again.
+      turnStale = true;
+      sequencer.setGame(on);
+    },
     onTurn(cb) {
       turnListeners.add(cb);
       if (started) cb(lastTurn);
