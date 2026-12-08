@@ -34,7 +34,7 @@ Chosen over: storing a report record per week (a new store and migration, a writ
 ## Increments
 | # | Name | Phases | Depends on | User-visible | Status | PR |
 |---|---|---|---|---|---|---|
-| 1 | Weekly progress report on the start screen | 1-3 | — | yes | in-progress | — |
+| 1 | Weekly progress report on the start screen | 1-3 | — | yes | done | — |
 
 ## Critical Implementation Details
 - **Which week.** `reportWeek(now)` = the Monday-to-Sunday week before the week of `now` (local time, built from local date parts like `weekDays`); `weekBefore` = the week before that. The report is the same all week and changes on Monday.
