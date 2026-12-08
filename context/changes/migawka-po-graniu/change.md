@@ -1,10 +1,9 @@
 ---
 change_id: migawka-po-graniu
 title: Snapshot after playing (rules only)
-status: archived
+status: implemented
 created: 2026-12-07
 updated: 2026-12-08
-archived_at: 2026-12-08T17:21:06Z
 ---
 
 ## Notes
