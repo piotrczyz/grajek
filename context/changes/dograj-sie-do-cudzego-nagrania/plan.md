@@ -84,7 +84,7 @@ The screen prepares the file on "Udostępnij" and calls `shareFile` synchronousl
 ## Increments
 | # | Name | Phases | Depends on | User-visible | Status | PR |
 |---|---|---|---|---|---|---|
-| 1 | Dograj się: overdub a friend's or teacher's recording, share the whole | 1-4 | — | yes | in-progress | — |
+| 1 | Dograj się: overdub a friend's or teacher's recording, share the whole | 1-4 | — | yes | done | — |
 
 ## Critical Implementation Details
 - **Gesture (iOS).** "Nagrywaj" over a track keeps the S-06 order: the context and `openMic` come before the first await. The track bytes load and decode after that, inside `prepareBase`. "Wyślij plik" calls `shareFile` with a `File` that was already built. Neither tap awaits anything before its gesture-bound call.
