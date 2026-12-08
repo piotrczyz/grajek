@@ -9,12 +9,16 @@ import {
   type startListening,
 } from '../played-minutes/index.ts';
 import type { BackingEngine } from './audio/engine.ts';
-import { buildSnapshot, type Snapshot } from '../snapshot/index.ts';
+import { buildSnapshot, createNoteCollector, type Snapshot } from '../snapshot/index.ts';
 import { CLOSE_DELAY_MS, LISTENER_FALLBACK_MS, startGraj, type GrajSession } from './session.ts';
 
 vi.mock('../snapshot/index.ts', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../snapshot/index.ts')>();
-  return { ...actual, buildSnapshot: vi.fn(actual.buildSnapshot) };
+  return {
+    ...actual,
+    buildSnapshot: vi.fn(actual.buildSnapshot),
+    createNoteCollector: vi.fn(actual.createNoteCollector),
+  };
 });
 
 function finished(playedMs: number, totalMs = playedMs + 20_000): FinishedSession {
@@ -331,8 +335,13 @@ describe('ending', () => {
 const hz = (midi: number) => 440 * 2 ** ((midi - 69) / 12);
 
 describe('the snapshot at the end', () => {
-  async function playing(instrument = 'Gitara', result?: FinishedSession) {
+  async function playing(
+    instrument = 'Gitara',
+    result?: FinishedSession,
+    prepare?: (t: ReturnType<typeof setup>) => void,
+  ) {
     const t = setup(result);
+    prepare?.(t);
     const session = t.begin(instrument);
     t.soundingCb();
     t.resolveListening();
@@ -359,7 +368,7 @@ describe('the snapshot at the end', () => {
     const { t, session } = await playing();
     session.stop();
     await t.flush();
-    expect(t.store.previousSnapshotSession).toHaveBeenCalledWith('Gitara', '2026-12-07T10:00:00.000Z');
+    expect(t.store.previousSnapshotSession).toHaveBeenCalledWith('Gitara', '1970-01-01T00:16:40.000Z');
     expect(t.saved).toHaveLength(1);
     const snapshot = t.saved[0].snapshot as Snapshot;
     expect(snapshot).toMatchObject({
@@ -410,7 +419,6 @@ describe('the snapshot at the end', () => {
   });
 
   it('compares with the previous snapshot of the same instrument', async () => {
-    const { t, session } = await playing();
     const previous: PlaySession = {
       ...finished(60_000),
       id: 'old',
@@ -424,7 +432,9 @@ describe('the snapshot at the end', () => {
         suggestion: { id: 'other-style' },
       },
     };
-    vi.mocked(t.store.previousSnapshotSession).mockResolvedValueOnce(previous);
+    const { t, session } = await playing('Gitara', undefined, (x) =>
+      vi.mocked(x.store.previousSnapshotSession).mockResolvedValueOnce(previous),
+    );
     session.stop();
     await t.flush();
     expect(t.saved[0].snapshot?.change).toMatchObject({
@@ -435,14 +445,44 @@ describe('the snapshot at the end', () => {
   });
 
   it('saves with the snapshot, without the comparison, when the previous-session lookup fails', async () => {
-    const { t, session } = await playing();
-    vi.mocked(t.store.previousSnapshotSession).mockRejectedValueOnce(new Error('disk'));
+    const { t, session } = await playing('Gitara', undefined, (x) =>
+      vi.mocked(x.store.previousSnapshotSession).mockRejectedValueOnce(new Error('disk')),
+    );
     session.stop();
     await t.flush();
     expect(t.saved).toHaveLength(1);
     expect(t.saved[0].snapshot).toBeDefined();
     expect(t.saved[0].snapshot?.change).toBeNull();
     expect(session.state().result).toBe('saved');
+  });
+
+  it('saves at once, without the comparison, when the previous-session lookup never settles', async () => {
+    const { t, session } = await playing('Gitara', undefined, (x) =>
+      vi.mocked(x.store.previousSnapshotSession).mockReturnValueOnce(new Promise(() => {})),
+    );
+    session.stop();
+    expect(t.store.save).toHaveBeenCalledTimes(1); // the same tick: nothing awaited before the save
+    await t.flush();
+    expect(t.saved).toHaveLength(1);
+    expect(t.saved[0].snapshot?.change).toBeNull();
+    expect(session.state().result).toBe('saved');
+  });
+
+  it('keeps the listener running when the note collector throws, and saves without the notes', async () => {
+    const push = vi.fn(() => {
+      throw new Error('segment');
+    });
+    const { t, session, onFrame } = await playing('Gitara', undefined, () =>
+      vi.mocked(createNoteCollector).mockReturnValueOnce({ push, finish: () => null } as unknown as ReturnType<typeof createNoteCollector>),
+    );
+    const frame = { timeMs: 0, hz: 440, clarity: 0.95, levelDb: -20 };
+    expect(() => onFrame(frame, true)).not.toThrow();
+    expect(() => onFrame({ ...frame, timeMs: 20 }, true)).not.toThrow();
+    expect(push).toHaveBeenCalledTimes(1); // not fed again after the first throw
+    session.stop();
+    await t.flush();
+    expect(t.saved).toHaveLength(1);
+    expect(t.saved[0].snapshot?.notes.status).not.toBe('described');
   });
 
   it('still saves the minutes, without a snapshot, when building it throws', async () => {
@@ -481,7 +521,6 @@ describe('the snapshot at the end', () => {
     session.stop();
     await t.flush();
     expect(t.saved).toHaveLength(0);
-    expect(t.store.previousSnapshotSession).not.toHaveBeenCalled();
     expect(session.state()).toMatchObject({ result: 'no-playing', snapshot: null });
   });
 });

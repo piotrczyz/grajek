@@ -57,9 +57,12 @@ function notesText(notes: NotesPart): string {
   return `${most}zakres od ${midiNoteName(notes.lowMidi)} do ${midiNoteName(notes.highMidi)}`;
 }
 
+/** Relative minor by major tonic (C = 0), spelled as a musician writes it. */
+const RELATIVE_MINOR = ['a', 'b', 'h', 'c', 'cis', 'd', 'dis', 'e', 'f', 'fis', 'g', 'gis'];
+
 /** "C-dur (a-moll)": relative keys share their notes, so both are named. */
 export function scaleText(tonic: number): string {
-  return `${keyName(tonic)} (${pitchClassName((tonic + 9) % 12).toLowerCase()}-moll)`;
+  return `${keyName(tonic)} (${RELATIVE_MINOR[tonic % 12]}-moll)`;
 }
 
 function changeText(change: Change | null): string {

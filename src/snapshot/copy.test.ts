@@ -108,5 +108,8 @@ describe('helpers', () => {
     expect(scaleText(0)).toBe('C-dur (a-moll)');
     expect(scaleText(3)).toBe('Es-dur (c-moll)');
     expect(scaleText(10)).toBe('B-dur (g-moll)');
+    expect(scaleText(4)).toBe('E-dur (cis-moll)');
+    expect(scaleText(11)).toBe('H-dur (gis-moll)');
+    expect(scaleText(6)).toBe('Fis-dur (dis-moll)');
   });
 });

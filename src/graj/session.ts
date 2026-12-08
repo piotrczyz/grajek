@@ -158,6 +158,7 @@ export function startGraj(given: Pick<GrajDeps, 'instrument'> & Partial<GrajDeps
   let listening: Listening | null = null;
   let listenerStarted = false;
   let ended = false;
+  let collectorFailed = false;
   let liveKey = '';
   const cleanups: (() => void)[] = [];
 
@@ -179,25 +180,34 @@ export function startGraj(given: Pick<GrajDeps, 'instrument'> & Partial<GrajDeps
     );
   };
 
-  // Looks up the previous snapshot of this instrument, builds the snapshot and
-  // saves the record once. Any failure before the save degrades the snapshot,
-  // never the minutes.
-  const buildAndSave = async (record: PlaySession, tempo: TempoPart) => {
-    let noteSummary: NoteSummary | null;
-    try {
-      noteSummary = noteCollector.finish();
-    } catch {
-      noteSummary = null;
-    }
-    let previous: PreviousSession | null = null;
-    try {
-      store ??= createIndexedDbPlaySessionStore();
-      const found = await store.previousSnapshotSession(d.instrument, record.startedAt);
-      if (found?.snapshot) {
-        previous = { startedAt: found.startedAt, playedMs: found.playedMs, snapshot: found.snapshot };
+  // The previous snapshot of this instrument is looked up when the session
+  // starts, so the save at the end never waits on IndexedDB (a hidden page may
+  // be frozen before a read finishes). What has not settled by then is skipped.
+  let previous: PreviousSession | null = null;
+  try {
+    store ??= createIndexedDbPlaySessionStore();
+    void Promise.resolve(store.previousSnapshotSession(d.instrument, new Date(now()).toISOString())).then(
+      (found) => {
+        if (found?.snapshot) {
+          previous = { startedAt: found.startedAt, playedMs: found.playedMs, snapshot: found.snapshot };
+        }
+      },
+      () => {},
+    );
+  } catch {
+    // No comparison.
+  }
+
+  // Builds the snapshot from what is known now and saves the record once. Any
+  // failure before the save degrades the snapshot, never the minutes.
+  const buildAndSave = (record: PlaySession, tempo: TempoPart) => {
+    let noteSummary: NoteSummary | null = null;
+    if (!collectorFailed) {
+      try {
+        noteSummary = noteCollector.finish();
+      } catch {
+        noteSummary = null;
       }
-    } catch {
-      previous = null;
     }
     try {
       const snapshot = buildSnapshot({
@@ -242,7 +252,7 @@ export function startGraj(given: Pick<GrajDeps, 'instrument'> & Partial<GrajDeps
       result: 'saving',
     });
     const record: PlaySession = { id: d.newId(), ...finished, withBacking: true, instrument: d.instrument };
-    void buildAndSave(record, tempoTrail.summary(endMs));
+    buildAndSave(record, tempoTrail.summary(endMs));
   };
 
   const onListening = (live: ListeningState) => {
@@ -263,7 +273,15 @@ export function startGraj(given: Pick<GrajDeps, 'instrument'> & Partial<GrajDeps
     listenerStarted = true;
     d.startListening({
       createContext: () => listenerCtx as AudioContext,
-      onFrame: (frame, heard) => noteCollector.push(frame, heard),
+      onFrame: (frame, heard) => {
+        // A throw in the snapshot path must never reach the minutes listener.
+        if (collectorFailed) return;
+        try {
+          noteCollector.push(frame, heard);
+        } catch {
+          collectorFailed = true;
+        }
+      },
     }).then(
       (started) => {
         if (ended) {
