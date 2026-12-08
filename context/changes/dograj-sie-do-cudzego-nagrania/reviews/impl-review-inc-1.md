@@ -2,7 +2,7 @@
 # Implementation Review: Dograj się do cudzego nagrania
 
 **Plan**: context/changes/dograj-sie-do-cudzego-nagrania/plan.md   **Scope**: full plan (increment 1, phases 1-4)   **Date**: 2026-12-08
-**Round**: 1   **Verdict**: NEEDS_ATTENTION   **Findings**: 7
+**Round**: 2   **Verdict**: APPROVED   **Findings**: 7
 
 Diff: `git diff feat/dograj-sie-do-podkladu/1...HEAD` (stacked on S-06). 29 files, +2347/-60; code part about 25 files, so Step 2 ran two read-only evidence subagents (sonnet): plan drift and safety/quality. The reviewer verified the decisive findings in the code.
 
@@ -11,7 +11,7 @@ Diff: `git diff feat/dograj-sie-do-podkladu/1...HEAD` (stacked on S-06). 29 file
 |---|---|
 | Plan Adherence | PASS |
 | Scope Discipline | PASS |
-| Safety & Quality | FAIL |
+| Safety & Quality | PASS |
 | Architecture | PASS |
 | Pattern Consistency | PASS |
 | Success Criteria | PASS |
@@ -55,7 +55,7 @@ Unplanned additions are small and justified: `TrackStoreError`, the `PlayDeps` t
 - **Location**: src/dograj/DograjScreen.tsx:262-268 (`again`), :343-355 (`prepareExport`), :642 (`shareControl('current', …)`)
 - **Detail**: The share state of the take just recorded is always keyed `'current'`, and `again()` does not reset `exporting` (`setExporting` is only called at :344, :352, :354, :360, :361). A take A is prepared ("Udostępnij" → "Wyślij plik" shown) but not sent. The player records again, and take B finishes. Take B's share control then reads `exporting.id === 'current'` with `status: 'ready'` and offers "Wyślij plik" with take A's WAV. A friend receives the wrong recording, with no sign of it on the screen. The same happens when A's prepare is still running: its late resolution passes the `now?.id === id` guard and sets the old file as ready for B. Export is a core deliverable of this slice (F3 hand-over), so the dimension is FAIL (non-critical).
 - **Fix**: key the just-recorded take's share control by its take id (`view.take.id`) instead of `'current'`, or call `setExporting(null)` in `again()` and on a new `record()`. Add a screen test: prepare the share of take A, record take B, then assert that B's control shows "Udostępnij" (not "Wyślij plik") and that the shared file comes from B.
-- **Decision**: FIXED (b6bb798)
+- **Decision**: FIXED (b6bb798) — verified r2
 
 ### F2 — `trackStore.remove` collects delete promises without handlers until the cursor loop ends
 - **Severity**: OBSERVATION
@@ -109,4 +109,11 @@ Unplanned additions are small and justified: `TrackStoreError`, the `PlayDeps` t
 - **Location**: src/dograj/DograjScreen.tsx:332-340 (`removeTrack`)
 - **Detail**: `remove` stops playback of the deleted take (:299), but `removeTrack` does not stop a playing take recorded over the deleted track. The audio already playing finishes from its own buffers. The playing take disappears from the list after the refresh.
 - **Fix**: optionally call `stopPlayback()` in `removeTrack` when the playing take is over that track. It can be folded into F1's fix round.
-- **Decision**: ACCEPT — cosmetic and self-healing; it may be fixed alongside F1.
+- **Decision**: FIXED (b6bb798) — verified r2 (folded into the F1 round; originally ACCEPT)
+
+## Round 2
+Re-review of fix commit `b6bb798`. The evidence is in `reviews/fix-r1.md`: red-first proof, full suite 901/901, typecheck, lint and build all exit 0.
+- **F1, verified.** `resetExport()` bumps `exportSeq` and clears `exporting`. `record()` and `again()` both call it, and `prepareExport` drops a late result whose sequence is stale. The new test "does not offer an earlier take file after recording again" prepares take A, records take B, and asserts that "Wyślij plik" is absent and that the shared file is B's (`grajek-2026-12-07-gitara.wav`). Without the fix, that absence assertion fails, so the test asserts the reported behaviour.
+- **F7, verified.** `removeTrack` stops playback when the playing take was recorded over the deleted track.
+- **Regression sweep.** The fix touched only `DograjScreen.tsx` and `DograjTrackScreen.test.tsx`, both owned by this increment. The ACCEPT/DISMISS findings F2-F6 were not touched.
+- **Re-run.** `vitest run src/dograj` gave 117/117 (criteria 3.1-3.2); `pnpm typecheck`, `pnpm lint` and `pnpm build` all exit 0. The full suite and e2e were not re-run: `fix-r1.md` carries the full-suite baseline, and the fix does not change the e2e flow.

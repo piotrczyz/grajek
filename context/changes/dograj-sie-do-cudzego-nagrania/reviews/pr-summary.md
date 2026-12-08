@@ -21,4 +21,4 @@
 - **Also check (regression):** „Dograj się” z podkładem (nagranie, odsłuch, usuwanie), „Graj”, dziennik ćwiczeń i zliczanie zagranych minut, udostępnianie karty postępów
 - **Out of scope / not verified:** tylko na prawdziwych telefonach (iPhone i Android, aplikacja zainstalowana na ekranie): czy nagranie przez głośnik brzmi równo w czasie, wczytanie pliku odebranego z komunikatora i wysłanie całości na drugi telefon, wiadomość głosowa z komunikatora (wczytuje się albo pokazuje komunikat z podpowiedzią). Otwieranie Grajka bezpośrednio z menu „Udostępnij” innej aplikacji nie jest częścią tej zmiany.
 
-**Status:** Jeszcze niegotowe: poprawiamy jeden błąd przy wysyłaniu pliku po nagraniu kolejnej próby.
+**Status:** Gotowe do scalenia po sprawdzeniu podglądu (po scaleniu poprzedniej części).
