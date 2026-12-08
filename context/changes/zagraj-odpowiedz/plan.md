@@ -150,9 +150,9 @@ One phrase per two bars, generated at a bar line from a few numbers; the engine 
 
 ### Phase 3: End-to-end check and docs
 #### Automated
-- [x] 3.1 `pnpm test:e2e` passes (the new test, the other Graj specs, the practice-log specs and the `?spike=nuty` spec)
-- [x] 3.2 `pnpm build` passes
-- [x] 3.3 `pnpm test` passes
+- [x] 3.1 `pnpm test:e2e` passes (the new test, the other Graj specs, the practice-log specs and the `?spike=nuty` spec) — 9394815
+- [x] 3.2 `pnpm build` passes — 9394815
+- [x] 3.3 `pnpm test` passes — 9394815
 #### Manual
 - [ ] 3.4 With the game on and the player silent for a minute on a real phone, the played minutes do not grow from the app's own phrases
 - [ ] 3.5 A child (or a teacher) plays a few rounds and the alternation feels like a musical conversation, not a test
