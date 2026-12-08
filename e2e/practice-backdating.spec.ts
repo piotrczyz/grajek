@@ -8,7 +8,7 @@ test('a session logged for a past day by tapping it in the week survives an offl
   context,
 }) => {
   await page.clock.setFixedTime(WEDNESDAY);
-  await page.goto('./');
+  await page.goto('./#dziennik');
 
   await page.getByLabel('Jak masz na imię? Może być pseudonim.').fill('Ola');
   await page.getByRole('radio', { name: 'Gitara' }).click();
@@ -47,7 +47,7 @@ test('a session logged for a past day by tapping it in the week survives an offl
 test('the day choice is one timeline row that fits a 360 px phone, today on the right', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 780 });
   await page.clock.setFixedTime(WEDNESDAY);
-  await page.goto('./');
+  await page.goto('./#dziennik');
 
   await page.getByLabel('Jak masz na imię? Może być pseudonim.').fill('Ola');
   await page.getByRole('radio', { name: 'Gitara' }).click();

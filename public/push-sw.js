@@ -46,7 +46,8 @@ self.addEventListener('notificationclick', (event) => {
       if (open) {
         return open.focus();
       }
-      return self.clients.openWindow(scope);
+      // The reminder is about practising: open the practice log, not the start screen.
+      return self.clients.openWindow(scope + '#dziennik');
     }),
   );
 });

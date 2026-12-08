@@ -50,7 +50,7 @@ test('a played session is counted, saved, survives a reload and shows offline', 
   page,
   context,
 }) => {
-  await page.goto('./');
+  await page.goto('./#dziennik');
   await page.getByLabel('Jak masz na imię? Może być pseudonim.').fill('Ola');
   await page.getByRole('radio', { name: 'Gitara' }).click();
   await page.getByRole('button', { name: 'Gotowe' }).click();

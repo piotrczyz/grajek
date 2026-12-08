@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test('the month view shows a session logged offline, also after an offline reload', async ({ page, context }) => {
-  await page.goto('./');
+  await page.goto('./#dziennik');
 
   await page.getByLabel('Jak masz na imię? Może być pseudonim.').fill('Ola');
   await page.getByRole('radio', { name: 'Gitara' }).click();

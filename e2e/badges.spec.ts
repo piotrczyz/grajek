@@ -5,7 +5,7 @@ const WEDNESDAY = new Date(2026, 9, 14, 10, 0);
 
 test('the first badges are announced after a save and stay in the collection offline', async ({ page, context }) => {
   await page.clock.setFixedTime(WEDNESDAY);
-  await page.goto('./');
+  await page.goto('./#dziennik');
 
   await page.getByLabel('Jak masz na imię? Może być pseudonim.').fill('Ola');
   await page.getByRole('radio', { name: 'Gitara' }).click();

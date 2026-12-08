@@ -517,3 +517,18 @@ describe('logging a practice session for a past day', () => {
     expect(goalStatus().textContent).toBe(goalBefore);
   });
 });
+
+describe('Strona główna button', () => {
+  it('is absent when no onHome is given', async () => {
+    await renderFirstLaunch();
+    expect(screen.queryByRole('button', { name: 'Strona główna' })).not.toBeInTheDocument();
+  });
+
+  it('leads home when onHome is given', async () => {
+    const onHome = vi.fn();
+    render(<App store={storeOn(uniqueName())} onHome={onHome} />);
+    await screen.findByLabelText('Jak masz na imię? Może być pseudonim.');
+    fireEvent.click(screen.getByRole('button', { name: 'Strona główna' }));
+    expect(onHome).toHaveBeenCalledTimes(1);
+  });
+});

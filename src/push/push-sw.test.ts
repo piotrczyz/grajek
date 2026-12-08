@@ -69,9 +69,9 @@ describe('push-sw.js', () => {
     expect(worker.openWindow).not.toHaveBeenCalled();
   });
 
-  it('on tap opens the app when no window is open', async () => {
+  it('on tap opens the practice log when no window is open', async () => {
     const worker = loadWorker([{ url: 'https://other.example/', focus: vi.fn() }]);
     await worker.dispatch('notificationclick', { notification: { close: vi.fn() } });
-    expect(worker.openWindow).toHaveBeenCalledWith(SCOPE);
+    expect(worker.openWindow).toHaveBeenCalledWith(`${SCOPE}#dziennik`);
   });
 });

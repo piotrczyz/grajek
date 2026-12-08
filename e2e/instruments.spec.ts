@@ -4,7 +4,7 @@ test('a second instrument is added, chosen when logging and remembered after an 
   page,
   context,
 }) => {
-  await page.goto('./');
+  await page.goto('./#dziennik');
 
   await page.getByLabel('Jak masz na imię? Może być pseudonim.').fill('Ola');
   await page.getByRole('radio', { name: 'Gitara' }).click();

@@ -1,11 +1,11 @@
 import { StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
-import { App } from './App.tsx';
 import './index.css';
 import { registerAppUpdates } from './pwa/index.ts';
 import { requestPersistentStorage } from './storage/index.ts';
 import { createIndexedDbPracticeStore } from './practice/index.ts';
 import { startReminderSync, withReminderSync } from './reminder/index.ts';
+import { StartShell } from './start/index.ts';
 // Hidden note-recognition spike (?spike=nuty): a lazy chunk, never in the main bundle.
 import { LazySpikeScreen } from './spike-nuty/lazy.ts';
 import { isSpikeRoute } from './spike-nuty/route.ts';
@@ -36,7 +36,7 @@ createRoot(root).render(
         <LazySpikeScreen />
       </Suspense>
     ) : (
-      <App practiceStore={withReminderSync(createIndexedDbPracticeStore())} />
+      <StartShell practiceStore={withReminderSync(createIndexedDbPracticeStore())} />
     )}
   </StrictMode>,
 );

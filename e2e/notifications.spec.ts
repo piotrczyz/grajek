@@ -12,13 +12,13 @@ test.beforeEach(async ({ page }) => {
 });
 
 test('the welcome screen offers to turn on reminders', async ({ page }) => {
-  await page.goto('./');
+  await page.goto('./#dziennik');
   await expect(page.getByRole('heading', { level: 2, name: 'Powiadomienia' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Włącz przypomnienia' })).toBeVisible();
 });
 
 test('the production service worker includes the push handler', async ({ page }) => {
-  await page.goto('./');
+  await page.goto('./#dziennik');
   const scriptUrl = await page.evaluate(async () => {
     const registration = await navigator.serviceWorker.ready;
     return registration.active?.scriptURL ?? '';

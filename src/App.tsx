@@ -11,6 +11,7 @@ import { InstrumentsCard } from './instruments/index.ts';
 import { createIndexedDbProfileStore, type Profile, type ProfileStore } from './profile/index.ts';
 import { NotificationsPanel } from './push/NotificationsPanel.tsx';
 import { UpdateBanner } from './pwa/index.ts';
+import { HOME } from './start/copy.ts';
 
 export { GREETING } from './profile/copy.ts';
 
@@ -23,9 +24,11 @@ type ScreenState =
 interface AppProps {
   store?: ProfileStore;
   practiceStore?: PracticeStore;
+  /** When given, a "Strona główna" button above the practice log leads back to the start screen. */
+  onHome?: () => void;
 }
 
-export function App({ store: injected, practiceStore: injectedPractice }: AppProps = {}) {
+export function App({ store: injected, practiceStore: injectedPractice, onHome }: AppProps = {}) {
   const [store] = useState(() => injected ?? createIndexedDbProfileStore());
   const [practiceStore] = useState(() => injectedPractice ?? createIndexedDbPracticeStore());
   const [practiceTimeStore] = useState(() => withReminderSync(createIndexedDbPracticeTimeStore()));
@@ -58,6 +61,15 @@ export function App({ store: injected, practiceStore: injectedPractice }: AppPro
           paddingRight: 'max(1.5rem, env(safe-area-inset-right))',
         }}
       >
+        {onHome && (
+          <button
+            type="button"
+            onClick={onHome}
+            className="min-h-12 shrink-0 self-start rounded-2xl border-2 border-white/40 bg-white/10 px-4 text-lg font-semibold"
+          >
+            {HOME}
+          </button>
+        )}
         {state.kind !== 'loading' && (
           <div className="m-auto flex w-full flex-col items-center gap-6">
             {state.kind === 'create' && (

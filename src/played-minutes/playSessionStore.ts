@@ -17,6 +17,10 @@ export interface PlaySession {
   day: string;
   playedMs: number;
   totalMs: number;
+  /** Optional, set by Graj: a backing track was playing, so the minutes may include speaker bleed. */
+  withBacking?: boolean;
+  /** Optional, set by Graj: the instrument the player chose. */
+  instrument?: string;
 }
 
 export interface WeekTotals {

@@ -6,9 +6,22 @@ iOS) and works without internet. All practice data stays on the device; the
 only server part is an anonymous registry for push notifications (see
 [Notifications backend](#notifications-backend)).
 
-This repository currently holds the app skeleton: a Polish welcome screen, the
+This repository currently holds the app skeleton: a Polish start screen
+(`src/start/`: Graj, Dograj się and Razem, the last two shown as "wkrótce", plus a link
+to the practice log), Graj (`src/graj/`: a backing track the app generates from chords
+with Web Audio, no files and no network, with style, tempo and key controls and the
+microphone minutes counter running alongside), the practice log behind `#dziennik`, the
 on-device storage contract (`src/storage/`), the offline-capable static build and
 anonymous push registration with a test notification (`src/push/`, `functions/`).
+
+The Graj repertoire is plain data: the starter piece (chords by scale degree) is in
+`src/graj/repertoire/pieces.ts` and the styles (per-voice step patterns) in
+`src/graj/repertoire/styles.ts`; swapping or adding a piece or style edits only those two files.
+The note hints shown while playing are data too, in `src/graj/hints/`: the transposition table
+(`transpositions.ts`: one line per instrument with its semitone shift) and one scale per chord
+quality (`scales.ts`); to add an instrument, add a line to the table.
+The "play an answer" game builds its phrases from the same scales: the phrase rhythms are data in
+`src/graj/answer/rhythms.ts` and the phrase notes come from the hint scales.
 
 ## Prerequisites
 
