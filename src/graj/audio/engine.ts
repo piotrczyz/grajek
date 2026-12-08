@@ -12,7 +12,7 @@
  * 0.05` without awaiting `resume()`, so the first sound is gated only by the
  * browser. Time-critical code reads `ctx.currentTime`, never the wall clock.
  */
-import { createSequencer, type ChordInfo, type Settings } from '../music/sequencer.ts';
+import { createSequencer, type ChordInfo, type Settings, type StepResult } from '../music/sequencer.ts';
 import { createBackingOutput, playEvent, type BackingContext } from './voices.ts';
 
 const TICK_MS = 25;
@@ -21,6 +21,8 @@ const FIRST_EVENT_DELAY_S = 0.05;
 /** When the scheduler is further behind than this (a throttled tab), it skips ahead instead of flooding. */
 const MAX_LAG_S = 0.5;
 const STOP_RAMP_S = 0.04;
+
+export type Turn = StepResult['turn'];
 
 export interface EngineDeps {
   /** Runs `fn` about every `ms`; returns the cancel function. */
@@ -45,6 +47,10 @@ export interface BackingEngine {
   setTempo(bpm: number): void;
   /** Applies from the next bar line. */
   setKey(key: number): void;
+  /** Answer game on or off; applies from the next bar line. */
+  setGame(on: boolean): void;
+  /** Calls `cb` with the game turn whenever it changes (and now, once started). Returns the unsubscribe function. */
+  onTurn(cb: (turn: Turn) => void): () => void;
   /** Calls `cb` with the chord whenever it changes (and now, once started). Returns the unsubscribe function. */
   onChord(cb: (chord: ChordInfo) => void): () => void;
   /** Calls `cb` once, when the context clock has reached the first scheduled sound. */
@@ -61,6 +67,9 @@ export function createBackingEngine(
   const d: EngineDeps = { ...defaultDeps, ...deps };
   const sequencer = createSequencer(initial);
   const chordListeners = new Set<(chord: ChordInfo) => void>();
+  const turnListeners = new Set<(turn: Turn) => void>();
+  let lastTurn: Turn = null;
+  let turnStale = false;
   let soundingListeners: (() => void)[] = [];
   let output: ReturnType<typeof createBackingOutput> | null = null;
   let cancelTimer: (() => void) | null = null;
@@ -83,6 +92,11 @@ export function createBackingEngine(
       if (!lastChord || lastChord.name !== step.chord.name) {
         lastChord = step.chord;
         for (const cb of [...chordListeners]) cb(step.chord);
+      }
+      if (turnStale || step.turn !== lastTurn) {
+        turnStale = false;
+        lastTurn = step.turn;
+        for (const cb of [...turnListeners]) cb(step.turn);
       }
       nextTime += step.stepBeats * secondsPerBeat;
     }
@@ -120,6 +134,18 @@ export function createBackingEngine(
     setStyle: (styleId) => sequencer.setStyle(styleId),
     setTempo: (bpm) => sequencer.setTempo(bpm),
     setKey: (key) => sequencer.setKey(key),
+    setGame(on) {
+      // The sequencer adopts the flag at the bar line; the next step reports its turn again.
+      turnStale = true;
+      sequencer.setGame(on);
+    },
+    onTurn(cb) {
+      turnListeners.add(cb);
+      if (started) cb(lastTurn);
+      return () => {
+        turnListeners.delete(cb);
+      };
+    },
     onChord(cb) {
       chordListeners.add(cb);
       if (lastChord) cb(lastChord);
