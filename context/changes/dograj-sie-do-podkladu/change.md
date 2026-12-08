@@ -1,7 +1,7 @@
 ---
 change_id: dograj-sie-do-podkladu
 title: Record your own track to the backing track and listen to the whole
-status: implemented
+status: impl_reviewed
 created: 2026-12-08
 updated: 2026-12-08
 archived_at: null

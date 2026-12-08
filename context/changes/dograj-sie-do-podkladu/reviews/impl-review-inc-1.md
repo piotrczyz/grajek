@@ -2,7 +2,7 @@
 # Implementation Review: Dograj się do podkładu
 
 **Plan**: context/changes/dograj-sie-do-podkladu/plan.md   **Scope**: increment 1 (phases 1-4, full plan)   **Date**: 2026-12-08
-**Round**: 1   **Verdict**: NEEDS_ATTENTION   **Findings**: 7
+**Round**: 2   **Verdict**: APPROVED   **Findings**: 7
 
 Diff: `git diff feat/graj-z-podkladem/1...HEAD` (stacked on S-01; base = `feat/graj-z-podkladem/1`). 30 code files, about 3,000 lines. Evidence was gathered by two read-only subagents (plan drift; safety and patterns). The reviewer re-read the session controller, the render loop and the screen's end states directly.
 
@@ -11,7 +11,7 @@ Diff: `git diff feat/graj-z-podkladem/1...HEAD` (stacked on S-01; base = `feat/g
 |---|---|
 | Plan Adherence | PASS |
 | Scope Discipline | PASS |
-| Safety & Quality | WARNING |
+| Safety & Quality | PASS |
 | Architecture | PASS |
 | Pattern Consistency | PASS |
 | Success Criteria | PASS |
@@ -44,7 +44,7 @@ Manual rows pending (no device here): 2.5, 3.5, 4.5, 4.6. They are in the PR sum
 - **Location**: src/dograj/session.ts:233-238; src/dograj/DograjScreen.tsx:338-342
 - **Detail**: When `render` or `loadWorklet` throws, the session sets `phase: 'mic-failed', micError: 'other'`. The screen then shows "Nie udało się włączyć mikrofonu. Spróbuj jeszcze raz." (`src/played-minutes/copy.ts:21`), but the microphone opened fine. On a browser without `AudioWorklet` or `OfflineAudioContext.suspend` (older iPhones and Android WebViews) this fails every time. The player is told to retry a microphone that works and is never told that recording is unavailable on the device. The plan maps only a refused or missing microphone to the F-01 words.
 - **Fix**: Give the prepare step its own end state, e.g. phase `prepare-failed`, with its own Dograj copy line saying the recording could not be prepared on this phone. Show it in the same alert slot with "Nagrywaj" back, and add a session test (render rejects → the new phase, mic and context released) and a screen test for the text.
-- **Decision**: FIXED (9dd3c3b) — one unambiguous fix; the current message sends the player in the wrong direction.
+- **Decision**: FIXED (9dd3c3b) — verified r2; one unambiguous fix; the current message sends the player in the wrong direction.
 
 ### F2 — Skończ or leaving during "Przygotowuję podkład…" gives no feedback, keeps the microphone open and ends on an empty screen
 - **Severity**: WARNING
@@ -53,7 +53,7 @@ Manual rows pending (no device here): 2.5, 3.5, 4.5, 4.6. They are in the PR sum
 - **Location**: src/dograj/session.ts:149-159 (`requestEnd` only sets a flag when `recording` is null), :224-244; src/dograj/DograjScreen.tsx:263, :327-334, :344-367
 - **Detail**: Before the recording exists, `requestEnd` sets `endRequested` and nothing else. The phase stays `preparing`, "Skończ" stays enabled and does nothing visible, and the mic stream (once granted) plus the context stay alive until the full offline render finishes (seconds on a low-end phone). The same holds after unmount, which leaves the browser's mic indicator on after the player has left the screen. The session then ends with `phase: 'done', result: null`. The screen's `finished` view shows no status line and only "Nagraj jeszcze raz", while the setup controls are hidden.
 - **Fix**: In `requestEnd` with no recording, set `phase: 'finishing'` at once (Skończ disables). In `run`, check `endRequested` right after `await micPromise` and release before starting the render. Have the screen treat a session that ends with `result: null` as a cancel and return to the setup view (the same as "Nagraj jeszcze raz"). Add a session test (stop during preparing → finishing, mic stopped before the render resolves) and a screen test.
-- **Decision**: FIXED (9dd3c3b) — one unambiguous fix in the files the increment owns.
+- **Decision**: FIXED (9dd3c3b) — verified r2; one unambiguous fix in the files the increment owns.
 
 ### F3 — A take shorter than the count-in also skips the played-minutes save
 - **Severity**: OBSERVATION
@@ -103,4 +103,11 @@ Manual rows pending (no device here): 2.5, 3.5, 4.5, 4.6. They are in the PR sum
 ## Guards
 - `manual-pending`: 2.5, 3.5, 4.5, 4.6.
 - `out-of-plan-files`: `src/dograj/playback.ts` (behaviour planned, file not listed).
-- `adaptation`: chunked offline render (accepted); render or worklet failure mapped to mic-failed (F1, FIX); v7 test pins (accepted); own fake-mic WAV in e2e (accepted).
+- `adaptation`: chunked offline render (accepted); render or worklet failure mapped to mic-failed (F1, fixed in r2); v7 test pins (accepted); own fake-mic WAV in e2e (accepted).
+
+## Round 2
+Re-review of fix commit 9dd3c3b (evidence: `reviews/fix-r1.md`, which carries the baseline comparison: 844/844 on the full suite, and the red-first proof: 5 new tests fail with the fix reverted).
+- F1 verified: a render or worklet failure now ends in a new phase `prepare-failed` (`src/dograj/session.ts:243-251`) with its own line "Nie udało się przygotować nagrywania na tym telefonie." in the alert slot, and "Nagrywaj" is back (`DograjScreen.tsx:265-270, 351-355`; `prepare-failed` is not a running phase). The tests assert the new phase, `micError` null, the mic stopped and the context closed for a render failure (`session.test.ts`), plus the alert text without "mikrofon" (`DograjScreen.test.tsx`).
+- F2 verified: `requestEnd` while preparing sets `finishing` at once, so Skończ disables. `run` releases right after the mic opens when the end was requested, so no render runs and the mic stops. The mic-error and render-error paths also end as a cancel. The screen treats `done` with `result: null` as a cancel and shows the setup view. The tests assert that `render` is never called, the mic is stopped, the context is closed and the screen returns to "Nagrywaj".
+- Re-run (phases 3 and 4, plus the build): `vitest run src/dograj` 66/66; `pnpm typecheck` exit 0; `pnpm lint` exit 0; `pnpm build` exit 0, worklet still in `dist/sw.js`. The full suite and e2e were not re-run: `fix-r1.md` records the baseline comparison, and the fix touches no route or e2e flow.
+- Regression sweep: the fix stays inside `src/dograj/` (session, screen, copy, their tests) plus `fix-r1.md`. No ACCEPT finding's code was touched: `release()` (F6), the too-short branch (F3) and the render (F5) are unchanged.

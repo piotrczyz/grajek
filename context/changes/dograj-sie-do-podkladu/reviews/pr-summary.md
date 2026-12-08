@@ -20,4 +20,4 @@
 - **Also check (regression):** ekran „Graj” (przyciski tempa i tonacji), dziennik ćwiczeń, strona startowa.
 - **Out of scope / not verified:** nagrywanie do cudzej ścieżki, eksport i udostępnianie nagrań (kolejny etap); w samej przeglądarce na komputerze nie da się ocenić zgrania tak jak na telefonie.
 
-**Status:** Jeszcze niegotowe: poprawiamy dwa komunikaty, gdy nagrywanie nie może wystartować albo zostanie przerwane podczas przygotowania podkładu.
+**Status:** Gotowe do scalenia po sprawdzeniu podglądu (po scaleniu części „Graj z podkładem”, na której się opiera).
