@@ -301,6 +301,23 @@ describe('DograjScreen sharing the whole', () => {
     await waitFor(() => expect(within(item).getByRole('button', { name: 'Udostępnij' })).toBeInTheDocument());
   });
 
+  it('does not offer an earlier take file after recording again', async () => {
+    const takeA = { ...trackTake('a', 'k1', 'Sto lat'), createdAt: '2026-12-05T10:00:00.000Z', day: '2026-12-05' };
+    const takeB = { ...trackTake('b', 'k1', 'Sto lat'), createdAt: '2026-12-07T10:00:00.000Z', day: '2026-12-07' };
+    const { start, share } = setup({ initial: { phase: 'done', result: 'saved', take: takeA, pcm: new ArrayBuffer(4) } });
+    tap('Gitara');
+    tap('Nagrywaj');
+    fireEvent.click(screen.getByRole('button', { name: 'Udostępnij' }));
+    await screen.findByRole('button', { name: 'Wyślij plik' });
+    tap('Nagraj jeszcze raz');
+    start.mockImplementation(() => fakeSession({ phase: 'done', result: 'saved', take: takeB, pcm: new ArrayBuffer(4) }));
+    tap('Nagrywaj');
+    expect(screen.queryByRole('button', { name: 'Wyślij plik' })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Udostępnij' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Wyślij plik' }));
+    expect((share.mock.calls[0][0] as File).name).toBe('grajek-2026-12-07-gitara.wav');
+  });
+
   it('shows a message when the file cannot be prepared', async () => {
     const { mixdown } = setup({ takes: [trackTake('t1', 'k1', 'Sto lat')] });
     mixdown.mockRejectedValueOnce(new Error('no memory'));

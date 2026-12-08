@@ -225,6 +225,14 @@ export function DograjScreen({
     [],
   );
 
+  // Bumped whenever a new take starts, so a late file for an earlier take is dropped.
+  const exportSeq = useRef(0);
+
+  const resetExport = () => {
+    exportSeq.current += 1;
+    setExporting(null);
+  };
+
   const stopPlayback = () => {
     playbackRef.current?.stop();
     playbackRef.current = null;
@@ -234,6 +242,7 @@ export function DograjScreen({
   const record = () => {
     if (!instrument) return;
     stopPlayback();
+    resetExport();
     const chosen = tracks.find((item) => item.id === trackId);
     if (baseKind === 'track' && !chosen) return;
     const base: TakeBase =
@@ -261,6 +270,7 @@ export function DograjScreen({
 
   const again = () => {
     stopPlayback();
+    resetExport();
     sessionRef.current?.stop();
     sessionRef.current = null;
     setSession(null);
@@ -332,6 +342,8 @@ export function DograjScreen({
   const removeTrack = (id: string) => {
     setConfirmingTrack(null);
     if (trackId === id) setTrackId(null);
+    const overTrack = (takeId: string) => takes.some((item) => item.id === takeId && item.base.kind === 'track' && item.base.trackId === id);
+    if (playing && overTrack(playing)) stopPlayback();
     const refresh = () => {
       refreshTracks();
       refreshTakes();
@@ -341,6 +353,7 @@ export function DograjScreen({
 
   /** Prepares the file of the whole; the next tap on "Wyślij plik" shares it, inside its own gesture. */
   const prepareExport = (id: string, source: Take, loadPcm: () => Promise<ArrayBuffer | null>) => {
+    const seq = ++exportSeq.current;
     setExporting({ id, status: 'preparing', file: null });
     loadPcm()
       .then(async (pcm) => {
@@ -349,9 +362,11 @@ export function DograjScreen({
         const file = new File([encodeWav(mixed.samples, mixed.sampleRate)], exportFileName(source), {
           type: 'audio/wav',
         });
-        setExporting((now) => (now?.id === id ? { id, status: 'ready', file } : now));
+        setExporting((now) => (seq === exportSeq.current && now?.id === id ? { id, status: 'ready', file } : now));
       })
-      .catch(() => setExporting((now) => (now?.id === id ? { id, status: 'failed', file: null } : now)));
+      .catch(() =>
+        setExporting((now) => (seq === exportSeq.current && now?.id === id ? { id, status: 'failed', file: null } : now)),
+      );
   };
 
   const sendExport = (file: File) => {
