@@ -138,9 +138,9 @@ None. Nothing new is stored; the store method is a read.
 
 ### Phase 1: Week records and the report facts
 #### Automated
-- [ ] 1.1 `pnpm vitest run src/played-minutes/playSessionStore.test.ts src/weekly-report` passes, covering: `weekSessions` returns only the records of the given week; `reportWeeks` across a month, a year and a DST change; `buildWeeklyReport` for every case and each suggestion rule and their order
-- [ ] 1.2 `pnpm test` passes in full
-- [ ] 1.3 `pnpm typecheck && pnpm lint` pass
+- [x] 1.1 `pnpm vitest run src/played-minutes/playSessionStore.test.ts src/weekly-report` passes, covering: `weekSessions` returns only the records of the given week; `reportWeeks` across a month, a year and a DST change; `buildWeeklyReport` for every case and each suggestion rule and their order
+- [x] 1.2 `pnpm test` passes in full
+- [x] 1.3 `pnpm typecheck && pnpm lint` pass
 
 ### Phase 2: Wording
 #### Automated
