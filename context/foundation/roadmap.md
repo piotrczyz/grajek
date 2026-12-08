@@ -3,7 +3,7 @@ project: Grajek
 version: 2
 status: draft
 created: 2026-12-06
-updated: 2026-12-07
+updated: 2026-12-08
 prd_version: 2
 main_goal: market-feedback   # Auto: stage 1 exists to learn from real players whether they play more; no demand claim is proven (PRD v2 Success Criteria)
 top_blocker: external        # Auto: the lawyer for O1, the model provider and the named test owners are all outside the build (PRD v2 Open Questions 1, 3, 6)
@@ -38,7 +38,7 @@ Grajek becomes an app that maximizes the joy of playing an instrument: playing a
 | S-06 | dograj-sie-do-podkladu | A player records their own track to the backing track and listens to the whole, for any instrument, with the recording kept on the phone. | S-01 | FR-004, US-03, ADR 0006 | proposed |
 | S-07 | dograj-sie-do-cudzego-nagrania | A player can load a track recorded by a friend or a teacher, record their own track to it and listen to the whole | S-06 | FR-004, US-03, ADR 0006 | proposed |
 | S-08 | razem-w-jednym-pokoju | Several players in one room can start together and follow the same tempo and chords on their own phones | S-01 | FR-005, US-04, ADR 0006 | proposed |
-| S-09 | sprawdz-melodie | A player who wants to play a specific melody can check their playing against its notes | S-01 | FR-007, ADR 0003 | proposed |
+| S-09 | sprawdz-melodie | A player who wants to play a specific melody can check their playing against its notes | S-01 | FR-007, ADR 0003 | done |
 | S-10 | raport-pisany-przez-model | The weekly report and the snapshot can be written in words by a language model from the session's numbers only (no name, no recording, no free... | S-05 | FR-006, US-06, ADR 0005 | blocked |
 | S-11 | podglad-dziecka-dla-rodzica | A parent can add their children to their account and see their played minutes and snapshots, with no ranking of players | F-02, S-04 | FR-008, US-07, ADR 0004 | blocked |
 | S-12 | konto-nauczyciela-i-uczniowie | A teacher can create an account and add students by code | F-02 | FR-009, US-07, ADR 0004 | blocked |
@@ -197,7 +197,7 @@ Grajek becomes an app that maximizes the joy of playing an instrument: playing a
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** The option must not turn the start screen into a fourth entry; it stays inside Graj.
-- **Status:** proposed
+- **Status:** done
 
 ### S-10: Raport pisany przez model (stage 1)
 - **Outcome:** The weekly report and the snapshot can be written in words by a language model from the session's numbers only (no name, no recording, no free text), marked as written by a program, with the rules-only version as the fallback.
@@ -408,4 +408,4 @@ New, across slices:
 
 - F-01 zagrane-minuty-z-mikrofonu — archived 2026-12-06 (context/archive/2026-12-06-zagrane-minuty-z-mikrofonu/)
 - S-01 graj-z-podkladem — archived 2026-12-07 (context/archive/2026-12-07-graj-z-podkladem/)
-
+- S-09 sprawdz-melodie — archived 2026-12-08 (context/archive/2026-12-08-sprawdz-melodie/)

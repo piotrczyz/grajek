@@ -1,10 +1,10 @@
 ---
 change_id: sprawdz-melodie
 title: Check a specific melody against its notes, as an option inside Graj
-status: implementing
+status: archived
 created: 2026-12-08
 updated: 2026-12-08
-archived_at: null
+archived_at: 2026-12-08T00:00:00Z
 ---
 
 ## Notes
