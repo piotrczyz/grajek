@@ -34,12 +34,18 @@ function setup(result: FinishedSession = finished(120_000), instrument = 'Gitara
 
   let chordCb: ((chord: ChordInfo) => void) | null = null;
   let soundingCb: (() => void) | null = null;
+  let turnCb: ((turn: 'call' | 'answer' | null) => void) | null = null;
   const engine = {
     start: vi.fn(() => void log.push('engine.start')),
     stop: vi.fn(() => void log.push('engine.stop')),
     setStyle: vi.fn(),
     setTempo: vi.fn(),
     setKey: vi.fn(),
+    setGame: vi.fn(),
+    onTurn: vi.fn((cb: (turn: 'call' | 'answer' | null) => void) => {
+      turnCb = cb;
+      return () => {};
+    }),
     onChord: vi.fn((cb: (chord: ChordInfo) => void) => {
       chordCb = cb;
       return () => {};
@@ -131,6 +137,7 @@ function setup(result: FinishedSession = finished(120_000), instrument = 'Gitara
     timers,
     soundingCb: () => soundingCb?.(),
     chordCb: (chord: ChordInfo) => chordCb?.(chord),
+    turnCb: (turn: 'call' | 'answer' | null) => turnCb?.(turn),
     hidden: () => hidden?.(),
     flush,
     emitLive,
@@ -256,6 +263,49 @@ describe('startGraj', () => {
     expect(t.engine.setTempo).toHaveBeenCalledWith(105);
     expect(t.engine.setKey).toHaveBeenCalledWith(11);
     expect(session.state().settings).toEqual({ styleId: 'pop', bpm: 100, key: 0 });
+  });
+});
+
+describe('answer game', () => {
+  it('starts off and follows setGame and the reported turns', () => {
+    const t = setup();
+    const session = t.begin();
+    expect(session.state().game).toEqual({ on: false, turn: null });
+    session.setGame(true);
+    expect(t.engine.setGame).toHaveBeenCalledWith(true);
+    expect(session.state().game).toEqual({ on: true, turn: null });
+    t.turnCb('call');
+    expect(session.state().game).toEqual({ on: true, turn: 'call' });
+    t.turnCb('answer');
+    expect(session.state().game).toEqual({ on: true, turn: 'answer' });
+    session.setGame(false);
+    expect(t.engine.setGame).toHaveBeenLastCalledWith(false);
+    t.turnCb('call');
+    expect(session.state().game).toEqual({ on: false, turn: null });
+  });
+
+  it('saves the same record with the game on as without it, and ignores setGame after the end', async () => {
+    const plain = setup();
+    const plainSession = plain.begin();
+    plain.soundingCb();
+    plain.resolveListening();
+    await plain.flush();
+    plainSession.stop();
+    await plain.flush();
+
+    const t = setup();
+    const session = t.begin();
+    t.soundingCb();
+    t.resolveListening();
+    await t.flush();
+    session.setGame(true);
+    t.turnCb('call');
+    session.stop();
+    await t.flush();
+    expect(t.saved).toEqual(plain.saved);
+    session.setGame(false);
+    expect(t.engine.setGame).toHaveBeenCalledTimes(1);
+    expect(session.state().game.on).toBe(true);
   });
 });
 

@@ -17,6 +17,11 @@ import {
   CHOOSE_INSTRUMENT,
   CHORD_LABEL,
   FASTER,
+  GAME_LISTEN,
+  GAME_NO_WRONG,
+  GAME_START,
+  GAME_STOP,
+  GAME_YOUR_TURN,
   HINT_EXTRAS_LABEL,
   HINT_HEADING,
   HINT_NO_WRONG,
@@ -239,6 +244,27 @@ export function GrajScreen({ onBack, profileStore: injectedProfile, store, start
             <span data-testid="chord" className="text-7xl font-extrabold">
               {view.chord ?? '…'}
             </span>
+          </div>
+
+          <div className="flex w-full flex-col items-center gap-2">
+            <button
+              type="button"
+              aria-pressed={view.game.on}
+              onClick={() => session.setGame(!view.game.on)}
+              className={`min-h-14 w-full rounded-2xl border-2 px-4 text-xl font-semibold ${
+                view.game.on ? 'border-amber-300 bg-amber-300 text-blue-950' : 'border-white/40 bg-white/10'
+              }`}
+            >
+              {view.game.on ? GAME_STOP : GAME_START}
+            </button>
+            {view.game.on && (
+              <>
+                <p role="status" data-testid="answer-turn" className="text-center text-3xl font-extrabold">
+                  {view.game.turn === 'answer' ? GAME_YOUR_TURN : GAME_LISTEN}
+                </p>
+                <p className="text-base">{GAME_NO_WRONG}</p>
+              </>
+            )}
           </div>
 
           <HintPanel hint={view.hint} instrument={instrument} />

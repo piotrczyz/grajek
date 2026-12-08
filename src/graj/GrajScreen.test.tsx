@@ -16,6 +16,7 @@ function baseState(over: Partial<GrajState> = {}): GrajState {
     elapsedMs: 0,
     mic: 'listening',
     settings: { styleId: 'pop', bpm: 100, key: 0 },
+    game: { on: false, turn: null },
     result: null,
     failedRecord: null,
     ...over,
@@ -39,6 +40,7 @@ function fakeSession(initial: Partial<GrajState> = {}) {
     setStyle: vi.fn((styleId: string) => push({ settings: { ...state.settings, styleId } })),
     setTempo: vi.fn((bpm: number) => push({ settings: { ...state.settings, bpm } })),
     setKey: vi.fn((key: number) => push({ settings: { ...state.settings, key } })),
+    setGame: vi.fn((on: boolean) => push({ game: { on, turn: null } })),
     stop: vi.fn(),
     retrySave: vi.fn(),
   };
@@ -192,6 +194,46 @@ describe('GrajScreen session', () => {
     expect(await screen.findByText('Na czym grasz?')).toBeInTheDocument();
     tap('Pianino');
     expect(start).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('GrajScreen answer game', () => {
+  async function begin() {
+    const fake = setup();
+    tap('Gitara');
+    await screen.findByTestId('chord');
+    return fake;
+  }
+
+  it('toggles the game on and off with the button', async () => {
+    const { session } = await begin();
+    expect(screen.queryByTestId('answer-turn')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Zagraj odpowiedź' })).toHaveAttribute('aria-pressed', 'false');
+    tap('Zagraj odpowiedź');
+    expect(session.setGame).toHaveBeenCalledWith(true);
+    expect(screen.getByRole('button', { name: 'Koniec zabawy' })).toHaveAttribute('aria-pressed', 'true');
+    tap('Koniec zabawy');
+    expect(session.setGame).toHaveBeenLastCalledWith(false);
+    expect(screen.queryByTestId('answer-turn')).toBeNull();
+  });
+
+  it('says to listen before the first call and during a call, and to answer on the answer turn', async () => {
+    const { push } = await begin();
+    push({ game: { on: true, turn: null } });
+    expect(screen.getByTestId('answer-turn')).toHaveTextContent('Posłuchaj…');
+    push({ game: { on: true, turn: 'call' } });
+    expect(screen.getByTestId('answer-turn')).toHaveTextContent('Posłuchaj…');
+    push({ game: { on: true, turn: 'answer' } });
+    expect(screen.getByTestId('answer-turn')).toHaveTextContent('Twoja kolej! Odpowiedz po swojemu');
+    expect(screen.getByText('Nie ma dobrych ani złych odpowiedzi.')).toBeInTheDocument();
+  });
+
+  it('shows no game UI after Stop', async () => {
+    const { push } = await begin();
+    push({ game: { on: true, turn: 'answer' } });
+    push({ phase: 'ended', result: 'saved', playedMs: 60_000 });
+    expect(screen.queryByTestId('answer-turn')).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Koniec zabawy' })).toBeNull();
   });
 });
 

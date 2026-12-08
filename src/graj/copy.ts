@@ -19,6 +19,12 @@ export const OPENING_MIC = 'Włączam mikrofon…';
 export const SAVING = 'Zapisuję…';
 export const MINUTES_NOT_COUNTED = 'Minuty nie były liczone, bo nie było mikrofonu.';
 
+export const GAME_START = 'Zagraj odpowiedź';
+export const GAME_STOP = 'Koniec zabawy';
+export const GAME_LISTEN = 'Posłuchaj…';
+export const GAME_YOUR_TURN = 'Twoja kolej! Odpowiedz po swojemu';
+export const GAME_NO_WRONG = 'Nie ma dobrych ani złych odpowiedzi.';
+
 export const HINT_HEADING = 'Dźwięki do tego akordu';
 export const HINT_TONES_LABEL = 'Najlepiej pasują';
 export const HINT_EXTRAS_LABEL = 'Pasują też';

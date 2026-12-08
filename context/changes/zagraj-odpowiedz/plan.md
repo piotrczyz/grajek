@@ -135,16 +135,16 @@ One phrase per two bars, generated at a bar line from a few numbers; the engine 
 
 ### Phase 1: Phrase generator, game layer and lead voice
 #### Automated
-- [x] 1.1 `pnpm exec vitest run src/graj/answer src/graj/music` passes: phrase notes fit the chord at their step for all 12 keys and all three qualities, the last note is a chord tone, notes stay in the lead window, two consecutive phrases differ for a seeded `random`, game adopted on the bar line, call/answer alternation starting with a call, no lead events in answer bars or with the game off, game-off output identical to before
-- [x] 1.2 Level test with the game on: no silent step and loudest/quietest <= 2 for every style in all 12 keys over a call+answer cycle
-- [x] 1.3 `pnpm lint && pnpm typecheck` passes
+- [x] 1.1 `pnpm exec vitest run src/graj/answer src/graj/music` passes: phrase notes fit the chord at their step for all 12 keys and all three qualities, the last note is a chord tone, notes stay in the lead window, two consecutive phrases differ for a seeded `random`, game adopted on the bar line, call/answer alternation starting with a call, no lead events in answer bars or with the game off, game-off output identical to before — 09b0208
+- [x] 1.2 Level test with the game on: no silent step and loudest/quietest <= 2 for every style in all 12 keys over a call+answer cycle — 09b0208
+- [x] 1.3 `pnpm lint && pnpm typecheck` passes — 09b0208
 #### Manual
 - [ ] 1.4 On a phone speaker the phrase is clearly audible above the backing without being harsh
 
 ### Phase 2: Engine, session state and screen
 #### Automated
-- [ ] 2.1 `pnpm exec vitest run src/graj` passes: engine (`onTurn` fires on change only, `setGame` reaches the sequencer), session (game state follows `setGame` and turn changes, Stop with the game on saves the same record as without it), screen (toggle on/off, turn texts, no game UI after Stop or with the game off), copy (no judging words)
-- [ ] 2.2 `pnpm lint && pnpm typecheck` passes
+- [x] 2.1 `pnpm exec vitest run src/graj` passes: engine (`onTurn` fires on change only, `setGame` reaches the sequencer), session (game state follows `setGame` and turn changes, Stop with the game on saves the same record as without it), screen (toggle on/off, turn texts, no game UI after Stop or with the game off), copy (no judging words)
+- [x] 2.2 `pnpm lint && pnpm typecheck` passes
 #### Manual
 - [ ] 2.3 On a 360 px wide phone the game button and the turn line fit without pushing Stop off the first screen height
 
