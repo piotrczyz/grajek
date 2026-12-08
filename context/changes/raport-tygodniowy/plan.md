@@ -138,14 +138,14 @@ None. Nothing new is stored; the store method is a read.
 
 ### Phase 1: Week records and the report facts
 #### Automated
-- [x] 1.1 `pnpm vitest run src/played-minutes/playSessionStore.test.ts src/weekly-report` passes, covering: `weekSessions` returns only the records of the given week; `reportWeeks` across a month, a year and a DST change; `buildWeeklyReport` for every case and each suggestion rule and their order
-- [x] 1.2 `pnpm test` passes in full
-- [x] 1.3 `pnpm typecheck && pnpm lint` pass
+- [x] 1.1 `pnpm vitest run src/played-minutes/playSessionStore.test.ts src/weekly-report` passes, covering: `weekSessions` returns only the records of the given week; `reportWeeks` across a month, a year and a DST change; `buildWeeklyReport` for every case and each suggestion rule and their order — 1f63358
+- [x] 1.2 `pnpm test` passes in full — 1f63358
+- [x] 1.3 `pnpm typecheck && pnpm lint` pass — 1f63358
 
 ### Phase 2: Wording
 #### Automated
-- [ ] 2.1 `pnpm vitest run src/weekly-report` passes, covering: the date subtitle, plurals, each row present or omitted, the quiet sentence, and a grid of reports with no judging, pressure or colour words and always the program marker
-- [ ] 2.2 `pnpm typecheck && pnpm lint` pass
+- [x] 2.1 `pnpm vitest run src/weekly-report` passes, covering: the date subtitle, plurals, each row present or omitted, the quiet sentence, and a grid of reports with no judging, pressure or colour words and always the program marker
+- [x] 2.2 `pnpm typecheck && pnpm lint` pass
 
 ### Phase 3: Card on the start screen, end-to-end check and docs
 #### Automated
