@@ -170,6 +170,27 @@ describe('DograjScreen while recording', () => {
     expect(session.stop).toHaveBeenCalled();
   });
 
+  it('says recording could not be prepared, not that the microphone failed', () => {
+    const { push } = setup({ phase: 'preparing' });
+    tap('Gitara');
+    tap('Nagrywaj');
+    push({ phase: 'prepare-failed' });
+    expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się przygotować nagrywania');
+    expect(screen.getByRole('alert')).not.toHaveTextContent('mikrofon');
+    expect(screen.getByRole('button', { name: 'Nagrywaj' })).toBeInTheDocument();
+  });
+
+  it('returns to the setup view when a take is cancelled while preparing', () => {
+    const { push } = setup({ phase: 'preparing' });
+    tap('Gitara');
+    tap('Nagrywaj');
+    push({ phase: 'finishing' });
+    expect(screen.getByRole('button', { name: 'Skończ' })).toBeDisabled();
+    push({ phase: 'done', result: null });
+    expect(screen.getByRole('button', { name: 'Nagrywaj' })).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Nagraj jeszcze raz' })).toBeNull();
+  });
+
   it('explains a refused microphone in the Graj wording and allows trying again', () => {
     const { push } = setup({ phase: 'preparing' });
     tap('Gitara');

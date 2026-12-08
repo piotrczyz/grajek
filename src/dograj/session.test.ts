@@ -243,6 +243,46 @@ describe('startTake', () => {
     expect(s.ctx.closed).toBe(true);
   });
 
+  it('ends in prepare-failed, not mic-failed, when the backing render fails', async () => {
+    const s = setup({ render: vi.fn(() => Promise.reject(new Error('no suspend'))) });
+    await flush();
+    expect(lastState(s).phase).toBe('prepare-failed');
+    expect(lastState(s).micError).toBeNull();
+    expect(s.mic.stopped).toBe(1);
+    expect(s.ctx.closed).toBe(true);
+    expect(s.recording.startCalls).toBe(0);
+  });
+
+  it('ends in prepare-failed when the worklet cannot load', async () => {
+    const s = setup({ loadWorklet: vi.fn(() => Promise.reject(new Error('no worklet'))) });
+    await flush();
+    expect(lastState(s).phase).toBe('prepare-failed');
+  });
+
+  it('goes to finishing at once on stop while preparing and frees the mic before the render', async () => {
+    let micReady: (mic: never) => void = () => {};
+    const render = vi.fn(() => Promise.resolve({ buffer: fakeBuffer(), countInMs: 2000 }));
+    const s = setup({
+      openMic: vi.fn(
+        () =>
+          new Promise<never>((resolve) => {
+            micReady = resolve;
+          }),
+      ),
+      render,
+    });
+    await flush();
+    s.session.stop();
+    expect(lastState(s).phase).toBe('finishing');
+    micReady(s.mic as never);
+    await flush();
+    expect(render).not.toHaveBeenCalled();
+    expect(s.mic.stopped).toBe(1);
+    expect(s.ctx.closed).toBe(true);
+    expect(lastState(s).phase).toBe('done');
+    expect(lastState(s).result).toBeNull();
+  });
+
   it('releases everything when ended while still preparing', async () => {
     let release: () => void = () => {};
     const s = setup({

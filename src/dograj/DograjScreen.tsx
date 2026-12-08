@@ -23,6 +23,7 @@ import {
   micFailedMessage,
   NO_TAKES,
   PLAY_FAILED,
+  PREPARE_FAILED,
   PREPARING,
   RECORD,
   SAVE_FAILED,
@@ -260,7 +261,13 @@ export function DograjScreen({
     );
   }
 
-  const finished = view !== null && !running && view.phase !== 'mic-failed';
+  // A take ended before it began (result null) is a cancel: back to the setup view.
+  const finished =
+    view !== null &&
+    !running &&
+    view.phase !== 'mic-failed' &&
+    view.phase !== 'prepare-failed' &&
+    !(view.phase === 'done' && view.result === null);
   const showControls = !finished;
   const locked = running;
 
@@ -338,6 +345,12 @@ export function DograjScreen({
       {view?.phase === 'mic-failed' && (
         <p role="alert" className="text-xl">
           {micFailedMessage(view.micError ?? 'other')}
+        </p>
+      )}
+
+      {view?.phase === 'prepare-failed' && (
+        <p role="alert" className="text-xl">
+          {PREPARE_FAILED}
         </p>
       )}
 

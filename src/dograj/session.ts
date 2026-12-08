@@ -24,7 +24,7 @@ import { renderBacking, type RenderedBacking } from './render.ts';
 import { countInMs as countInMsOf, pieceOf, type BackingBase, type Take } from './take.ts';
 import { createIndexedDbTakeStore, type TakeStore } from './takeStore.ts';
 
-export type TakePhase = 'preparing' | 'count-in' | 'recording' | 'finishing' | 'done' | 'mic-failed';
+export type TakePhase = 'preparing' | 'count-in' | 'recording' | 'finishing' | 'done' | 'mic-failed' | 'prepare-failed';
 export type TakeResult = 'saved' | 'save-failed' | 'too-short';
 
 export interface TakeState {
@@ -154,8 +154,10 @@ export function startTake(given: Pick<TakeDeps, 'instrument' | 'base'> & Partial
       cancelTick = null;
       set({ phase: 'finishing' });
       recording.stop();
+    } else if (state.phase === 'preparing') {
+      // Feedback at once; `run` sees the flag after its current await and releases.
+      set({ phase: 'finishing' });
     }
-    // Before the recording exists, `run` sees the flag after its current await and releases.
   }
 
   async function complete(layer: RecordedLayer): Promise<void> {
@@ -225,7 +227,17 @@ export function startTake(given: Pick<TakeDeps, 'instrument' | 'base'> & Partial
     } catch (error) {
       const kind: MicErrorKind = error instanceof MicError ? error.kind : 'other';
       release();
+      if (endRequested) {
+        set({ phase: 'done', result: null });
+        return;
+      }
       set({ phase: 'mic-failed', micError: kind });
+      return;
+    }
+    if (endRequested) {
+      // Ended while the microphone was opening: let go of it before the render.
+      release();
+      set({ phase: 'done', result: null });
       return;
     }
     let rendered: RenderedBacking;
@@ -234,7 +246,8 @@ export function startTake(given: Pick<TakeDeps, 'instrument' | 'base'> & Partial
       [rendered] = await Promise.all([d.render(d.base, { sampleRate: ctx.sampleRate }), d.loadWorklet(ctx)]);
     } catch {
       release();
-      set({ phase: 'mic-failed', micError: 'other' });
+      // The microphone opened fine: the backing or the recorder could not be prepared.
+      set(endRequested ? { phase: 'done', result: null } : { phase: 'prepare-failed' });
       return;
     }
     if (endRequested) {

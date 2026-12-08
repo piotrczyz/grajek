@@ -14,6 +14,7 @@ export const PREPARING = 'Przygotowuję podkład…';
 export const COUNT_IN = 'Odliczam jeden takt…';
 export const RECORDING = 'Nagrywam';
 export const FINISHING = 'Zapisuję nagranie…';
+export const PREPARE_FAILED = 'Nie udało się przygotować nagrywania na tym telefonie.';
 export const SAVED = 'Nagranie zapisane na tym telefonie.';
 export const SAVE_FAILED = 'Nie udało się zapisać nagrania na telefonie. Możesz je jeszcze odsłuchać, dopóki nie wyjdziesz.';
 export const TOO_SHORT = 'To nagranie było krótsze niż odliczanie, więc go nie zapisałem.';
