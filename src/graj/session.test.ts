@@ -10,6 +10,7 @@ import {
 } from '../played-minutes/index.ts';
 import type { BackingEngine } from './audio/engine.ts';
 import { buildSnapshot, createNoteCollector, type Snapshot } from '../snapshot/index.ts';
+import type { ChordInfo } from './music/sequencer.ts';
 import { CLOSE_DELAY_MS, LISTENER_FALLBACK_MS, startGraj, type GrajSession } from './session.ts';
 
 vi.mock('../snapshot/index.ts', async (importOriginal) => {
@@ -31,7 +32,7 @@ function finished(playedMs: number, totalMs = playedMs + 20_000): FinishedSessio
   };
 }
 
-function setup(result: FinishedSession = finished(120_000)) {
+function setup(result: FinishedSession = finished(120_000), instrument = 'Gitara') {
   const log: string[] = [];
   const contexts: { resume: ReturnType<typeof vi.fn>; close: ReturnType<typeof vi.fn> }[] = [];
   const createContext = vi.fn(() => {
@@ -41,15 +42,21 @@ function setup(result: FinishedSession = finished(120_000)) {
     return ctx as unknown as AudioContext;
   });
 
-  let chordCb: ((chord: { name: string }) => void) | null = null;
+  let chordCb: ((chord: ChordInfo) => void) | null = null;
   let soundingCb: (() => void) | null = null;
+  let turnCb: ((turn: 'call' | 'answer' | null) => void) | null = null;
   const engine = {
     start: vi.fn(() => void log.push('engine.start')),
     stop: vi.fn(() => void log.push('engine.stop')),
     setStyle: vi.fn(),
     setTempo: vi.fn(),
     setKey: vi.fn(),
-    onChord: vi.fn((cb: (chord: { name: string }) => void) => {
+    setGame: vi.fn(),
+    onTurn: vi.fn((cb: (turn: 'call' | 'answer' | null) => void) => {
+      turnCb = cb;
+      return () => {};
+    }),
+    onChord: vi.fn((cb: (chord: ChordInfo) => void) => {
       chordCb = cb;
       return () => {};
     }),
@@ -111,9 +118,9 @@ function setup(result: FinishedSession = finished(120_000)) {
   });
 
   const clock = { ms: 1_000_000 };
-  const begin = (instrument = 'Gitara'): GrajSession =>
+  const begin = (given = instrument): GrajSession =>
     startGraj({
-      instrument,
+      instrument: given,
       now: () => clock.ms,
       createContext,
       createEngine,
@@ -144,13 +151,17 @@ function setup(result: FinishedSession = finished(120_000)) {
     saved,
     timers,
     soundingCb: () => soundingCb?.(),
-    chordCb: (name: string) => chordCb?.({ name }),
+    chordCb: (chord: ChordInfo) => chordCb?.(chord),
+    turnCb: (turn: 'call' | 'answer' | null) => turnCb?.(turn),
     hidden: () => hidden?.(),
     flush,
     emitLive,
     ended: () => ended,
   };
 }
+
+const C_CHORD: ChordInfo = { degree: 1, quality: 'maj', name: 'C', key: 0 };
+const G7_CHORD: ChordInfo = { degree: 5, quality: 'dom7', name: 'G7', key: 0 };
 
 describe('startGraj', () => {
   it('creates and resumes both contexts and starts the backing before the first await', () => {
@@ -212,13 +223,49 @@ describe('startGraj', () => {
   it('follows the chord and the live listening state', async () => {
     const t = setup();
     const session = t.begin();
-    t.chordCb('C');
+    t.chordCb(C_CHORD);
     expect(session.state().chord).toBe('C');
     t.soundingCb();
     t.resolveListening();
     await t.flush();
     t.emitLive({ playing: true, playedMs: 3200, elapsedMs: 5100 });
     expect(session.state()).toMatchObject({ heard: true, playedMs: 3200, elapsedMs: 5100 });
+  });
+
+  it('has no hint before the first chord and one after it', () => {
+    const t = setup(undefined, 'Pianino');
+    const session = t.begin();
+    expect(session.state().hint).toBeNull();
+    t.chordCb(C_CHORD);
+    expect(session.state().hint).toMatchObject({ kind: 'pitched', tones: ['C', 'E', 'G'] });
+  });
+
+  it('follows a chord change', () => {
+    const t = setup(undefined, 'Pianino');
+    const session = t.begin();
+    t.chordCb(C_CHORD);
+    t.chordCb(G7_CHORD);
+    expect(session.state().hint).toMatchObject({ tones: ['G', 'H', 'D', 'F'] });
+  });
+
+  it('follows a key change', () => {
+    const t = setup(undefined, 'Pianino');
+    const session = t.begin();
+    t.chordCb(C_CHORD);
+    t.chordCb({ degree: 1, quality: 'maj', name: 'Des', key: 1 });
+    expect(session.state().hint).toMatchObject({ tones: ['Des', 'F', 'As'], writtenKey: 'Des-dur' });
+  });
+
+  it('writes the hint for the instrument of the session', () => {
+    const trumpet = setup(undefined, 'Trąbka');
+    const trumpetSession = trumpet.begin();
+    trumpet.chordCb(C_CHORD);
+    expect(trumpetSession.state().hint).toMatchObject({ tones: ['D', 'Fis', 'A'], writtenKey: 'D-dur', transposed: true });
+
+    const drums = setup(undefined, 'Perkusja');
+    const drumSession = drums.begin();
+    drums.chordCb(C_CHORD);
+    expect(drumSession.state().hint).toEqual({ kind: 'unpitched' });
   });
 
   it('forwards the live setters to the engine and reports the settings', () => {
@@ -231,6 +278,49 @@ describe('startGraj', () => {
     expect(t.engine.setTempo).toHaveBeenCalledWith(105);
     expect(t.engine.setKey).toHaveBeenCalledWith(11);
     expect(session.state().settings).toEqual({ styleId: 'pop', bpm: 100, key: 0 });
+  });
+});
+
+describe('answer game', () => {
+  it('starts off and follows setGame and the reported turns', () => {
+    const t = setup();
+    const session = t.begin();
+    expect(session.state().game).toEqual({ on: false, turn: null });
+    session.setGame(true);
+    expect(t.engine.setGame).toHaveBeenCalledWith(true);
+    expect(session.state().game).toEqual({ on: true, turn: null });
+    t.turnCb('call');
+    expect(session.state().game).toEqual({ on: true, turn: 'call' });
+    t.turnCb('answer');
+    expect(session.state().game).toEqual({ on: true, turn: 'answer' });
+    session.setGame(false);
+    expect(t.engine.setGame).toHaveBeenLastCalledWith(false);
+    t.turnCb('call');
+    expect(session.state().game).toEqual({ on: false, turn: null });
+  });
+
+  it('saves the same record with the game on as without it, and ignores setGame after the end', async () => {
+    const plain = setup();
+    const plainSession = plain.begin();
+    plain.soundingCb();
+    plain.resolveListening();
+    await plain.flush();
+    plainSession.stop();
+    await plain.flush();
+
+    const t = setup();
+    const session = t.begin();
+    t.soundingCb();
+    t.resolveListening();
+    await t.flush();
+    session.setGame(true);
+    t.turnCb('call');
+    session.stop();
+    await t.flush();
+    expect(t.saved).toEqual(plain.saved);
+    session.setGame(false);
+    expect(t.engine.setGame).toHaveBeenCalledTimes(1);
+    expect(session.state().game.on).toBe(true);
   });
 });
 

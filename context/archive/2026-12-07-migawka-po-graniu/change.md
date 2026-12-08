@@ -4,7 +4,7 @@ title: Snapshot after playing (rules only)
 status: archived
 created: 2026-12-07
 updated: 2026-12-08
-archived_at: 2026-12-08T17:21:06Z
+archived_at: 2026-12-08T00:00:00Z
 ---
 
 ## Notes

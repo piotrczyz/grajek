@@ -35,8 +35,9 @@ import {
   type Snapshot,
   type TempoPart,
 } from '../snapshot/index.ts';
-import { createBackingEngine, type BackingEngine } from './audio/engine.ts';
+import { createBackingEngine, type BackingEngine, type Turn } from './audio/engine.ts';
 import type { BackingContext } from './audio/voices.ts';
+import { chordHint, type ChordHint } from './hints/index.ts';
 import { clampKey, clampTempo } from './music/theory.ts';
 import type { Settings } from './music/sequencer.ts';
 import { DEFAULT_STYLE_ID, findStyle } from './repertoire/index.ts';
@@ -48,11 +49,15 @@ export interface GrajState {
   phase: 'playing' | 'ended';
   /** Name of the chord sounding now (`null` before the first one). */
   chord: string | null;
+  /** Notes that fit the chord, written for the instrument (`null` before the first chord). */
+  hint: ChordHint | null;
   /** An instrument is heard right now. */
   heard: boolean;
   playedMs: number;
   elapsedMs: number;
   mic: MicStatus;
+  /** The answer game: on or off, and whose turn the bar now sounding is. */
+  game: { on: boolean; turn: Turn };
   /** Style, tempo and key as last requested (they sound from the next step or bar line). */
   settings: Settings;
   result: EndResult | null;
@@ -69,6 +74,8 @@ export interface GrajSession {
   setStyle(styleId: string): void;
   setTempo(bpm: number): void;
   setKey(key: number): void;
+  /** Turns the answer game on or off (from the next bar line). Does nothing after the end. */
+  setGame(on: boolean): void;
   /** Ends the session. Idempotent. */
   stop(): void;
   /** Saves the record that failed to save once more. */
@@ -143,11 +150,13 @@ export function startGraj(given: Pick<GrajDeps, 'instrument'> & Partial<GrajDeps
   let state: GrajState = {
     phase: 'playing',
     chord: null,
+    hint: null,
     heard: false,
     playedMs: 0,
     elapsedMs: 0,
     mic: 'pending',
     settings: engine.settings(),
+    game: { on: false, turn: null },
     result: null,
     failedRecord: null,
     snapshot: null,
@@ -170,7 +179,13 @@ export function startGraj(given: Pick<GrajDeps, 'instrument'> & Partial<GrajDeps
     emit();
   };
 
-  cleanups.push(engine.onChord((chord) => update({ chord: chord.name })));
+  cleanups.push(engine.onChord((chord) => update({ chord: chord.name, hint: chordHint(chord, d.instrument) })));
+
+  cleanups.push(
+    engine.onTurn((turn) => {
+      if (state.game.on && state.game.turn !== turn) update({ game: { on: true, turn } });
+    }),
+  );
 
   const persist = (record: PlaySession) => {
     store ??= createIndexedDbPlaySessionStore();
@@ -325,6 +340,11 @@ export function startGraj(given: Pick<GrajDeps, 'instrument'> & Partial<GrajDeps
     setKey(key) {
       engine.setKey(clampKey(key));
       update({ settings: engine.settings() });
+    },
+    setGame(on) {
+      if (ended || state.game.on === on) return;
+      engine.setGame(on);
+      update({ game: { on, turn: null } });
     },
     stop: () => end(),
     retrySave() {

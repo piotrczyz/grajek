@@ -1,12 +1,12 @@
 import { describe, expect, it, vi } from 'vitest';
 import { STYLES } from '../repertoire/index.ts';
-import { createBackingEngine } from './engine.ts';
+import { createBackingEngine, type EngineOptions } from './engine.ts';
 import { createFakeBackingContext } from './fakeContext.ts';
 
 const TICK = 25;
 
 /** A controllable timer: `run(ms)` advances the fake clock in 25 ms ticks and calls the engine's tick each time. */
-function harness(initial = { styleId: 'pop', bpm: 120, key: 0 }) {
+function harness(initial = { styleId: 'pop', bpm: 120, key: 0 }, options: EngineOptions = {}) {
   const fake = createFakeBackingContext();
   let tick: (() => void) | null = null;
   const cancel = vi.fn(() => {
@@ -16,7 +16,7 @@ function harness(initial = { styleId: 'pop', bpm: 120, key: 0 }) {
     tick = fn;
     return cancel;
   });
-  const engine = createBackingEngine(fake.ctx, initial, { every });
+  const engine = createBackingEngine(fake.ctx, initial, { every }, options);
   const run = (ms: number) => {
     for (let elapsed = 0; elapsed < ms; elapsed += TICK) {
       fake.advance(TICK / 1000);
@@ -116,6 +116,52 @@ describe('live controls', () => {
   });
 });
 
+describe('answer game turns', () => {
+  it('reports turns on change only and passes setGame to the sequencer', () => {
+    const { engine, run } = harness();
+    const turns: unknown[] = [];
+    engine.onTurn((turn) => turns.push(turn));
+    engine.start();
+    run(500);
+    // Game off: only the value given on subscribe once started would appear; nothing changes.
+    expect(turns.filter((turn) => turn !== null)).toEqual([]);
+    engine.setGame(true);
+    run(9000);
+    const seen = turns.filter((turn) => turn !== null);
+    expect(seen.slice(0, 4)).toEqual(['call', 'answer', 'call', 'answer']);
+    engine.setGame(false);
+    run(4000);
+    expect(turns[turns.length - 1]).toBeNull();
+  });
+
+  it('reports the turn again after the game is toggled off and on within one bar', () => {
+    const { engine, run } = harness();
+    const turns: unknown[] = [];
+    engine.onTurn((turn) => turns.push(turn));
+    engine.start();
+    engine.setGame(true);
+    // Advance until the answer bar has been scheduled.
+    for (let i = 0; i < 40 && turns[turns.length - 1] !== 'answer'; i++) run(250);
+    expect(turns[turns.length - 1]).toBe('answer');
+    // Inside that bar, toggling off and on is adopted only at the next bar line.
+    const before = turns.length;
+    engine.setGame(false);
+    engine.setGame(true);
+    run(400);
+    expect(turns.slice(before)).toContain('answer');
+  });
+
+  it('delivers the current turn to a late subscriber once started', () => {
+    const { engine, run } = harness();
+    engine.start();
+    engine.setGame(true);
+    run(300);
+    const cb = vi.fn();
+    engine.onTurn(cb);
+    expect(cb).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('chord callback and stop', () => {
   it('reports the chord following the progression', () => {
     const { engine, run } = harness();
@@ -156,5 +202,66 @@ describe('chord callback and stop', () => {
     engine.stop();
     engine.start();
     expect(fake.started).toHaveLength(0);
+  });
+});
+
+describe('shared grid options (Together)', () => {
+  // 120 BPM, 8th-note steps: a step is 0.25 s, a bar 2 s (8 steps).
+  const firstAt = (fake: ReturnType<typeof harness>['fake'], from = 0) =>
+    Math.min(...fake.started.slice(from).map((s) => s.at));
+
+  it('schedules the first note at startAtAudioTime, and start() is synchronous', () => {
+    const { fake, engine } = harness(undefined, { startAtAudioTime: 0.06 });
+    fake.setTime(0);
+    engine.start();
+    expect(fake.started.length).toBeGreaterThan(0);
+    expect(firstAt(fake)).toBeCloseTo(0.06, 6);
+  });
+
+  it('waits for a far-away start and then plays on it', () => {
+    const { fake, engine, run } = harness(undefined, { startAtAudioTime: 3 });
+    engine.start();
+    expect(fake.started).toHaveLength(0);
+    run(3000);
+    expect(fake.started.length).toBeGreaterThan(0);
+    expect(firstAt(fake)).toBeCloseTo(3, 6);
+  });
+
+  it('starts on the given step: the chord of that bar sounds first', () => {
+    const { engine } = harness(undefined, { startStep: 8, startAtAudioTime: 0.06 });
+    const chords: string[] = [];
+    engine.onChord((chord) => chords.push(chord.name));
+    engine.start();
+    expect(chords[0]).toBe('G7');
+  });
+
+  it('keeps the legacy first-event delay and lag handling without options', () => {
+    const { fake, engine, run } = harness();
+    engine.start();
+    run(100);
+    const before = fake.started.length;
+    fake.advance(5);
+    run(25);
+    expect(firstAt(fake, before)).toBeGreaterThan(fake.ctx.currentTime - 0.5);
+    expect(firstAt(fake, before) - fake.ctx.currentTime).toBeLessThan(0.2);
+  });
+
+  it('after a stall with resync, continues on the returned step and audio time', () => {
+    const resync = vi.fn(() => ({ audioTime: 7.5, step: 8 }));
+    const { fake, engine, run } = harness(undefined, { startAtAudioTime: 0.06, resync });
+    const chords: string[] = [];
+    engine.onChord((chord) => chords.push(chord.name));
+    engine.start();
+    run(100);
+    expect(resync).not.toHaveBeenCalled();
+    const before = fake.started.length;
+    fake.advance(7);
+    chords.length = 0;
+    run(25);
+    expect(resync).toHaveBeenCalledTimes(1);
+    run(600);
+    // Step 8 is bar 1 (G7): the pad and the bass of the first step land exactly on 7.5.
+    expect(firstAt(fake, before)).toBeCloseTo(7.5, 6);
+    expect(chords[0]).toBe('G7');
   });
 });

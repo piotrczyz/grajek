@@ -12,7 +12,8 @@
  * 0.05` without awaiting `resume()`, so the first sound is gated only by the
  * browser. Time-critical code reads `ctx.currentTime`, never the wall clock.
  */
-import { createSequencer, type ChordInfo, type Settings } from '../music/sequencer.ts';
+import { createSequencer, type ChordInfo, type Settings, type StepResult } from '../music/sequencer.ts';
+import type { Piece } from '../repertoire/index.ts';
 import { createBackingOutput, playEvent, type BackingContext } from './voices.ts';
 
 const TICK_MS = 25;
@@ -21,6 +22,8 @@ const FIRST_EVENT_DELAY_S = 0.05;
 /** When the scheduler is further behind than this (a throttled tab), it skips ahead instead of flooding. */
 const MAX_LAG_S = 0.5;
 const STOP_RAMP_S = 0.04;
+
+export type Turn = StepResult['turn'];
 
 export interface EngineDeps {
   /** Runs `fn` about every `ms`; returns the cancel function. */
@@ -34,6 +37,24 @@ const defaultDeps: EngineDeps = {
   },
 };
 
+/**
+ * Optional capabilities used only by Together (a shared bar grid). With none
+ * of them the engine behaves as in Graj.
+ */
+export interface EngineOptions {
+  piece?: Piece;
+  /** First step to play (a bar line); default 0. */
+  startStep?: number;
+  /** Audio-clock time of the first step; default `currentTime + 0.05`. */
+  startAtAudioTime?: number;
+  /**
+   * Called instead of skipping ahead when the scheduler falls more than
+   * `MAX_LAG_S` behind: returns the next bar line `{ audioTime, step }` on the
+   * shared grid, and the engine continues there.
+   */
+  resync?: () => { audioTime: number; step: number };
+}
+
 export interface BackingEngine {
   /** Synchronous; starts the scheduler and schedules the first notes. */
   start(): void;
@@ -45,6 +66,10 @@ export interface BackingEngine {
   setTempo(bpm: number): void;
   /** Applies from the next bar line. */
   setKey(key: number): void;
+  /** Answer game on or off; applies from the next bar line. */
+  setGame(on: boolean): void;
+  /** Calls `cb` with the game turn whenever it changes (and now, once started). Returns the unsubscribe function. */
+  onTurn(cb: (turn: Turn) => void): () => void;
   /** Calls `cb` with the chord whenever it changes (and now, once started). Returns the unsubscribe function. */
   onChord(cb: (chord: ChordInfo) => void): () => void;
   /** Calls `cb` once, when the context clock has reached the first scheduled sound. */
@@ -57,10 +82,14 @@ export function createBackingEngine(
   ctx: BackingContext,
   initial: Settings,
   deps: Partial<EngineDeps> = {},
+  options: EngineOptions = {},
 ): BackingEngine {
   const d: EngineDeps = { ...defaultDeps, ...deps };
-  const sequencer = createSequencer(initial);
+  const sequencer = createSequencer(initial, options.piece, undefined, options.startStep ?? 0);
   const chordListeners = new Set<(chord: ChordInfo) => void>();
+  const turnListeners = new Set<(turn: Turn) => void>();
+  let lastTurn: Turn = null;
+  let turnStale = false;
   let soundingListeners: (() => void)[] = [];
   let output: ReturnType<typeof createBackingOutput> | null = null;
   let cancelTimer: (() => void) | null = null;
@@ -73,7 +102,15 @@ export function createBackingEngine(
   const tick = () => {
     if (stopped || !output) return;
     const now = ctx.currentTime;
-    if (nextTime < now - MAX_LAG_S) nextTime = now + FIRST_EVENT_DELAY_S;
+    if (nextTime < now - MAX_LAG_S) {
+      if (options.resync) {
+        const line = options.resync();
+        nextTime = line.audioTime;
+        sequencer.seek(line.step);
+      } else {
+        nextTime = now + FIRST_EVENT_DELAY_S;
+      }
+    }
     while (nextTime < now + LOOKAHEAD_S) {
       const step = sequencer.next();
       const secondsPerBeat = 60 / step.settings.bpm;
@@ -83,6 +120,11 @@ export function createBackingEngine(
       if (!lastChord || lastChord.name !== step.chord.name) {
         lastChord = step.chord;
         for (const cb of [...chordListeners]) cb(step.chord);
+      }
+      if (turnStale || step.turn !== lastTurn) {
+        turnStale = false;
+        lastTurn = step.turn;
+        for (const cb of [...turnListeners]) cb(step.turn);
       }
       nextTime += step.stepBeats * secondsPerBeat;
     }
@@ -98,7 +140,7 @@ export function createBackingEngine(
       if (started || stopped) return;
       started = true;
       output = createBackingOutput(ctx);
-      nextTime = ctx.currentTime + FIRST_EVENT_DELAY_S;
+      nextTime = options.startAtAudioTime ?? ctx.currentTime + FIRST_EVENT_DELAY_S;
       firstSoundTime = nextTime;
       tick();
       cancelTimer = d.every(tick, TICK_MS);
@@ -120,6 +162,18 @@ export function createBackingEngine(
     setStyle: (styleId) => sequencer.setStyle(styleId),
     setTempo: (bpm) => sequencer.setTempo(bpm),
     setKey: (key) => sequencer.setKey(key),
+    setGame(on) {
+      // The sequencer adopts the flag at the bar line; the next step reports its turn again.
+      turnStale = true;
+      sequencer.setGame(on);
+    },
+    onTurn(cb) {
+      turnListeners.add(cb);
+      if (started) cb(lastTurn);
+      return () => {
+        turnListeners.delete(cb);
+      };
+    },
     onChord(cb) {
       chordListeners.add(cb);
       if (lastChord) cb(lastChord);

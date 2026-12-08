@@ -3,6 +3,7 @@ import { App } from '../App.tsx';
 import { GrajScreen } from '../graj/GrajScreen.tsx';
 import type { PracticeStore } from '../practice/index.ts';
 import { UpdateBanner } from '../pwa/index.ts';
+import { parseRoomHash, TogetherScreen } from '../together/index.ts';
 import { parseRoute, routeHash, type Route } from './route.ts';
 import { StartScreen } from './StartScreen.tsx';
 
@@ -10,16 +11,14 @@ interface StartShellProps {
   practiceStore: PracticeStore;
 }
 
-function currentRoute(): Route {
-  return parseRoute(window.location.hash);
-}
-
-/** The app shell: start screen, Graj, or the practice log, chosen by the URL hash (Back and reload keep working). */
+/** The app shell: start screen, Graj, Together or the practice log, chosen by the URL hash (Back and reload keep working). */
 export function StartShell({ practiceStore }: StartShellProps) {
-  const [route, setRoute] = useState<Route>(currentRoute);
+  // The hash is the state: a new room link while Together is open reaches the screen too.
+  const [hash, setHash] = useState(() => window.location.hash);
+  const route = parseRoute(hash);
 
   useEffect(() => {
-    const onHashChange = () => setRoute(currentRoute());
+    const onHashChange = () => setHash(window.location.hash);
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
@@ -46,6 +45,10 @@ export function StartShell({ practiceStore }: StartShellProps) {
         {route === 'graj' ? (
           <div className="m-auto flex w-full flex-col items-center">
             <GrajScreen onBack={() => navigate('start')} />
+          </div>
+        ) : route === 'razem' ? (
+          <div className="m-auto flex w-full flex-col items-center">
+            <TogetherScreen key={hash} onBack={() => navigate('start')} initialCode={parseRoomHash(hash)} />
           </div>
         ) : (
           <StartScreen onNavigate={navigate} />
