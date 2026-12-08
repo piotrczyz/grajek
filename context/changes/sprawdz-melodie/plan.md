@@ -146,10 +146,10 @@ None: no storage, no schema.
 
 ### Phase 2: Route, Graj entry and end-to-end check
 #### Automated
-- [x] 2.1 The full unit suite passes (`pnpm test`)
-- [x] 2.2 The new end-to-end spec passes and records zero requests to `/api/` (`pnpm test:e2e e2e/melodia.spec.ts`)
-- [x] 2.3 Graj and the spike keep working end to end (`pnpm test:e2e e2e/graj.spec.ts e2e/spike-nuty-narrow.spec.ts`)
-- [x] 2.4 The production build passes and the main entry chunk contains no VexFlow code (`pnpm build`, then the entry script named in `dist/index.html` has no `VexFlow` string)
-- [x] 2.5 Lint and typecheck pass (`pnpm lint && pnpm typecheck`)
+- [x] 2.1 The full unit suite passes (`pnpm test`) — dd0fe3f
+- [x] 2.2 The new end-to-end spec passes and records zero requests to `/api/` (`pnpm test:e2e e2e/melodia.spec.ts`) — dd0fe3f
+- [x] 2.3 Graj and the spike keep working end to end (`pnpm test:e2e e2e/graj.spec.ts e2e/spike-nuty-narrow.spec.ts`) — dd0fe3f
+- [x] 2.4 The production build passes and the main entry chunk contains no VexFlow code (`pnpm build`, then the entry script named in `dist/index.html` has no `VexFlow` string) — dd0fe3f
+- [x] 2.5 Lint and typecheck pass (`pnpm lint && pnpm typecheck`) — dd0fe3f
 #### Manual
 - [ ] 2.6 On a phone, the start screen still shows three entries and the log link, and "Sprawdź melodię" is reachable on Graj's instrument picker on a 360 px wide screen without crowding it
