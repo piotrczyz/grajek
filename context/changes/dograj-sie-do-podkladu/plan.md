@@ -297,10 +297,10 @@ Turn the entry on and prove the whole flow in a real browser.
 
 ### Phase 4: Start entry, routing and end-to-end checks
 #### Automated
-- [x] 4.1 Unit tests for routing and the shell pass: `pnpm test src/start`
-- [x] 4.2 The whole unit suite passes: `pnpm test`
-- [x] 4.3 `pnpm lint && pnpm typecheck && pnpm build` pass
-- [x] 4.4 The full Playwright suite passes, including the new `e2e/dograj.spec.ts`: `pnpm test:e2e`
+- [x] 4.1 Unit tests for routing and the shell pass: `pnpm test src/start` — 5188a66
+- [x] 4.2 The whole unit suite passes: `pnpm test` — 5188a66
+- [x] 4.3 `pnpm lint && pnpm typecheck && pnpm build` pass — 5188a66
+- [x] 4.4 The full Playwright suite passes, including the new `e2e/dograj.spec.ts`: `pnpm test:e2e` — 5188a66
 #### Manual
 - [ ] 4.5 On an iPhone and an Android phone (installed PWA): record a take with an instrument, listen to the whole, reload, play it again; the minutes appear in the practice log.
 - [ ] 4.6 With wired headphones, the playback contains only the instrument over the backing. Through the speaker, the backing bleed is audible but in time (T1).
