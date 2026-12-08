@@ -29,7 +29,7 @@ export interface BackingOutput {
 export const MASTER_GAIN = 0.7;
 
 /** Per-voice trim of velocity into gain: low-frequency and noise voices need more to be heard at the same velocity. */
-const VOICE_GAIN = { pad: 0.9, bass: 1.2, comp: 1, kick: 2, hat: 1.6 } as const;
+const VOICE_GAIN = { pad: 0.9, bass: 1.2, comp: 1, kick: 2, hat: 1.6, lead: 1.6 } as const;
 
 const noiseBuffers = new WeakMap<object, AudioBuffer>();
 
@@ -183,6 +183,9 @@ export function playEvent(
       break;
     case 'comp':
       plucked(ctx, destination, event, atTime, sec, 'triangle', 2200, VOICE_GAIN.comp);
+      break;
+    case 'lead':
+      plucked(ctx, destination, event, atTime, sec, 'sine', 3200, VOICE_GAIN.lead);
       break;
     case 'kick':
       kick(ctx, destination, event, atTime);

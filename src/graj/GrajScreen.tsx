@@ -17,6 +17,18 @@ import {
   CHOOSE_INSTRUMENT,
   CHORD_LABEL,
   FASTER,
+  GAME_LISTEN,
+  GAME_NO_WRONG,
+  GAME_START,
+  GAME_STOP,
+  GAME_YOUR_TURN,
+  HINT_EXTRAS_LABEL,
+  HINT_HEADING,
+  HINT_NO_WRONG,
+  HINT_TONES_LABEL,
+  HINT_UNKNOWN,
+  HINT_UNPITCHED,
+  hintKeyLine,
   KEY_DOWN,
   KEY_LABEL,
   KEY_UP,
@@ -31,6 +43,7 @@ import {
   tempoLabel,
   TITLE,
 } from './copy.ts';
+import type { ChordHint } from './hints/index.ts';
 import { orderInstruments, type InstrumentChoice } from './instruments.ts';
 import { keyName, BPM_STEP, MAX_BPM, MAX_KEY, MIN_BPM, MIN_KEY } from './music/theory.ts';
 import { DEFAULT_PIECE, STYLES } from './repertoire/index.ts';
@@ -48,12 +61,58 @@ const bigButton =
   'min-h-14 rounded-2xl border-2 border-white/40 bg-white/10 px-5 text-xl font-semibold disabled:opacity-40';
 const primaryButton =
   'min-h-14 rounded-2xl bg-amber-300 px-6 text-2xl font-extrabold text-blue-950 disabled:opacity-40';
+
+function HintPanel({ hint, instrument }: { hint: ChordHint | null; instrument: string }) {
+  if (!hint) return null;
+  return (
+    <section aria-labelledby="hint-title" className="flex w-full flex-col gap-2 rounded-2xl border-2 border-white/40 p-3">
+      <h2 id="hint-title" className="text-lg font-extrabold">
+        {HINT_HEADING}
+      </h2>
+      {hint.kind === 'unpitched' ? (
+        <p className="text-lg">{HINT_UNPITCHED}</p>
+      ) : (
+        <>
+          <div className="flex flex-col gap-1">
+            <span className="text-base font-semibold">{HINT_TONES_LABEL}</span>
+            <ul data-testid="hint-tones" className="flex flex-wrap gap-2">
+              {hint.tones.map((note) => (
+                <li key={note} className="min-w-12 rounded-xl bg-amber-300 px-3 py-1 text-center text-2xl font-extrabold text-blue-950">
+                  {note}
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="flex flex-col gap-1">
+            <span className="text-base font-semibold">{HINT_EXTRAS_LABEL}</span>
+            <ul data-testid="hint-extras" className="flex flex-wrap gap-2">
+              {hint.extras.map((note) => (
+                <li key={note} className="min-w-12 rounded-xl border-2 border-dashed border-amber-300 px-3 py-1 text-center text-2xl font-bold">
+                  {note}
+                </li>
+              ))}
+            </ul>
+          </div>
+          {hint.transposed && (
+            <p data-testid="hint-key" className="text-base">
+              {hintKeyLine(instrument, hint.writtenKey, hint.tuning)}
+            </p>
+          )}
+          {!hint.known && <p className="text-base">{HINT_UNKNOWN}</p>}
+        </>
+      )}
+      <p className="text-base">{HINT_NO_WRONG}</p>
+    </section>
+  );
+}
+
 /** Graj: choose an instrument, then play with the generated backing track while minutes are counted. */
 export function GrajScreen({ onBack, profileStore: injectedProfile, store, start = startGraj }: GrajScreenProps) {
   const [profileStore] = useState(() => injectedProfile ?? createIndexedDbProfileStore());
   const [profileInstruments, setProfileInstruments] = useState<string[]>([]);
   const [session, setSession] = useState<GrajSession | null>(null);
   const [view, setView] = useState<GrajState | null>(null);
+  const [instrument, setInstrument] = useState('');
   const sessionRef = useRef<GrajSession | null>(null);
 
   useUnsavedWork(view?.phase === 'playing');
@@ -88,6 +147,7 @@ export function GrajScreen({ onBack, profileStore: injectedProfile, store, start
     // Called inside the tap: the audio contexts need the gesture (iOS).
     const started = start({ instrument: choice.name, store });
     sessionRef.current = started;
+    setInstrument(choice.name);
     setView(started.state());
     setSession(started);
   };
@@ -147,6 +207,29 @@ export function GrajScreen({ onBack, profileStore: injectedProfile, store, start
               {view.chord ?? '…'}
             </span>
           </div>
+
+          <div className="flex w-full flex-col items-center gap-2">
+            <button
+              type="button"
+              aria-pressed={view.game.on}
+              onClick={() => session.setGame(!view.game.on)}
+              className={`min-h-14 w-full rounded-2xl border-2 px-4 text-xl font-semibold ${
+                view.game.on ? 'border-amber-300 bg-amber-300 text-blue-950' : 'border-white/40 bg-white/10'
+              }`}
+            >
+              {view.game.on ? GAME_STOP : GAME_START}
+            </button>
+            {view.game.on && (
+              <>
+                <p role="status" data-testid="answer-turn" className="text-center text-3xl font-extrabold">
+                  {view.game.turn === 'answer' ? GAME_YOUR_TURN : GAME_LISTEN}
+                </p>
+                <p className="text-base">{GAME_NO_WRONG}</p>
+              </>
+            )}
+          </div>
+
+          <HintPanel hint={view.hint} instrument={instrument} />
 
           <div role="radiogroup" aria-label={STYLE_LABEL} className="grid w-full grid-cols-3 gap-2">
             {STYLES.map((style) => {
