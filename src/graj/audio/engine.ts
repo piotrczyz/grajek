@@ -13,6 +13,7 @@
  * browser. Time-critical code reads `ctx.currentTime`, never the wall clock.
  */
 import { createSequencer, type ChordInfo, type Settings } from '../music/sequencer.ts';
+import type { Piece } from '../repertoire/index.ts';
 import { createBackingOutput, playEvent, type BackingContext } from './voices.ts';
 
 const TICK_MS = 25;
@@ -33,6 +34,24 @@ const defaultDeps: EngineDeps = {
     return () => clearInterval(id);
   },
 };
+
+/**
+ * Optional capabilities used only by Together (a shared bar grid). With none
+ * of them the engine behaves as in Graj.
+ */
+export interface EngineOptions {
+  piece?: Piece;
+  /** First step to play (a bar line); default 0. */
+  startStep?: number;
+  /** Audio-clock time of the first step; default `currentTime + 0.05`. */
+  startAtAudioTime?: number;
+  /**
+   * Called instead of skipping ahead when the scheduler falls more than
+   * `MAX_LAG_S` behind: returns the next bar line `{ audioTime, step }` on the
+   * shared grid, and the engine continues there.
+   */
+  resync?: () => { audioTime: number; step: number };
+}
 
 export interface BackingEngine {
   /** Synchronous; starts the scheduler and schedules the first notes. */
@@ -57,9 +76,10 @@ export function createBackingEngine(
   ctx: BackingContext,
   initial: Settings,
   deps: Partial<EngineDeps> = {},
+  options: EngineOptions = {},
 ): BackingEngine {
   const d: EngineDeps = { ...defaultDeps, ...deps };
-  const sequencer = createSequencer(initial);
+  const sequencer = createSequencer(initial, options.piece, options.startStep ?? 0);
   const chordListeners = new Set<(chord: ChordInfo) => void>();
   let soundingListeners: (() => void)[] = [];
   let output: ReturnType<typeof createBackingOutput> | null = null;
@@ -73,7 +93,15 @@ export function createBackingEngine(
   const tick = () => {
     if (stopped || !output) return;
     const now = ctx.currentTime;
-    if (nextTime < now - MAX_LAG_S) nextTime = now + FIRST_EVENT_DELAY_S;
+    if (nextTime < now - MAX_LAG_S) {
+      if (options.resync) {
+        const line = options.resync();
+        nextTime = line.audioTime;
+        sequencer.seek(line.step);
+      } else {
+        nextTime = now + FIRST_EVENT_DELAY_S;
+      }
+    }
     while (nextTime < now + LOOKAHEAD_S) {
       const step = sequencer.next();
       const secondsPerBeat = 60 / step.settings.bpm;
@@ -98,7 +126,7 @@ export function createBackingEngine(
       if (started || stopped) return;
       started = true;
       output = createBackingOutput(ctx);
-      nextTime = ctx.currentTime + FIRST_EVENT_DELAY_S;
+      nextTime = options.startAtAudioTime ?? ctx.currentTime + FIRST_EVENT_DELAY_S;
       firstSoundTime = nextTime;
       tick();
       cancelTimer = d.every(tick, TICK_MS);

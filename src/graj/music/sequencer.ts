@@ -183,12 +183,14 @@ export interface Sequencer {
   setKey(key: number): void;
   /** What will apply once the pending changes are adopted. */
   pending(): Settings;
+  /** Continues from this step (callers pass bar lines, so `barStart` stays right). */
+  seek(step: number): void;
 }
 
-export function createSequencer(initial: Settings, piece: Piece = DEFAULT_PIECE): Sequencer {
+export function createSequencer(initial: Settings, piece: Piece = DEFAULT_PIECE, startStep = 0): Sequencer {
   let active: Settings = { styleId: findStyle(initial.styleId).id, bpm: clampTempo(initial.bpm), key: clampKey(initial.key) };
   let wanted: Settings = { ...active };
-  let step = 0;
+  let step = startStep;
 
   return {
     next() {
@@ -220,5 +222,8 @@ export function createSequencer(initial: Settings, piece: Piece = DEFAULT_PIECE)
       wanted = { ...wanted, key: clampKey(key) };
     },
     pending: () => ({ ...wanted }),
+    seek(to) {
+      step = to;
+    },
   };
 }
