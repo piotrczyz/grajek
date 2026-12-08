@@ -1,7 +1,7 @@
 ---
 change_id: zagraj-odpowiedz
 title: Play an answer game with no right or wrong answer
-status: implemented
+status: impl_reviewed
 created: 2026-12-08
 updated: 2026-12-08
 archived_at: null

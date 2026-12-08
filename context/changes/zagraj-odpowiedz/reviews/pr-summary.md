@@ -18,4 +18,4 @@
 - **Also check (regression):** styl, tempo i tonacja nadal działają w trakcie zabawy; podpowiedzi dźwięków zmieniają się z akordem; dziennik ćwiczeń i ekran startowy otwierają się jak dotąd
 - **Out of scope / not verified:** czy przy włączonej zabawie i milczącym graczu przez minutę na prawdziwym telefonie nie przybywa zagranych minut; czy dziecko odbiera zabawę jak muzyczną rozmowę (do sprawdzenia przez nauczyciela na telefonie)
 
-**Status:** Jeszcze nie gotowe: poprawiamy drobny błąd, przez który po szybkim wyłączeniu i ponownym włączeniu zabawy napis może przez chwilę pokazywać złą kolejkę.
+**Status:** Gotowe do scalenia po sprawdzeniu podglądu.

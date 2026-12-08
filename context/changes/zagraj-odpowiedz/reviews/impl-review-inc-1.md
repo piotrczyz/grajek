@@ -2,7 +2,7 @@
 # Implementation Review: Zagraj odpowiedź
 
 **Plan**: context/changes/zagraj-odpowiedz/plan.md   **Scope**: full plan (increment 1, phases 1-3)   **Date**: 2026-12-08
-**Round**: 1   **Verdict**: NEEDS_ATTENTION   **Findings**: 6
+**Round**: 2   **Verdict**: APPROVED   **Findings**: 6
 
 Base: `feat/podpowiedz-dzwiekow-do-akordu/1` (stacked on S-02). Diff: 16 code files (+~540 lines incl. tests), README, change folder. Not bug mode; no `context/architecture/` (architecture gate not applicable).
 
@@ -11,7 +11,7 @@ Base: `feat/podpowiedz-dzwiekow-do-akordu/1` (stacked on S-02). Diff: 16 code fi
 |---|---|
 | Plan Adherence | PASS |
 | Scope Discipline | PASS |
-| Safety & Quality | WARNING |
+| Safety & Quality | PASS |
 | Architecture | PASS |
 | Pattern Consistency | PASS |
 | Success Criteria | PASS |
@@ -28,7 +28,7 @@ Every planned file is in the diff and every contract clause matches: `phraseForB
 - **Location**: `src/graj/session.ts:263-267`, `src/graj/session.ts:163-167`, `src/graj/audio/engine.ts:95-98,135`
 - **Detail**: `session.setGame(true)` always sets `game.turn = null` (rendered as "Posłuchaj…"). The sequencer adopts the game flag only at the bar line (`sequencer.ts:219-230`), so an off→on toggle inside one bar leaves its `turn` unchanged; the engine reports turns on change only, so it never re-reports. If this happens in an answer bar, the screen says "Posłuchaj…" for the rest of that bar while the app is silent and it is the player's turn (up to ~3 s). A child double-tapping the toggle is a realistic trigger. No test covers it.
 - **Fix**: In `engine.setGame`, forget `lastTurn` (reset to a sentinel) so the next scheduled step re-reports its turn, and add a test (engine or session) that game on → answer bar → `setGame(false)` → `setGame(true)` in the same bar ends with `game.turn === 'answer'` after the next tick.
-- **Decision**: FIXED (356ca67) — one unambiguous, local fix; user-visible wrong prompt in a turn-taking game.
+- **Decision**: FIXED (356ca67) — verified r2: `engine.setGame` marks the turn stale so the next scheduled step re-reports it (`src/graj/audio/engine.ts:96,137-141`); the session's `onTurn` handler then replaces the `null` it set with the real turn. New test `engine.test.ts:137-152` asserts the re-reported 'answer' after off→on in one bar (red-first recorded in `fix-r1.md`).
 
 ### F2 — Level test exercises only 3 of the 12 rhythms
 - **Severity**: OBSERVATION
@@ -88,3 +88,6 @@ Manual rows (pending, for the preview / a phone): 1.4 phrase audible but not har
 
 ## Judging-copy check
 No judging word in any game text: `copy.ts:22-26` and the rendered screen (the only matches of dobrze/źle/brawo/błąd/punkt/wynik/poprawn under `src/graj` and `e2e` are the regex literals in the tests). The game never listens to or reacts to the answer (no microphone path touched; `played-minutes` untouched).
+
+## Round 2
+Re-review of fix commit 356ca67 (scoped to F1, per `reviews/fix-r1.md`). The fix stays inside the increment's files (`src/graj/audio/engine.ts`, `src/graj/audio/engine.test.ts`); no ACCEPT finding was touched. Re-ran the Phase 2 criteria and the build: `pnpm exec vitest run src/graj` -> 11 files, 172 tests passed; `pnpm lint`, `pnpm typecheck`, `pnpm build` exit 0. Full suite taken from `fix-r1.md` (869/869, baseline 868 + 1 new test). e2e not re-run (no screen or flow change). Verdict: APPROVED; client-facing text unchanged apart from the status line.
