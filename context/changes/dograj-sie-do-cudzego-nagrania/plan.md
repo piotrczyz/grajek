@@ -297,10 +297,10 @@ Prove import, recording over a track, playback, persistence and export in a real
 
 ### Phase 1: Track model, track store and import
 #### Automated
-- [ ] 1.1 Unit tests for the track title, the track store and the import pass: `pnpm test src/dograj`
-- [ ] 1.2 The WAV tests pass: the header fields are correct and the samples round-trip within 1/32767: `pnpm test src/dograj`
-- [ ] 1.3 The storage tests show v8 upgrades a v7 database with its takes kept, and a v7 build still opens a v8 database: `pnpm test src/storage`
-- [ ] 1.4 `pnpm typecheck && pnpm lint` pass
+- [x] 1.1 Unit tests for the track title, the track store and the import pass: `pnpm test src/dograj`
+- [x] 1.2 The WAV tests pass: the header fields are correct and the samples round-trip within 1/32767: `pnpm test src/dograj`
+- [x] 1.3 The storage tests show v8 upgrades a v7 database with its takes kept, and a v7 build still opens a v8 database: `pnpm test src/storage`
+- [x] 1.4 `pnpm typecheck && pnpm lint` pass
 #### Manual
 
 ### Phase 2: Base seam, session, playback and export

@@ -26,6 +26,8 @@ export const playTake: PlayTake = (take, loadPcm) => {
 
   const ended = (async () => {
     try {
+      // Track bases are played from phase 2 on (prepareBase); until then they cannot be rebuilt here.
+      if (take.base.kind !== 'backing') throw new Error('unsupported base');
       const [rendered, pcm] = await Promise.all([
         renderBacking(take.base, { sampleRate: ctx.sampleRate }),
         loadPcm(),

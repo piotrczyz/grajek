@@ -404,8 +404,8 @@ export function DograjScreen({
                 <p className="text-lg">
                   {takeSummary(
                     new Date(take.createdAt).toLocaleDateString('pl-PL'),
-                    findStyle(take.base.styleId).label,
-                    take.base.bpm,
+                    take.base.kind === 'backing' ? findStyle(take.base.styleId).label : take.base.title,
+                    take.base.kind === 'backing' ? take.base.bpm : 0,
                     take.instrument,
                   )}{' '}
                   · {takeLength(take.durationMs)}
