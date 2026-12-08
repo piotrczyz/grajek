@@ -1,0 +1,265 @@
+import { describe, expect, it, vi } from 'vitest';
+import type { PlaySession, PlaySessionStore } from '../played-minutes/index.ts';
+import { MicError } from '../spike-nuty/audio/mic.ts';
+import { createFakeAudioContext, createFakeMic, fakeBuffer } from './audio/fakeAudio.ts';
+import type { RecordedLayer, Recording } from './audio/recorder.ts';
+import type { RenderedBacking } from './render.ts';
+import { startTake, type TakeDeps, type TakeState } from './session.ts';
+import type { BackingBase, Take } from './take.ts';
+import type { TakeStore } from './takeStore.ts';
+
+const base: BackingBase = { kind: 'backing', pieceId: 'wlazl-kotek', styleId: 'pop', bpm: 120, key: 0 };
+// At 120 BPM the count-in bar is 2000 ms.
+const layerOf = (durationMs: number): RecordedLayer => ({
+  samples: new Float32Array(Math.round(durationMs * 8)),
+  durationMs,
+  alignMs: 90,
+});
+
+const flush = async () => {
+  for (let i = 0; i < 20; i += 1) await Promise.resolve();
+};
+
+function setup(over: Partial<TakeDeps> = {}) {
+  const ctx = createFakeAudioContext();
+  const mic = createFakeMic();
+  const calls: string[] = [];
+  let resolveFinished: (layer: RecordedLayer) => void = () => {};
+  const recording: Recording & { stopCalls: number; startCalls: number } = {
+    t0: 0.15,
+    stopCalls: 0,
+    startCalls: 0,
+    start() {
+      recording.startCalls += 1;
+      calls.push('record.start');
+    },
+    stop() {
+      recording.stopCalls += 1;
+    },
+    finished: new Promise<RecordedLayer>((resolve) => {
+      resolveFinished = resolve;
+    }),
+  };
+  const takeSaves: { take: Take; pcm: ArrayBuffer }[] = [];
+  const takeStore: TakeStore = {
+    save: vi.fn((take, pcm) => {
+      takeSaves.push({ take, pcm });
+      return Promise.resolve();
+    }),
+    list: () => Promise.resolve([]),
+    loadAudio: () => Promise.resolve(null),
+    remove: () => Promise.resolve(),
+  };
+  const playSaves: PlaySession[] = [];
+  const playSessionStore: PlaySessionStore = {
+    save: vi.fn((s: PlaySession) => {
+      playSaves.push(s);
+      return Promise.resolve(s);
+    }),
+    weekTotals: () => Promise.resolve({ thisWeekMs: 0, lastWeekMs: 0 }),
+  };
+  let tick: () => void = () => {};
+  let hidden: () => void = () => {};
+  const deps: Partial<TakeDeps> = {
+    createContext: vi.fn(() => {
+      calls.push('createContext');
+      return ctx as unknown as AudioContext;
+    }),
+    openMic: vi.fn(() => {
+      calls.push('openMic');
+      return Promise.resolve(mic as never);
+    }),
+    loadWorklet: vi.fn(() => {
+      calls.push('loadWorklet');
+      return Promise.resolve();
+    }),
+    render: vi.fn(() => {
+      calls.push('render');
+      return Promise.resolve({ buffer: fakeBuffer(), countInMs: 2000 });
+    }),
+    record: vi.fn(() => recording),
+    countPlayed: vi.fn(() => Promise.resolve(3000)),
+    takeStore,
+    playSessionStore,
+    every: (fn) => {
+      tick = fn;
+      return () => {};
+    },
+    onPageHidden: (cb) => {
+      hidden = cb;
+      return () => {};
+    },
+    newId: (() => {
+      let n = 0;
+      return () => `id-${(n += 1)}`;
+    })(),
+    now: () => new Date(2026, 11, 8, 18, 0, 0),
+    ...over,
+  };
+  const session = startTake({ instrument: 'Gitara', base, ...deps });
+  const phases: string[] = [];
+  session.subscribe((s) => {
+    if (phases.at(-1) !== s.phase) phases.push(s.phase);
+  });
+  return {
+    ctx,
+    mic,
+    calls,
+    session,
+    recording,
+    takeSaves,
+    playSaves,
+    takeStore,
+    playSessionStore,
+    phases,
+    finish: (layer: RecordedLayer) => resolveFinished(layer),
+    tick: () => tick(),
+    hide: () => hidden(),
+  };
+}
+
+const lastState = (s: { session: { state(): TakeState } }) => s.session.state();
+
+describe('startTake', () => {
+  it('requests the context and the microphone before the first await', () => {
+    const s = setup();
+    expect(s.calls).toEqual(['createContext', 'openMic']);
+  });
+
+  it('goes preparing, count-in, recording, finishing, done in order', async () => {
+    const s = setup();
+    await flush();
+    expect(s.calls).toContain('render');
+    expect(s.calls).toContain('loadWorklet');
+    expect(s.recording.startCalls).toBe(1);
+    expect(lastState(s).phase).toBe('count-in');
+    s.ctx.time = 0.15 + 3; // 1 s into the take after the 2 s count-in
+    s.tick();
+    expect(lastState(s).phase).toBe('recording');
+    expect(lastState(s).elapsedMs).toBeCloseTo(1000, 3);
+    s.session.stop();
+    s.finish(layerOf(5000));
+    await flush();
+    expect(s.phases).toEqual(['preparing', 'count-in', 'recording', 'finishing', 'done']);
+    expect(lastState(s).result).toBe('saved');
+  });
+
+  it('saves the take and the PlaySession with backing and instrument', async () => {
+    const s = setup();
+    await flush();
+    s.session.stop();
+    s.finish(layerOf(5000));
+    await flush();
+    expect(s.takeSaves).toHaveLength(1);
+    expect(s.takeSaves[0].take).toMatchObject({
+      instrument: 'Gitara',
+      durationMs: 5000,
+      alignMs: 90,
+      sampleRate: 8000,
+      day: '2026-12-08',
+      base,
+    });
+    expect(s.playSaves).toEqual([
+      expect.objectContaining({ playedMs: 3000, totalMs: 5000, withBacking: true, instrument: 'Gitara', day: '2026-12-08' }),
+    ]);
+    expect(lastState(s).take).toEqual(s.takeSaves[0].take);
+    expect(lastState(s).pcm).toBe(s.takeSaves[0].pcm);
+    expect(s.mic.stopped).toBe(1);
+    expect(s.ctx.closed).toBe(true);
+  });
+
+  it('finalizes once however many ends arrive: Skończ, page hidden, unmount, then the base ending', async () => {
+    const s = setup();
+    await flush();
+    s.session.stop();
+    s.hide();
+    s.session.stop();
+    s.finish(layerOf(5000));
+    await flush();
+    expect(s.recording.stopCalls).toBe(1);
+    expect(s.takeSaves).toHaveLength(1);
+    expect(s.playSaves).toHaveLength(1);
+    expect(s.mic.stopped).toBe(1);
+  });
+
+  it('finalizes once when the base ends by itself', async () => {
+    const s = setup();
+    await flush();
+    s.finish(layerOf(5000));
+    await flush();
+    expect(s.takeSaves).toHaveLength(1);
+    expect(lastState(s).phase).toBe('done');
+  });
+
+  it('ends on a hidden page', async () => {
+    const s = setup();
+    await flush();
+    s.hide();
+    expect(s.recording.stopCalls).toBe(1);
+    s.finish(layerOf(5000));
+    await flush();
+    expect(lastState(s).result).toBe('saved');
+  });
+
+  it('skips the PlaySession when no minutes were counted', async () => {
+    const s = setup({ countPlayed: vi.fn(() => Promise.resolve(0)) });
+    await flush();
+    s.finish(layerOf(5000));
+    await flush();
+    expect(s.playSaves).toHaveLength(0);
+    expect(s.takeSaves).toHaveLength(1);
+  });
+
+  it('still saves the PlaySession when the take save fails, and keeps the take for listening', async () => {
+    const s = setup();
+    (s.takeStore.save as ReturnType<typeof vi.fn>).mockRejectedValueOnce(new Error('quota'));
+    await flush();
+    s.finish(layerOf(5000));
+    await flush();
+    expect(s.playSaves).toHaveLength(1);
+    expect(lastState(s).result).toBe('save-failed');
+    expect(lastState(s).take).not.toBeNull();
+    expect(lastState(s).pcm).not.toBeNull();
+  });
+
+  it('discards a take shorter than the count-in: too-short, nothing stored', async () => {
+    const s = setup();
+    await flush();
+    s.session.stop();
+    s.finish(layerOf(1500));
+    await flush();
+    expect(lastState(s).result).toBe('too-short');
+    expect(lastState(s).take).toBeNull();
+    expect(s.takeSaves).toHaveLength(0);
+    expect(s.playSaves).toHaveLength(0);
+  });
+
+  it('reports the reason and starts nothing when the microphone is denied', async () => {
+    const s = setup({ openMic: vi.fn(() => Promise.reject(new MicError('denied'))) });
+    await flush();
+    expect(lastState(s).phase).toBe('mic-failed');
+    expect(lastState(s).micError).toBe('denied');
+    expect(s.recording.startCalls).toBe(0);
+    expect(s.ctx.closed).toBe(true);
+  });
+
+  it('releases everything when ended while still preparing', async () => {
+    let release: () => void = () => {};
+    const s = setup({
+      render: vi.fn(
+        () =>
+          new Promise<RenderedBacking>((resolve) => {
+            release = () => resolve({ buffer: fakeBuffer(), countInMs: 2000 });
+          }),
+      ),
+    });
+    await flush();
+    s.session.stop();
+    release();
+    await flush();
+    expect(s.recording.startCalls).toBe(0);
+    expect(s.mic.stopped).toBe(1);
+    expect(s.takeSaves).toHaveLength(0);
+    expect(lastState(s).phase).toBe('done');
+  });
+});

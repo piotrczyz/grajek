@@ -10,6 +10,7 @@ export { countPlayedMs, type CountRecordingOptions } from './countRecording.ts';
 export { PlayedMinutesCard } from './PlayedMinutesCard.tsx';
 export { startListening, type Listening, type ListeningState, type FinishedSession } from './listener.ts';
 export {
+  clockLabel,
   HEARD,
   liveTimes,
   MIC_MESSAGES,

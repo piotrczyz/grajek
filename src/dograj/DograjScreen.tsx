@@ -1,0 +1,443 @@
+import { useEffect, useRef, useState } from 'react';
+import { BPM_STEP, keyName, MAX_BPM, MAX_KEY, MIN_BPM, MIN_KEY } from '../graj/music/theory.ts';
+import { DEFAULT_STYLE_ID, findStyle, STYLES } from '../graj/repertoire/index.ts';
+import { FASTER, KEY_DOWN, KEY_UP, SLOWER, tempoLabel } from '../graj/copy.ts';
+import { orderInstruments, type InstrumentChoice } from '../graj/instruments.ts';
+import { DEFAULT_PIECE } from '../graj/repertoire/index.ts';
+import { Stepper } from '../graj/Stepper.tsx';
+import { createIndexedDbPlaySessionStore, type PlaySessionStore } from '../played-minutes/index.ts';
+import { createIndexedDbProfileStore, type ProfileStore } from '../profile/index.ts';
+import { useUnsavedWork } from '../pwa/index.ts';
+import {
+  AGAIN,
+  BACK,
+  CHOOSE_INSTRUMENT,
+  COUNT_IN,
+  DELETE,
+  DELETE_CONFIRM,
+  DELETE_KEEP,
+  FINISHING,
+  HEADPHONES_TIP,
+  KEY_LABEL,
+  LISTEN,
+  micFailedMessage,
+  NO_TAKES,
+  PLAY_FAILED,
+  PREPARING,
+  RECORD,
+  SAVE_FAILED,
+  SAVED,
+  STOP_LISTENING,
+  STOP_RECORDING,
+  STYLE_LABEL,
+  takeLength,
+  takeSummary,
+  TAKES_TITLE,
+  TEMPO_LABEL,
+  timerLabel,
+  TITLE,
+  TOO_SHORT,
+} from './copy.ts';
+import { playTake, type Playback, type PlayTake } from './playback.ts';
+import { startTake, type TakeSession, type TakeState } from './session.ts';
+import type { BackingBase, Take } from './take.ts';
+import { createIndexedDbTakeStore, type TakeStore } from './takeStore.ts';
+
+interface DograjScreenProps {
+  onBack: () => void;
+  profileStore?: ProfileStore;
+  takeStore?: TakeStore;
+  playSessionStore?: PlaySessionStore;
+  start?: typeof startTake;
+  play?: PlayTake;
+}
+
+const bigButton =
+  'min-h-14 rounded-2xl border-2 border-white/40 bg-white/10 px-5 text-xl font-semibold disabled:opacity-40';
+const primaryButton =
+  'min-h-14 rounded-2xl bg-amber-300 px-6 text-2xl font-extrabold text-blue-950 disabled:opacity-40';
+
+const RUNNING = new Set<TakeState['phase']>(['preparing', 'count-in', 'recording', 'finishing']);
+
+interface Setup {
+  styleId: string;
+  bpm: number;
+  key: number;
+}
+
+const initialSetup = (): Setup => ({
+  styleId: DEFAULT_STYLE_ID,
+  bpm: findStyle(DEFAULT_STYLE_ID).defaultBpm,
+  key: 0,
+});
+
+const clampBpm = (bpm: number) => Math.min(MAX_BPM, Math.max(MIN_BPM, bpm));
+const clampKey = (key: number) => Math.min(MAX_KEY, Math.max(MIN_KEY, key));
+
+/** Dograj się: choose an instrument, record a track over the backing, listen to the whole, keep takes on the phone. */
+export function DograjScreen({
+  onBack,
+  profileStore: injectedProfile,
+  takeStore: injectedTakes,
+  playSessionStore,
+  start = startTake,
+  play = playTake,
+}: DograjScreenProps) {
+  const [profileStore] = useState(() => injectedProfile ?? createIndexedDbProfileStore());
+  const [takeStore] = useState(() => injectedTakes ?? createIndexedDbTakeStore());
+  const [playStore] = useState(() => playSessionStore ?? createIndexedDbPlaySessionStore());
+  const [profileInstruments, setProfileInstruments] = useState<string[]>([]);
+  const [instrument, setInstrument] = useState<InstrumentChoice | null>(null);
+  const [setup, setSetup] = useState<Setup>(initialSetup);
+  const [session, setSession] = useState<TakeSession | null>(null);
+  const [view, setView] = useState<TakeState | null>(null);
+  const [takes, setTakes] = useState<Take[]>([]);
+  const [confirming, setConfirming] = useState<string | null>(null);
+  const [playing, setPlaying] = useState<string | null>(null);
+  const [playFailed, setPlayFailed] = useState(false);
+  const sessionRef = useRef<TakeSession | null>(null);
+  const playbackRef = useRef<Playback | null>(null);
+
+  const running = view !== null && RUNNING.has(view.phase);
+  useUnsavedWork(running);
+
+  useEffect(() => {
+    let active = true;
+    profileStore.load().then(
+      (profile) => {
+        if (active && profile) setProfileInstruments(profile.instruments.map((item) => item.name));
+      },
+      () => {}, // a failed load only loses the ordering
+    );
+    return () => {
+      active = false;
+    };
+  }, [profileStore]);
+
+  const refreshTakes = () => {
+    takeStore.list().then(setTakes, () => {});
+  };
+  useEffect(() => {
+    let active = true;
+    takeStore.list().then(
+      (list) => {
+        if (active) setTakes(list);
+      },
+      () => {},
+    );
+    return () => {
+      active = false;
+    };
+  }, [takeStore]);
+
+  useEffect(() => {
+    if (!session) return;
+    return session.subscribe(setView);
+  }, [session]);
+
+  // Refresh the list once a take has been written.
+  const result = view?.result;
+  useEffect(() => {
+    if (result === 'saved') {
+      let active = true;
+      takeStore.list().then(
+        (list) => {
+          if (active) setTakes(list);
+        },
+        () => {},
+      );
+      return () => {
+        active = false;
+      };
+    }
+  }, [result, takeStore]);
+
+  // Leaving the screen ends a running take and stops playback.
+  useEffect(
+    () => () => {
+      sessionRef.current?.stop();
+      playbackRef.current?.stop();
+    },
+    [],
+  );
+
+  const stopPlayback = () => {
+    playbackRef.current?.stop();
+    playbackRef.current = null;
+    setPlaying(null);
+  };
+
+  const record = () => {
+    if (!instrument) return;
+    stopPlayback();
+    const base: BackingBase = {
+      kind: 'backing',
+      pieceId: DEFAULT_PIECE.id,
+      styleId: setup.styleId,
+      bpm: setup.bpm,
+      key: setup.key,
+    };
+    // Called inside the tap: the audio context and the microphone need the gesture (iOS).
+    const started = start({
+      instrument: instrument.name,
+      base,
+      takeStore,
+      playSessionStore: playStore,
+    });
+    sessionRef.current = started;
+    setView(started.state());
+    setSession(started);
+  };
+
+  const again = () => {
+    stopPlayback();
+    sessionRef.current?.stop();
+    sessionRef.current = null;
+    setSession(null);
+    setView(null);
+  };
+
+  const listen = (id: string, take: Take, loadPcm: () => Promise<ArrayBuffer | null>) => {
+    if (playing === id) {
+      stopPlayback();
+      return;
+    }
+    playbackRef.current?.stop();
+    setPlayFailed(false);
+    // Called inside the tap: playback creates its own audio context.
+    const playback = play(take, loadPcm);
+    playbackRef.current = playback;
+    setPlaying(id);
+    playback.ended.then(
+      () => {
+        if (playbackRef.current === playback) {
+          playbackRef.current = null;
+          setPlaying(null);
+        }
+      },
+      () => {
+        if (playbackRef.current === playback) {
+          playbackRef.current = null;
+          setPlaying(null);
+          setPlayFailed(true);
+        }
+      },
+    );
+  };
+
+  const remove = (id: string) => {
+    if (playing === id) stopPlayback();
+    setConfirming(null);
+    takeStore.remove(id).then(refreshTakes, refreshTakes);
+  };
+
+  if (!instrument) {
+    return (
+      <section aria-labelledby="dograj-title" className="flex w-full max-w-sm flex-col items-center gap-5">
+        <h1 id="dograj-title" className="text-4xl font-extrabold">
+          {TITLE}
+        </h1>
+        <p className="text-2xl font-semibold">{CHOOSE_INSTRUMENT}</p>
+        <div className="grid w-full grid-cols-2 gap-3">
+          {orderInstruments(profileInstruments).map((choice) => (
+            <button
+              key={choice.label}
+              type="button"
+              onClick={() => setInstrument(choice)}
+              className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl bg-amber-300 px-3 text-xl font-extrabold text-blue-950"
+            >
+              <span aria-hidden="true" className="text-4xl">
+                {choice.icon}
+              </span>
+              {choice.label}
+            </button>
+          ))}
+        </div>
+        <button type="button" onClick={onBack} className={bigButton}>
+          {BACK}
+        </button>
+      </section>
+    );
+  }
+
+  const finished = view !== null && !running && view.phase !== 'mic-failed';
+  const showControls = !finished;
+  const locked = running;
+
+  return (
+    <section aria-labelledby="dograj-title" className="flex w-full max-w-sm flex-col items-center gap-4">
+      <h1 id="dograj-title" className="text-2xl font-extrabold">
+        {TITLE}: {DEFAULT_PIECE.title}
+      </h1>
+
+      {showControls && (
+        <>
+          <div role="radiogroup" aria-label={STYLE_LABEL} className="grid w-full grid-cols-3 gap-2">
+            {STYLES.map((style) => {
+              const selected = setup.styleId === style.id;
+              return (
+                <button
+                  key={style.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  disabled={locked}
+                  onClick={() => setSetup({ ...setup, styleId: style.id })}
+                  className={`min-h-14 rounded-2xl border-2 px-2 text-xl font-semibold disabled:opacity-40 ${
+                    selected ? 'border-amber-300 bg-amber-300 text-blue-950' : 'border-white/40 bg-white/10'
+                  }`}
+                >
+                  {style.label}
+                </button>
+              );
+            })}
+          </div>
+          <Stepper
+            label={TEMPO_LABEL}
+            value={tempoLabel(setup.bpm)}
+            downLabel={SLOWER}
+            upLabel={FASTER}
+            onDown={() => setSetup({ ...setup, bpm: clampBpm(setup.bpm - BPM_STEP) })}
+            onUp={() => setSetup({ ...setup, bpm: clampBpm(setup.bpm + BPM_STEP) })}
+            downDisabled={locked || setup.bpm <= MIN_BPM}
+            upDisabled={locked || setup.bpm >= MAX_BPM}
+          />
+          <Stepper
+            label={KEY_LABEL}
+            value={keyName(setup.key)}
+            downLabel={KEY_DOWN}
+            upLabel={KEY_UP}
+            onDown={() => setSetup({ ...setup, key: clampKey(setup.key - 1) })}
+            onUp={() => setSetup({ ...setup, key: clampKey(setup.key + 1) })}
+            downDisabled={locked || setup.key <= MIN_KEY}
+            upDisabled={locked || setup.key >= MAX_KEY}
+          />
+          {!running && <p className="text-lg">{HEADPHONES_TIP}</p>}
+        </>
+      )}
+
+      {running && view && (
+        <>
+          <div role="status" className="flex flex-col items-center gap-1 text-2xl font-extrabold">
+            {view.phase === 'preparing' && <p>{PREPARING}</p>}
+            {view.phase === 'count-in' && <p>{COUNT_IN}</p>}
+            {view.phase === 'recording' && <p data-testid="timer">{timerLabel(view.elapsedMs)}</p>}
+            {view.phase === 'finishing' && <p>{FINISHING}</p>}
+          </div>
+          <button
+            type="button"
+            onClick={() => session?.stop()}
+            disabled={view.phase === 'finishing'}
+            className={primaryButton}
+          >
+            {STOP_RECORDING}
+          </button>
+        </>
+      )}
+
+      {view?.phase === 'mic-failed' && (
+        <p role="alert" className="text-xl">
+          {micFailedMessage(view.micError ?? 'other')}
+        </p>
+      )}
+
+      {finished && view && (
+        <>
+          <div role="status" className="flex flex-col items-center gap-2 text-xl">
+            {view.result === 'saved' && <p>{SAVED}</p>}
+            {view.result === 'too-short' && <p>{TOO_SHORT}</p>}
+          </div>
+          {view.result === 'save-failed' && (
+            <p role="alert" className="text-xl">
+              {SAVE_FAILED}
+            </p>
+          )}
+          {view.take && view.pcm && (
+            <button
+              type="button"
+              onClick={() => listen('current', view.take as Take, () => Promise.resolve(view.pcm))}
+              className={primaryButton}
+            >
+              {playing === 'current' ? STOP_LISTENING : LISTEN}
+            </button>
+          )}
+          <button type="button" onClick={again} className={view.take ? bigButton : primaryButton}>
+            {AGAIN}
+          </button>
+        </>
+      )}
+
+      {!running && !finished && (
+        <button type="button" onClick={record} className={primaryButton}>
+          {RECORD}
+        </button>
+      )}
+
+      {playFailed && (
+        <p role="alert" className="text-xl">
+          {PLAY_FAILED}
+        </p>
+      )}
+
+      {!running && !finished && (
+        <section aria-labelledby="takes-title" className="flex w-full flex-col gap-3">
+          <h2 id="takes-title" className="text-2xl font-extrabold">
+            {TAKES_TITLE}
+          </h2>
+          {takes.length === 0 && <p className="text-lg">{NO_TAKES}</p>}
+          <ul className="flex flex-col gap-3">
+            {takes.map((take) => (
+              <li key={take.id} className="flex flex-col gap-2 rounded-2xl border-2 border-white/30 p-3">
+                <p className="text-lg">
+                  {takeSummary(
+                    new Date(take.createdAt).toLocaleDateString('pl-PL'),
+                    findStyle(take.base.styleId).label,
+                    take.base.bpm,
+                    take.instrument,
+                  )}{' '}
+                  · {takeLength(take.durationMs)}
+                </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => listen(take.id, take, () => takeStore.loadAudio(take.id))}
+                    className={bigButton}
+                  >
+                    {playing === take.id ? STOP_LISTENING : LISTEN}
+                  </button>
+                  {confirming === take.id ? (
+                    <>
+                      <button type="button" onClick={() => remove(take.id)} className={bigButton}>
+                        {DELETE_CONFIRM}
+                      </button>
+                      <button type="button" onClick={() => setConfirming(null)} className={bigButton}>
+                        {DELETE_KEEP}
+                      </button>
+                    </>
+                  ) : (
+                    <button type="button" onClick={() => setConfirming(take.id)} className={bigButton}>
+                      {DELETE}
+                    </button>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
+      {!running && (
+        <button
+          type="button"
+          onClick={() => {
+            again();
+            onBack();
+          }}
+          className={bigButton}
+        >
+          {BACK}
+        </button>
+      )}
+    </section>
+  );
+}

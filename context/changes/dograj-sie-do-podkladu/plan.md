@@ -279,19 +279,19 @@ Turn the entry on and prove the whole flow in a real browser.
 
 ### Phase 2: Recorder and mixer
 #### Automated
-- [x] 2.1 Recorder tests pass: the base starts at `t0` and the capture before it; chunks are joined and trimmed so sample 0 = base time 0; `alignMs` comes from `outputLatency`, then `baseLatency`, then input latency, then the fallback; stop and base-end finish exactly once: `pnpm test src/dograj/audio`
-- [x] 2.2 Mixer tests pass: start times use `alignMs`, stop is idempotent, and `ended` resolves when the longest source ends: `pnpm test src/dograj/audio`
-- [x] 2.3 `pnpm build` emits the worklet into `dist/`, and the generated service worker precache lists it: `pnpm build && grep -q recorder-worklet dist/sw.js`
-- [x] 2.4 `pnpm typecheck && pnpm lint` pass
+- [x] 2.1 Recorder tests pass: the base starts at `t0` and the capture before it; chunks are joined and trimmed so sample 0 = base time 0; `alignMs` comes from `outputLatency`, then `baseLatency`, then input latency, then the fallback; stop and base-end finish exactly once: `pnpm test src/dograj/audio` — aea9281
+- [x] 2.2 Mixer tests pass: start times use `alignMs`, stop is idempotent, and `ended` resolves when the longest source ends: `pnpm test src/dograj/audio` — aea9281
+- [x] 2.3 `pnpm build` emits the worklet into `dist/`, and the generated service worker precache lists it: `pnpm build && grep -q recorder-worklet dist/sw.js` — aea9281
+- [x] 2.4 `pnpm typecheck && pnpm lint` pass — aea9281
 #### Manual
 - [ ] 2.5 On a real Android phone and on an iPhone, a take recorded through the speaker sounds in time with the backing on playback (alignment, T1).
 
 ### Phase 3: Dograj session and screen
 #### Automated
-- [ ] 3.1 Session tests pass: the context and mic are requested before the first await; the phases come in order; every end path finalizes once; minutes are saved when positive and skipped when 0; the PlaySession is saved even when the take save fails; a take shorter than the count-in gives `too-short` and no stored take; mic denied → `mic-failed` with the reason: `pnpm test src/dograj`
-- [ ] 3.2 Screen tests pass: the instrument → setup flow; controls are locked while recording; after a take, "Odsłuchaj całość" and "Nagraj jeszcze raz" appear; the saved list renders newest first; delete asks for confirmation and removes the take; the save-failed message still allows listening: `pnpm test src/dograj`
-- [ ] 3.3 Graj screen tests pass unchanged after the `Stepper` move: `pnpm test src/graj`
-- [ ] 3.4 `pnpm typecheck && pnpm lint` pass
+- [x] 3.1 Session tests pass: the context and mic are requested before the first await; the phases come in order; every end path finalizes once; minutes are saved when positive and skipped when 0; the PlaySession is saved even when the take save fails; a take shorter than the count-in gives `too-short` and no stored take; mic denied → `mic-failed` with the reason: `pnpm test src/dograj`
+- [x] 3.2 Screen tests pass: the instrument → setup flow; controls are locked while recording; after a take, "Odsłuchaj całość" and "Nagraj jeszcze raz" appear; the saved list renders newest first; delete asks for confirmation and removes the take; the save-failed message still allows listening: `pnpm test src/dograj`
+- [x] 3.3 Graj screen tests pass unchanged after the `Stepper` move: `pnpm test src/graj`
+- [x] 3.4 `pnpm typecheck && pnpm lint` pass
 #### Manual
 - [ ] 3.5 On a phone, the screen is readable at arm's length and the buttons are easy to hit while holding an instrument.
 
