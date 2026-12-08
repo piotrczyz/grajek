@@ -271,10 +271,10 @@ Turn the entry on and prove the whole flow in a real browser.
 
 ### Phase 1: Take model, backing render and take store
 #### Automated
-- [ ] 1.1 Unit tests for take length, the PCM round trip, the render (a fake offline context gets the count-in plus the expected number of steps at the right times) and the take store (save/list/load/remove, one transaction, newest first, a failed audio write leaves no metadata row) pass: `pnpm test src/dograj src/storage`
-- [ ] 1.2 The `countPlayedMs` tests pass: silence → 0, a steady tone after a quiet lead-in → close to the tone length, and the same result as feeding the same frames to `createPlayedCounter`: `pnpm test src/played-minutes`
-- [ ] 1.3 The storage tests show v7 upgrades a v6 database while keeping existing rows, and a v6 build still opens a v7 database: `pnpm test src/storage`
-- [ ] 1.4 `pnpm typecheck && pnpm lint` pass
+- [x] 1.1 Unit tests for take length, the PCM round trip, the render (a fake offline context gets the count-in plus the expected number of steps at the right times) and the take store (save/list/load/remove, one transaction, newest first, a failed audio write leaves no metadata row) pass: `pnpm test src/dograj src/storage`
+- [x] 1.2 The `countPlayedMs` tests pass: silence → 0, a steady tone after a quiet lead-in → close to the tone length, and the same result as feeding the same frames to `createPlayedCounter`: `pnpm test src/played-minutes`
+- [x] 1.3 The storage tests show v7 upgrades a v6 database while keeping existing rows, and a v6 build still opens a v7 database: `pnpm test src/storage`
+- [x] 1.4 `pnpm typecheck && pnpm lint` pass
 #### Manual
 
 ### Phase 2: Recorder and mixer
