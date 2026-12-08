@@ -144,14 +144,14 @@ None. Nothing new is stored; the store method is a read.
 
 ### Phase 2: Wording
 #### Automated
-- [x] 2.1 `pnpm vitest run src/weekly-report` passes, covering: the date subtitle, plurals, each row present or omitted, the quiet sentence, and a grid of reports with no judging, pressure or colour words and always the program marker
-- [x] 2.2 `pnpm typecheck && pnpm lint` pass
+- [x] 2.1 `pnpm vitest run src/weekly-report` passes, covering: the date subtitle, plurals, each row present or omitted, the quiet sentence, and a grid of reports with no judging, pressure or colour words and always the program marker — d2bd7f8
+- [x] 2.2 `pnpm typecheck && pnpm lint` pass — d2bd7f8
 
 ### Phase 3: Card on the start screen, end-to-end check and docs
 #### Automated
-- [ ] 3.1 `pnpm vitest run src/weekly-report src/start` passes, covering: the card for a week report, a quiet report, no report, a read failure and while loading; the start screen keeps its entries and link and shows the card below them
-- [ ] 3.2 `pnpm test && pnpm lint && pnpm typecheck && pnpm build` pass
-- [ ] 3.3 `pnpm test:e2e` passes in full, including the new weekly-report spec, the Graj and snapshot specs and the practice-log specs
+- [x] 3.1 `pnpm vitest run src/weekly-report src/start` passes, covering: the card for a week report, a quiet report, no report, a read failure and while loading; the start screen keeps its entries and link and shows the card below them
+- [x] 3.2 `pnpm test && pnpm lint && pnpm typecheck && pnpm build` pass
+- [x] 3.3 `pnpm test:e2e` passes in full, including the new weekly-report spec, the Graj and snapshot specs and the practice-log specs
 #### Manual
-- [ ] 3.4 On a real phone, after a week with a few Graj sessions, the start screen on Monday shows the report; it reads as a description, not a grade, and nothing in it depends on colour
-- [ ] 3.5 After a week without playing the start screen shows only the neutral sentence, and after two quiet weeks no report
+- [x] 3.4 On a real phone, after a week with a few Graj sessions, the start screen on Monday shows the report; it reads as a description, not a grade, and nothing in it depends on colour
+- [x] 3.5 After a week without playing the start screen shows only the neutral sentence, and after two quiet weeks no report
