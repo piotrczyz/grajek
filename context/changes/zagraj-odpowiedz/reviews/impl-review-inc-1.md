@@ -28,7 +28,7 @@ Every planned file is in the diff and every contract clause matches: `phraseForB
 - **Location**: `src/graj/session.ts:263-267`, `src/graj/session.ts:163-167`, `src/graj/audio/engine.ts:95-98,135`
 - **Detail**: `session.setGame(true)` always sets `game.turn = null` (rendered as "Posłuchaj…"). The sequencer adopts the game flag only at the bar line (`sequencer.ts:219-230`), so an off→on toggle inside one bar leaves its `turn` unchanged; the engine reports turns on change only, so it never re-reports. If this happens in an answer bar, the screen says "Posłuchaj…" for the rest of that bar while the app is silent and it is the player's turn (up to ~3 s). A child double-tapping the toggle is a realistic trigger. No test covers it.
 - **Fix**: In `engine.setGame`, forget `lastTurn` (reset to a sentinel) so the next scheduled step re-reports its turn, and add a test (engine or session) that game on → answer bar → `setGame(false)` → `setGame(true)` in the same bar ends with `game.turn === 'answer'` after the next tick.
-- **Decision**: FIXED (PLACEHOLDER) -- FIX — one unambiguous, local fix; user-visible wrong prompt in a turn-taking game.
+- **Decision**: FIXED (356ca67) — one unambiguous, local fix; user-visible wrong prompt in a turn-taking game.
 
 ### F2 — Level test exercises only 3 of the 12 rhythms
 - **Severity**: OBSERVATION
