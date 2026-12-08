@@ -46,7 +46,7 @@ Alternatives considered: (a) linking the existing spike screen (`?spike=nuty`) f
 ## Increments
 | # | Name | Phases | Depends on | User-visible | Status | PR |
 |---|---|---|---|---|---|---|
-| 1 | Sprawdź melodię inside Graj | 1-2 | — | yes | in-progress | — |
+| 1 | Sprawdź melodię inside Graj | 1-2 | — | yes | done | — |
 
 ## Critical Implementation Details
 - **iOS audio gesture:** create/resume the `AudioContext` and call `openMic` synchronously inside the Start tap, as `SpikeScreen.tsx:257-264` does.
