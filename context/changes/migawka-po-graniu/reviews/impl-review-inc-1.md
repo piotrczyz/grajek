@@ -39,7 +39,7 @@ Not-doing list verified: no change under `src/spike-nuty/**`, `src/storage/**`, 
 - **Location**: src/graj/session.ts:185-218, :246; src/played-minutes/playSessionStore.ts:92-114
 - **Detail**: Before this change `end()` issued `store.save` synchronously (base `session.ts`, `persist(...)` inside `end()`). Now `end()` calls `void buildAndSave(...)`, which first awaits `store.previousSnapshotSession(...)` and only then calls `persist`. The lookup is a backward cursor walk that, when no earlier snapshot of the instrument exists (every first session per instrument), visits and clones the whole store. On the page-hidden path (`listener.ts` `onPageHidden` → `finalize` → `end`) a mobile browser may freeze or discard the page before the read finishes, so the minutes (the F-01 metric) can be lost where they used to be saved. A lookup that never settles leaves the record unsaved and the screen on "saving". The plan requires "a failed previous-session lookup never blocks the save" and "minutes are saved exactly as today"; the logic degrades on rejection but not on delay.
 - **Fix**: Start the previous-session lookup when the session starts (it only needs the instrument and "before now"), keep its result in a variable, and at `end()` build the snapshot synchronously with whatever has settled (no comparison when it has not) and `persist` in the same tick, keeping the single `put`; add a session test where the lookup never settles and the record is still saved.
-- **Decision**: FIX — one unambiguous fix that keeps the plan's single-put Consult decision and restores the synchronous save.
+- **Decision**: FIXED (0e9005f) — one unambiguous fix that keeps the plan's single-put Consult decision and restores the synchronous save.
 
 ### F2 — A throw in the note collector would escape into the F-01 listener poll
 - **Severity**: WARNING
@@ -48,7 +48,7 @@ Not-doing list verified: no change under `src/spike-nuty/**`, `src/storage/**`, 
 - **Location**: src/graj/session.ts:266; src/played-minutes/listener.ts:173
 - **Detail**: `onFrame: (frame, heard) => noteCollector.push(frame, heard)` runs inside the listener's `poll`, before `emit()`. `push` can call `segment` (spike code) on a flush; if it throws, `emit()` is skipped on that tick and on every following flush tick, so the live minutes display stops updating while the snapshot path is the one that failed. The plan's design rule is that the snapshot never affects the minutes path (F-01 contract unchanged), and `end()` already guards `finish()` with try/catch for the same reason.
 - **Fix**: In the session's `onFrame` wrapper catch any throw from `noteCollector.push`, stop feeding the collector after the first throw and treat the note summary as `null` at the end; add a test with a throwing collector/segment showing the listener keeps emitting.
-- **Decision**: FIX — mirrors the existing guard around `finish()`.
+- **Decision**: FIXED (0e9005f) — mirrors the existing guard around `finish()`.
 
 ### F3 — Relative minor names are wrong for E-dur and H-dur
 - **Severity**: WARNING
@@ -57,7 +57,7 @@ Not-doing list verified: no change under `src/spike-nuty/**`, `src/storage/**`, 
 - **Location**: src/snapshot/copy.ts:60-62 (`scaleText`)
 - **Detail**: The minor name is `pitchClassName((tonic + 9) % 12).toLowerCase()`, and the shared root table spells black keys with flats (`Des`, `Es`, `As`, `B`). E-dur therefore shows "E-dur (des-moll)" instead of "E-dur (cis-moll)" and H-dur shows "H-dur (as-moll)" instead of "H-dur (gis-moll)"; Fis-dur gives "es-moll" (conventional: dis-moll). A musician reads this as a wrong statement on a card whose risk is "a wrong description reads as a judgement"; E-dur is a common key for strings and flute.
 - **Fix**: Use a dedicated relative-minor name table indexed by tonic (`a, b, h, c, cis, d, dis, e, f, fis, g, gis`) in `scaleText` and assert E-dur → "cis-moll" and H-dur → "gis-moll" in `copy.test.ts`.
-- **Decision**: FIX — one unambiguous data fix.
+- **Decision**: FIXED (0e9005f) — one unambiguous data fix.
 
 ### F4 — A forced 30 s flush counts as a phrase
 - **Severity**: OBSERVATION
