@@ -2,7 +2,7 @@
 
 **Co to daje:** Po zakończeniu grania z podkładem gracz od razu widzi „Migawkę”: ile minut zagrał, w jakim tempie, jakich dźwięków i jakiej skali użył (dla instrumentów grających jeden dźwięk naraz), co się zmieniło od ostatniego razu i jedną propozycję na następny raz. Gdy program nie jest pewny dźwięków, mówi to wprost zamiast zgadywać. Migawka jest liczona na telefonie, bez internetu, oznaczona jako napisana przez program, duża i czytelna z pulpitu, bez kolorów. Ta część opiera się na poprzedniej (granie z podkładem) i wchodzi po niej.
 
-**Status:** Jeszcze nie gotowe: poprawiamy trzy drobne rzeczy (pewność zapisu minut przy nagłym zamknięciu aplikacji, odporność na błąd rozpoznawania i nazwę równoległej tonacji molowej przy E-dur i H-dur).
+**Status:** Gotowe do scalenia po sprawdzeniu podglądu.
 
 ## QA brief (for the preview check)
 - **Applies to browser QA:** yes
