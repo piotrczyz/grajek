@@ -116,4 +116,21 @@ describe('GrajScreen in the atlas design', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Wróć' }));
     expect(onBack).toHaveBeenCalled();
   });
+
+  it('scrolls the ended view into view, like the poster', () => {
+    const scrollIntoView = vi.fn();
+    Element.prototype.scrollIntoView = scrollIntoView;
+    setup({ phase: 'ended', result: 'saved', playedMs: 60_000 });
+    fireEvent.click(screen.getByRole('button', { name: /Gitara/ }));
+    expect(scrollIntoView).toHaveBeenCalledWith({ block: 'start' });
+    delete (Element.prototype as { scrollIntoView?: unknown }).scrollIntoView;
+  });
+
+  it('shows no empty status box when saving failed', () => {
+    setup({ phase: 'ended', result: 'save-failed', playedMs: 60_000 });
+    fireEvent.click(screen.getByRole('button', { name: /Gitara/ }));
+    expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się zapisać');
+    expect(screen.getByRole('status').getAttribute('class')).toBeNull(); // the invisible live region, not a padded box
+    expect(screen.getByRole('button', { name: 'Zapisz jeszcze raz' })).toBeInTheDocument();
+  });
 });

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { liveTimes, HEARD, NO_PLAYING, SAVE_AGAIN, SAVE_FAILED, savedMessage, WAITING } from '../played-minutes/index.ts';
 import { SnapshotCard } from '../snapshot/index.ts';
 import {
@@ -6,6 +6,7 @@ import {
   Art,
   Button,
   ChoiceGroup,
+  InstrumentPicker,
   Lead,
   Notes,
   Notice,
@@ -46,7 +47,6 @@ import {
   TITLE,
 } from './copy.ts';
 import type { ChordHint } from './hints/index.ts';
-import { InstrumentPicker } from './InstrumentPicker.tsx';
 import type { InstrumentChoice } from './instruments.ts';
 import { keyName, BPM_STEP, MAX_BPM, MAX_KEY, MIN_BPM, MIN_KEY } from './music/theory.ts';
 import { DEFAULT_PIECE, STYLES } from './repertoire/index.ts';
@@ -63,6 +63,8 @@ interface GrajAtlasProps {
   onBack: () => void;
   /** Ends the running session and returns to the instrument step. */
   onReset: () => void;
+  /** Scrolled into view by the container when the session ends. */
+  sectionRef?: Ref<HTMLElement>;
 }
 
 function Hint({ hint, instrument }: { hint: ChordHint | null; instrument: string }) {
@@ -102,11 +104,19 @@ function micStatus(view: GrajState): ReactNode {
 }
 
 /** The atlas view of Graj: instrument step, playing (play / mix / listen / answer) and the ended step. */
-export function GrajAtlasView({ choices, session, view, instrument, onChoose, onCheckMelody, onBack, onReset }: GrajAtlasProps) {
+export function GrajAtlasView({ choices, session, view, instrument, onChoose, onCheckMelody, onBack, onReset, sectionRef }: GrajAtlasProps) {
   if (!session || !view) {
     return (
       <section aria-labelledby="graj-title">
-        <InstrumentPicker titleId="graj-title" title={TITLE} lead={CHOOSE_INSTRUMENT} choices={choices} onChoose={onChoose} />
+        <InstrumentPicker
+          titleId="graj-title"
+          title={TITLE}
+          lead={CHOOSE_INSTRUMENT} choices={choices}
+          onChoose={(label) => {
+            const choice = choices.find((candidate) => candidate.label === label);
+            if (choice) onChoose(choice);
+          }}
+        />
         <ActionList>
           {onCheckMelody && (
             <Button variant="outline" onClick={onCheckMelody}>
@@ -124,14 +134,20 @@ export function GrajAtlasView({ choices, session, view, instrument, onChoose, on
   const micOff = view.mic === 'denied' || view.mic === 'unavailable' || view.mic === 'failed';
 
   if (view.phase === 'ended') {
+    const endMessage =
+      view.result === 'saving'
+        ? SAVING
+        : view.result === 'saved'
+          ? savedMessage(view.playedMs)
+          : view.result === 'no-playing'
+            ? micOff
+              ? MINUTES_NOT_COUNTED
+              : NO_PLAYING
+            : null;
     return (
-      <section aria-labelledby={view.snapshot ? undefined : 'graj-title'}>
+      <section ref={sectionRef} aria-labelledby={view.snapshot ? undefined : 'graj-title'}>
         {!view.snapshot && <ScreenHeader id="graj-title" title={TITLE} />}
-        <Notice live>
-          {view.result === 'saving' && SAVING}
-          {view.result === 'saved' && savedMessage(view.playedMs)}
-          {view.result === 'no-playing' && (micOff ? MINUTES_NOT_COUNTED : NO_PLAYING)}
-        </Notice>
+        <Notice live>{endMessage}</Notice>
         {view.result === 'save-failed' && (
           <>
             <Notice tone="warn" role="alert">
@@ -157,7 +173,7 @@ export function GrajAtlasView({ choices, session, view, instrument, onChoose, on
 
   const { settings } = view;
   return (
-    <section aria-labelledby="graj-title">
+    <section ref={sectionRef} aria-labelledby="graj-title">
       <ScreenHeader id="graj-title" title={TITLE} />
       <Lead>
         {DEFAULT_PIECE.title} · {DEFAULT_PIECE.origin}

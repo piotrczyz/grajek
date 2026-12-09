@@ -183,6 +183,7 @@ export function GrajScreen({ onBack, onCheckMelody, profileStore: injectedProfil
         onCheckMelody={onCheckMelody}
         onBack={onBack}
         onReset={reset}
+        sectionRef={screenRef}
       />
     );
   }

@@ -1,6 +1,5 @@
 import type { Ref } from 'react';
-import { ActionList, Art, Button, ChoiceGroup, Notice, Panel, Row, RowList, ScreenHeader } from '../atlas/index.ts';
-import { InstrumentPicker } from '../graj/InstrumentPicker.tsx';
+import { ActionList, Art, Button, ChoiceGroup, InstrumentPicker, Notice, Panel, Row, RowList, ScreenHeader } from '../atlas/index.ts';
 import type { InstrumentChoice } from '../graj/instruments.ts';
 import { Staff } from '../spike-nuty/Staff.tsx';
 import type { AlignedBar } from '../spike-nuty/staffModel.ts';
@@ -59,7 +58,10 @@ export function MelodyCheckAtlasView(props: MelodyAtlasProps) {
           title={copy.TITLE}
           lead={copy.CHOOSE_INSTRUMENT}
           choices={choices}
-          onChoose={onChoose}
+          onChoose={(label) => {
+            const choice = choices.find((candidate) => candidate.label === label);
+            if (choice) onChoose(choice);
+          }}
         />
         <ActionList>
           <Button variant="outline" onClick={onBack}>
