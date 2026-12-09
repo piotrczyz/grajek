@@ -1,26 +1,28 @@
 <!-- preview-link -->
 
-**What this delivers:** The journal gets a new "Wygląd aplikacji" section where you choose between the current look (Plakat, the default) and the new Atlas look. The choice applies at once, without reloading or losing what is open on the screen, and is remembered on the device. The current look is unchanged. This is the first part: the screens get their Atlas look in the next parts, so until then Atlas shows only the new frame around today's screens.
+**What this delivers:** With the Atlas look chosen, the "Razem" screen (making a room, sharing or typing its code, the countdown, playing together and the end of the session) and the "new version" bar now appear in the Atlas style. They work exactly as before, and the default Poster look did not change. This builds on the first part (the look switch) and is released after it.
 
-**Your decision is needed on:**
-- We recommend merging this part together with the next four, so users never see the half-finished Atlas look. Tell us if you would rather release this part on its own.
-
-**UI checks done for this part:** the selector against the Plakat standard (colours, type, spacing, rounded border, yellow selected state, visible focus ring); the phone width of 390 px; screenshots of the start screen and the journal in both looks, compared with the Atlas reference. Still to check: 320 px width and contrast of the selector. No animation was added.
+**UI check before handover (design rules):**
+- Compared at phone width (390 px) with the Atlas design pages for Razem: start, joined room, wrong code, countdown, playing, end.
+- Same texts, buttons and order of steps as in Poster. The Poster screens were left exactly as they were.
+- The "new version" bar sits below the screen as a normal strip, so it never covers a button.
+- Still to check on the preview: the narrow 320 px width, readability and contrast, and the visible keyboard focus on the buttons. There is no new animation.
 
 ## QA brief (for the preview check)
 - **Applies to browser QA:** yes
-- **Preview URL / entry route:** filled by CI; `/#dziennik` (journal), `/` (start)
-- **Log in as:** none, public page (create a profile in the journal on first visit)
-- **Test data / state needed:** a fresh browser profile; create a profile in the journal (any name, an instrument) to see the journal sections
+- **Preview URL / entry route:** filled by CI; `/#razem` and `/#razem/<code>`. Test on this PR's own preview: it already includes the look switch it builds on, which is checked on its own PR.
+- **Log in as:** none, public page
+- **Test data / state needed:** in the journal (`/#dziennik`), set "Wygląd aplikacji" to Atlas first. The "new version" bar shows only when a newer release is deployed while the app is open, so it may not be reachable on the preview.
 - **Steps and expected result:**
-  1. Open the start page on a phone-size screen (390 px) with nothing stored -> the app looks exactly as before (Plakat), with no visible delay
-  2. Go to the journal and scroll to "Wygląd aplikacji" -> two choices, "Plakat" (marked "domyślny", selected) and "Atlas"
-  3. Tap "Zagrałem!", then choose "Atlas" -> the page switches to the dark green Atlas frame at once, the journal stays where it was and the open log panel is still open
-  4. Reload the page -> it opens in Atlas again
-  5. Open the start page, "Dograj się" and "Razem" in Atlas -> the frame colour and the label in the top bar change per section
-  6. Back in the journal choose "Plakat" -> the old look returns everywhere
-  7. Repeat step 2 at 320 px width -> the two choices stay readable and tappable; move between them with the arrow keys -> the focus ring is visible
-- **Also check (regression):** start page, Graj, Dograj się, Razem, weekly report and the "new version" bar in the Plakat look
-- **Out of scope / not verified:** the Atlas look of the screens themselves (next parts); in Atlas the screens still show their old content, some of it hard to read on the dark frame
+  1. Open `/#razem` at 390 px -> the Atlas-style "Razem" screen with style buttons, tempo and key controls, a four-character room code, "Graj razem" and the "Masz kod?" field.
+  2. Pick "Skocznie" and tap "+" next to Tempo -> the room code changes.
+  3. Type "ZZZZ" in "Masz kod?" and tap "Dołącz" -> the message "Ten kod nie pasuje. Sprawdź go jeszcze raz." appears.
+  4. In a second tab open `/#razem/<the code>` -> the room settings show as text only, with "Zrób własny pokój".
+  5. Tap "Graj razem" in both tabs -> a countdown "Wchodzimy za … s", then the current chord, the next chord and "Takt … z 4". No setting controls are shown.
+  6. Tap "Skończ" -> the end screen with "Dołącz ponownie" and "Wróć".
+  7. Repeat steps 1 and 5 at 320 px -> nothing is cut off and nothing overlaps.
+  8. Switch back to Plakat in the journal and open `/#razem` -> the screen looks as it did before this change.
+- **Also check (regression):** the Razem screen in the Poster look; the "new version" bar in the Poster look.
+- **Out of scope / not verified:** the "new version" bar in a real update (it needs a new release while the app is open); the other screens in the Atlas look, which come in their own parts.
 
-**Status:** Ready to merge once you have checked the preview (together with the next parts, as recommended above).
+**Status:** Ready to merge once you have checked the preview.
