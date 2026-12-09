@@ -33,7 +33,7 @@ Grajek becomes an app that maximizes the joy of playing an instrument: playing a
 | S-01 | graj-z-podkladem | A player opens the app on one start screen, chooses Graj and their instrument, and hears a backing track generated from chords within a dozen or... | F-01 | FR-001, FR-002, FR-010, US-01, US-08 | done |
 | S-02 | podpowiedz-dzwiekow-do-akordu | While the backing track plays, a player sees which notes fit the current chord, written for their instrument. | S-01 | FR-003, US-02, ADR 0007 | done |
 | S-03 | zagraj-odpowiedz | A player can play the "play an answer" game: the app plays a short phrase and the player answers in their own way, with no right or wrong answer. | S-02 | FR-011, US-02 | done |
-| S-04 | migawka-po-graniu | Right after a session a player gets a snapshot computed by rules on the phone: minutes played, tempo, notes and scale used (for one-note-at-a-time... | S-01 | FR-006, US-05, ADR 0003, ADR 0005 | proposed |
+| S-04 | migawka-po-graniu | Right after a session a player gets a snapshot computed by rules on the phone: minutes played, tempo, notes and scale used (for one-note-at-a-time... | S-01 | FR-006, US-05, ADR 0003, ADR 0005 | done |
 | S-05 | raport-tygodniowy | Once a week a player gets a short progress report built from their snapshots, clearly marked as written by a program, without any language model... | S-04 | FR-006, US-06, ADR 0005 | proposed |
 | S-06 | dograj-sie-do-podkladu | A player records their own track to the backing track and listens to the whole, for any instrument, with the recording kept on the phone. | S-01 | FR-004, US-03, ADR 0006 | proposed |
 | S-07 | dograj-sie-do-cudzego-nagrania | A player can load a track recorded by a friend or a teacher, record their own track to it and listen to the whole | S-06 | FR-004, US-03, ADR 0006 | proposed |
@@ -142,7 +142,7 @@ Grajek becomes an app that maximizes the joy of playing an instrument: playing a
 - **Blockers:** —
 - **Unknowns:** In which order instruments are checked for note description (test T2) — Owner: owner — Block: no (everyone can play from the start)
 - **Risk:** A wrong description of the notes reads as a judgement; the snapshot must stay readable from a music stand and independent of colour.
-- **Status:** proposed
+- **Status:** done
 
 ### S-05: Raport postępu raz w tygodniu (stage 1)
 - **Outcome:** Once a week a player gets a short progress report built from their snapshots, clearly marked as written by a program, without any language model and with no comparison to other players.
@@ -410,5 +410,6 @@ New, across slices:
 - S-01 graj-z-podkladem — archived 2026-12-07 (context/archive/2026-12-07-graj-z-podkladem/)
 - S-02 podpowiedz-dzwiekow-do-akordu — archived 2026-12-07 (context/archive/2026-12-07-podpowiedz-dzwiekow-do-akordu/)
 - S-03 zagraj-odpowiedz — archived 2026-12-08 (context/archive/2026-12-08-zagraj-odpowiedz/)
+- S-04 migawka-po-graniu — archived 2026-12-08 (context/archive/2026-12-07-migawka-po-graniu/)
 - S-08 razem-w-jednym-pokoju — archived 2026-12-08 (context/archive/2026-12-07-razem-w-jednym-pokoju/)
 

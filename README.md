@@ -24,6 +24,12 @@ quality (`scales.ts`); to add an instrument, add a line to the table.
 The "play an answer" game builds its phrases from the same scales: the phrase rhythms are data in
 `src/graj/answer/rhythms.ts` and the phrase notes come from the hint scales.
 
+After a Graj session the player gets a snapshot computed by rules on the phone
+(`src/snapshot/`): minutes, tempo, notes and scale for one-note instruments, what changed
+since last time and one suggestion, stored as numbers in the session record; when the note
+recognition is not sure enough it says so. Its thresholds are guesses in
+`src/snapshot/recognition.ts` until test T2.
+
 ## Together (Razem)
 
 Several players in one room play to the same backing track on their own phones: the
