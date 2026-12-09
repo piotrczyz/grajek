@@ -527,12 +527,12 @@ stylesheet.
 
 ### Phase 10: A3 — melody check
 #### Automated
-- [x] 10.1 `corepack pnpm test -- src/melodia` passes
+- [x] 10.1 `corepack pnpm test -- src/melodia` passes — c2fe137
 
 ### Phase 11: A3 — atlas e2e and screenshots
 #### Automated
-- [ ] 11.1 `E2E_PORT=4175 corepack pnpm exec playwright test e2e/atlas/graj-melodia.spec.ts e2e/graj.spec.ts e2e/melodia.spec.ts` passes
-- [ ] 11.2 The screens run writes its shots outside git
+- [x] 11.1 `E2E_PORT=4175 corepack pnpm exec playwright test e2e/atlas/graj-melodia.spec.ts e2e/graj.spec.ts e2e/melodia.spec.ts` passes
+- [x] 11.2 The screens run writes its shots outside git
 #### Manual
 - [ ] 11.3 Screenshots compared with the atlas; PR check items recorded
 
