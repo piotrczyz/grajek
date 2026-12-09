@@ -5,6 +5,8 @@ export interface ChoiceOption {
   value: string;
   label: string;
   description?: string;
+  /** The radio's accessible name when it must differ from the visible text (e.g. the description is a hint). */
+  accessibleName?: string;
 }
 
 interface ChoiceGroupProps {
@@ -46,6 +48,7 @@ export function ChoiceGroup({ label, options, value, onChange, columns = 2, labe
               type="button"
               role="radio"
               aria-checked={checked}
+              aria-label={option.accessibleName}
               tabIndex={tabbable ? 0 : -1}
               onClick={() => onChange(option.value)}
               onKeyDown={(event) => onKeyDown(event, index)}

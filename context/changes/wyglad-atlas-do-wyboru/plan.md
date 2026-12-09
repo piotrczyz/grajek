@@ -475,16 +475,16 @@ stylesheet.
 
 ### Phase 2: Atlas shared set, scoped
 #### Automated
-- [x] 2.1 `corepack pnpm test -- src/atlas` passes
-- [x] 2.2 `grep -rnE "^\s*(html|body|:focus-visible|button|\[data-mode)" src/atlas/atlas.css` finds no unscoped element rule (every element rule starts with `html[data-design="atlas"]`)
-- [x] 2.3 Full `corepack pnpm test`, `typecheck`, `lint` pass (poster tests untouched)
+- [x] 2.1 `corepack pnpm test -- src/atlas` passes — 4092d73
+- [x] 2.2 `grep -rnE "^\s*(html|body|:focus-visible|button|\[data-mode)" src/atlas/atlas.css` finds no unscoped element rule (every element rule starts with `html[data-design="atlas"]`) — 4092d73
+- [x] 2.3 Full `corepack pnpm test`, `typecheck`, `lint` pass (poster tests untouched) — 4092d73
 #### Manual
 - [ ] 2.4 Each atlas component matches its atlas pages in a throwaway story (or the screenshot of Phase 4)
 
 ### Phase 3: Frame and selector
 #### Automated
-- [ ] 3.1 `corepack pnpm test` passes, with no edit to existing assertions in `App.test.tsx` and `StartShell.test.tsx`
-- [ ] 3.2 `corepack pnpm typecheck`, `lint`, `build` pass
+- [x] 3.1 `corepack pnpm test` passes, with no edit to existing assertions in `App.test.tsx` and `StartShell.test.tsx`
+- [x] 3.2 `corepack pnpm typecheck`, `lint`, `build` pass
 #### Manual
 - [ ] 3.3 Poster journal: the selector section matches design-system.md (colours by role, type, spacing, focus) at 390 px and 320 px
 

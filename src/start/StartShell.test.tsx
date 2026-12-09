@@ -3,6 +3,7 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createIndexedDbPracticeStore } from '../practice/index.ts';
 import { openDb } from '../storage/index.ts';
+import { DesignProvider } from '../design-choice/index.ts';
 import { StartShell } from './StartShell.tsx';
 
 vi.mock('../graj/GrajScreen.tsx', () => ({
@@ -216,5 +217,31 @@ describe('start screen weekly report', () => {
     expect(screen.getByRole('link', { name: 'Strona główna' })).toHaveAttribute('href', '#');
     goTo('');
     expect(screen.getByRole('heading', { name: 'Grajek' })).toBeInTheDocument();
+  });
+});
+
+describe('design frame', () => {
+  it('is the poster main with the poster route wrapper by default', () => {
+    window.location.hash = '#graj';
+    const { container } = render(<StartShell practiceStore={practiceStore()} />);
+    const main = screen.getByRole('main');
+    expect(main.className).toBe('poster-app poster-app--graj');
+    expect(main.hasAttribute('data-atlas-mode')).toBe(false);
+    expect(container.querySelector('.poster-route')).not.toBeNull();
+  });
+
+  it('switches to the atlas frame on the same node and keeps the route', () => {
+    window.location.hash = '#dograj';
+    render(
+      <DesignProvider initialDesign="atlas">
+        <StartShell practiceStore={practiceStore()} />
+      </DesignProvider>,
+    );
+    const main = screen.getByRole('main');
+    expect(main).toHaveClass('atlas-frame');
+    expect(main).toHaveAttribute('data-atlas-mode', 'along');
+    expect(main.querySelector('.atlas-route')).not.toBeNull();
+    expect(main.querySelector('.poster-route')).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Ekran Dograj' })).toBeInTheDocument();
   });
 });

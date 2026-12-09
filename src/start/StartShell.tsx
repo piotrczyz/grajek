@@ -1,5 +1,6 @@
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { App } from '../App.tsx';
+import { DesignFrame, useDesign } from '../design-choice/index.ts';
 import { DograjScreen } from '../dograj/DograjScreen.tsx';
 import { GrajScreen } from '../graj/GrajScreen.tsx';
 import { LazyMelodyCheckScreen } from '../melodia/lazy.ts';
@@ -19,6 +20,7 @@ export function StartShell({ practiceStore }: StartShellProps) {
   // The hash is the state: a new room link while Together is open reaches the screen too.
   const [hash, setHash] = useState(() => window.location.hash);
   const route = parseRoute(hash);
+  const routeClass = useDesign() === 'atlas' ? 'atlas-route' : 'poster-route';
 
   useEffect(() => {
     const onHashChange = () => setHash(window.location.hash);
@@ -43,23 +45,23 @@ export function StartShell({ practiceStore }: StartShellProps) {
 
   return (
     <>
-      <main key={route} className={`poster-app poster-app--${route}`}>
+      <DesignFrame key={route} posterClassName={`poster-app poster-app--${route}`} route={route}>
         {route === 'graj' ? (
-          <div className="poster-route">
+          <div className={routeClass}>
             <GrajScreen onBack={() => navigate('start')} onCheckMelody={() => navigate('melodia')} />
           </div>
         ) : route === 'melodia' ? (
-          <div className="poster-route">
+          <div className={routeClass}>
             <Suspense fallback={null}>
               <LazyMelodyCheckScreen onBack={() => navigate('graj')} />
             </Suspense>
           </div>
         ) : route === 'dograj' ? (
-          <div className="poster-route">
+          <div className={routeClass}>
             <DograjScreen onBack={() => navigate('start')} />
           </div>
         ) : route === 'razem' ? (
-          <div className="poster-route">
+          <div className={routeClass}>
             <TogetherScreen key={hash} onBack={() => navigate('start')} initialCode={parseRoomHash(hash)} />
           </div>
         ) : route === 'raport' ? (
@@ -67,7 +69,7 @@ export function StartShell({ practiceStore }: StartShellProps) {
         ) : (
           <StartScreen onNavigate={navigate} />
         )}
-      </main>
+      </DesignFrame>
       <UpdateBanner />
     </>
   );

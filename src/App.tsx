@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { DesignFrame, DesignPicker } from './design-choice/index.ts';
 import { createIndexedDbPracticeStore, type PracticeStore } from './practice/index.ts';
 import { RETRY_MESSAGE } from './profile/copy.ts';
 import { CreateProfileScreen } from './profile/CreateProfileScreen.tsx';
@@ -53,7 +54,7 @@ export function App({ store: injected, practiceStore: injectedPractice, onHome, 
 
   return (
     <>
-      <main className="poster-app poster-app--journal">
+      <DesignFrame posterClassName="poster-app poster-app--journal" route="dziennik">
         {onHome && (
           <button
             type="button"
@@ -95,6 +96,7 @@ export function App({ store: injected, practiceStore: injectedPractice, onHome, 
                     )
                   }
                 />
+                <DesignPicker />
               </>
             )}
             {state.kind === 'load-failed' && (
@@ -117,7 +119,7 @@ export function App({ store: injected, practiceStore: injectedPractice, onHome, 
             <NotificationsPanel />
           </div>
         )}
-      </main>
+      </DesignFrame>
       {/* Outside the screen switch, so the "new version" bar shows on every screen. */}
       <UpdateBanner />
     </>

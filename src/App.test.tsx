@@ -6,6 +6,7 @@ import { createIndexedDbPracticeStore } from './practice/index.ts';
 import { createIndexedDbProfileStore, type ProfileStore } from './profile/index.ts';
 import { hasUnsavedWork } from './pwa/index.ts';
 import { openDb } from './storage/index.ts';
+import { DesignProvider } from './design-choice/index.ts';
 
 let counter = 0;
 const uniqueName = () => `grajek-app-test-${Date.now()}-${(counter += 1)}`;
@@ -530,5 +531,53 @@ describe('Strona główna button', () => {
     await screen.findByLabelText('Jak masz na imię? Może być pseudonim.');
     fireEvent.click(screen.getByRole('button', { name: 'Strona główna' }));
     expect(onHome).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('design selector', () => {
+  async function renderWithDesign() {
+    const name = uniqueName();
+    await storeOn(name).create({ name: 'Ola', instrumentName: 'Gitara' });
+    const store = storeOn(name);
+    const load = vi.spyOn(store, 'load');
+    render(
+      <DesignProvider initialDesign="poster">
+        <App store={store} />
+      </DesignProvider>,
+    );
+    await screen.findByRole('heading', { level: 1, name: 'Dziennik' });
+    return { load };
+  }
+
+  it('shows "Plakat" checked by default in a region named by its heading', async () => {
+    await renderWithDesign();
+    const region = screen.getByRole('region', { name: 'Wygląd aplikacji' });
+    expect(within(region).getByRole('radiogroup', { name: 'Wygląd aplikacji' })).toBeInTheDocument();
+    expect(within(region).getByRole('radio', { name: 'Plakat' })).toHaveAttribute('aria-checked', 'true');
+    expect(within(region).getByRole('radio', { name: 'Atlas' })).toHaveAttribute('aria-checked', 'false');
+    expect(document.documentElement.dataset.design).toBe('poster');
+  });
+
+  it('switches to the atlas frame on the same <main>, keeps the open log panel and never reloads the profile', async () => {
+    const { load } = await renderWithDesign();
+    const main = screen.getByRole('main');
+    expect(main).toHaveClass('poster-app', 'poster-app--journal');
+    fireEvent.click(screen.getByRole('button', { name: 'Zagrałem!' }));
+    expect(screen.getByRole('button', { name: 'Zapisz' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Atlas' }));
+    expect(document.documentElement.dataset.design).toBe('atlas');
+    expect(screen.getByRole('main')).toBe(main);
+    expect(main).toHaveClass('atlas-frame');
+    expect(main).toHaveAttribute('data-atlas-mode', 'journal');
+    expect(screen.getByRole('radio', { name: 'Atlas' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.getByRole('button', { name: 'Zapisz' })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('radio', { name: 'Plakat' }));
+    expect(screen.getByRole('main')).toBe(main);
+    expect(main).toHaveClass('poster-app', 'poster-app--journal');
+    expect(main).not.toHaveAttribute('data-atlas-mode');
+    expect(screen.getByRole('button', { name: 'Zapisz' })).toBeInTheDocument();
+    expect(load).toHaveBeenCalledTimes(1);
   });
 });
