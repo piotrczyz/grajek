@@ -1,10 +1,10 @@
 ---
 change_id: tetris-na-stronie-glownej
 title: Add a simple Tetris game on the main page
-status: implementing
+status: archived
 created: 2026-12-09
 updated: 2026-12-09
-archived_at: null
+archived_at: 2026-12-09T08:33:09Z
 ---
 
 ## Notes
