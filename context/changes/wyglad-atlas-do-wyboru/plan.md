@@ -103,7 +103,7 @@ screens onto a new API.
 | # | Name | Phases | Depends on | User-visible | Status | PR |
 |---|---|---|---|---|---|---|
 | 1 | Design switch foundation and atlas shared set | 1-4 | — | yes | done | — |
-| 2 | Atlas: start, weekly report, journal and profile (A2) | 5-8 | 1 | yes | in-progress | — |
+| 2 | Atlas: start, weekly report, journal and profile (A2) | 5-8 | 1 | yes | done | — |
 | 3 | Atlas: Graj, snapshot, melody check (A3) | 9-11 | 1 | yes | pending | — |
 | 4 | Atlas: Dograj się (A4) | 12-13 | 1 | yes | pending | — |
 | 5 | Atlas: Razem and update bar (A5) | 14-15 | 1 | yes | pending | — |
