@@ -7,6 +7,8 @@ describe('parseRoute', () => {
     ['#', 'start'],
     ['#graj', 'graj'],
     ['#dziennik', 'dziennik'],
+    ['#tetris', 'tetris'],
+    ['#tetris/x', 'start'],
     ['#razem', 'razem'],
     ['#razem/K7QM', 'razem'],
     ['#razem/', 'razem'],
@@ -21,6 +23,7 @@ describe('parseRoute', () => {
     expect(routeHash('start')).toBe('');
     expect(routeHash('graj')).toBe('#graj');
     expect(routeHash('razem')).toBe('#razem');
+    expect(routeHash('tetris')).toBe('#tetris');
     expect(parseRoute(routeHash('dziennik'))).toBe('dziennik');
   });
 });

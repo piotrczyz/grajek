@@ -36,6 +36,17 @@ afterEach(() => {
   window.location.hash = '';
 });
 
+vi.mock('../tetris/TetrisScreen.tsx', () => ({
+  TetrisScreen: ({ onBack }: { onBack: () => void }) => (
+    <section>
+      <h1>Ekran Tetris</h1>
+      <button type="button" onClick={onBack}>
+        Wróć
+      </button>
+    </section>
+  ),
+}));
+
 vi.mock('../together/TogetherScreen.tsx', () => ({
   TogetherScreen: ({ onBack, initialCode }: { onBack: () => void; initialCode?: string | null }) => (
     <section>
@@ -49,12 +60,13 @@ vi.mock('../together/TogetherScreen.tsx', () => ({
 }));
 
 describe('start screen', () => {
-  it('shows the three entries, only Dograj się disabled with "wkrótce", and the log link', () => {
+  it('shows the four entries, only Dograj się disabled with "wkrótce", and the log link', () => {
     render(<StartShell practiceStore={practiceStore()} />);
     expect(screen.getByRole('heading', { name: 'Grajek' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Graj/ })).toBeEnabled();
     expect(screen.getByRole('button', { name: /Dograj się/ })).toBeDisabled();
     expect(screen.getByRole('button', { name: /Razem/ })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /Tetris/ })).toBeEnabled();
     expect(screen.getAllByText('wkrótce')).toHaveLength(1);
     expect(screen.getByRole('link', { name: 'Dziennik ćwiczeń' })).toHaveAttribute('href', '#dziennik');
   });
@@ -68,6 +80,25 @@ describe('start screen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Wróć' }));
     goTo('');
     expect(screen.getByRole('heading', { name: 'Grajek' })).toBeInTheDocument();
+  });
+});
+
+describe('Tetris', () => {
+  it('opens Tetris from the entry and comes back', () => {
+    render(<StartShell practiceStore={practiceStore()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Tetris/ }));
+    expect(window.location.hash).toBe('#tetris');
+    goTo('#tetris');
+    expect(screen.getByRole('heading', { name: 'Ekran Tetris' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Wróć' }));
+    goTo('');
+    expect(screen.getByRole('heading', { name: 'Grajek' })).toBeInTheDocument();
+  });
+
+  it('shows the game when #tetris is loaded directly', () => {
+    window.location.hash = '#tetris';
+    render(<StartShell practiceStore={practiceStore()} />);
+    expect(screen.getByRole('heading', { name: 'Ekran Tetris' })).toBeInTheDocument();
   });
 });
 

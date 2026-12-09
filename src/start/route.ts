@@ -1,7 +1,7 @@
 // Hash routes of the app shell. Part of the main entry chunk, so it stays tiny
 // and imports nothing (like `src/spike-nuty/route.ts`).
 
-export type Route = 'start' | 'graj' | 'razem' | 'dziennik';
+export type Route = 'start' | 'graj' | 'razem' | 'tetris' | 'dziennik';
 
 /** `''` and any unknown hash are the start screen. */
 export function parseRoute(hash: string): Route {
@@ -11,6 +11,8 @@ export function parseRoute(hash: string): Route {
   switch (name) {
     case 'graj':
       return 'graj';
+    case 'tetris':
+      return 'tetris';
     case 'dziennik':
       return 'dziennik';
     default:

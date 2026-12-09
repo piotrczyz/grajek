@@ -147,6 +147,7 @@ export function TetrisScreen({ onBack }: { onBack: () => void }) {
             aria-label={BOARD_LABEL}
             data-testid="tetris-board"
             data-cells={signature}
+            data-piece={state.piece.kind}
             className="grid h-full w-full gap-px overflow-hidden rounded-lg bg-white/10 p-px [touch-action:none]"
             style={{
               gridTemplateColumns: `repeat(${BOARD_WIDTH}, 1fr)`,

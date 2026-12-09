@@ -165,17 +165,17 @@ Vitest for the pure rules (deterministic RNG) and for the screen (fake timers, `
 
 ### Phase 2: Game screen and controls
 #### Automated
-- [x] 2.1 `pnpm test src/tetris` passes
-- [x] 2.2 `pnpm lint` passes
-- [x] 2.3 `pnpm typecheck` passes
+- [x] 2.1 `pnpm test src/tetris` passes — a8e257c
+- [x] 2.2 `pnpm lint` passes — a8e257c
+- [x] 2.3 `pnpm typecheck` passes — a8e257c
 #### Manual
 - [ ] 2.4 On a phone-sized viewport the whole board and the control buttons are visible without scrolling and the buttons are comfortable to tap
 
 ### Phase 3: Wire into the main page
 #### Automated
-- [ ] 3.1 `pnpm test` passes
-- [ ] 3.2 `pnpm lint && pnpm typecheck` passes
-- [ ] 3.3 `pnpm build` succeeds
+- [x] 3.1 `pnpm test` passes
+- [x] 3.2 `pnpm lint && pnpm typecheck` passes
+- [x] 3.3 `pnpm build` succeeds
 - [ ] 3.4 `pnpm test:e2e e2e/tetris.spec.ts` passes
 #### Manual
 - [ ] 3.5 On the start screen "Tetris" appears below "Razem"; tapping it opens a working game and "Wróć" returns

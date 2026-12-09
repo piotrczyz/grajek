@@ -13,4 +13,5 @@ export const ENTRIES: readonly Entry[] = [
   { id: 'graj', label: 'Graj', hint: 'Podkład do grania', route: 'graj' },
   { id: 'dograj', label: 'Dograj się', hint: 'Dogrywka do nagrania', route: null },
   { id: 'razem', label: 'Razem', hint: 'Gra razem w jednym pokoju', route: 'razem' },
+  { id: 'tetris', label: 'Tetris', hint: 'Układaj klocki', route: 'tetris' },
 ];

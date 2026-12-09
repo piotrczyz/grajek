@@ -7,7 +7,7 @@ only server part is an anonymous registry for push notifications (see
 [Notifications backend](#notifications-backend)).
 
 This repository currently holds the app skeleton: a Polish start screen
-(`src/start/`: Graj, Razem and Dograj się, the last one shown as "wkrótce", plus a link
+(`src/start/`: Graj, Razem, Tetris and Dograj się, the last one shown as "wkrótce", plus a link
 to the practice log), Graj (`src/graj/`: a backing track the app generates from chords
 with Web Audio, no files and no network, with style, tempo and key controls and the
 microphone minutes counter running alongside), Razem (`src/together/`, see
@@ -34,6 +34,11 @@ The start screen also shows a weekly report (`src/weekly-report/`), built by rul
 stored sessions of the Monday-to-Sunday week before and set against the week before that:
 minutes and days, tempo, instruments, notes, what changed and one suggestion; after a week
 without playing, one neutral sentence. Nothing is stored for it and nothing leaves the phone.
+
+## Tetris
+
+A simple Tetris game behind `#tetris` (the "Tetris" entry on the start screen): keyboard
+(arrows, Space, P) and on-screen buttons. It keeps no data: no score list, no storage, no backend.
 
 ## Together (Razem)
 
