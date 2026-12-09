@@ -19,8 +19,8 @@ test('the melody check runs from Graj, shows a description and sends nothing', a
   await page.goto('./');
   // The start screen is unchanged: three entries and the log link, no melody entry.
   await expect(page.getByRole('button', { name: /^Graj/ })).toBeEnabled();
-  await expect(page.getByRole('button', { name: /Dograj się/ })).toBeDisabled();
-  await expect(page.getByRole('button', { name: /Razem/ })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Dograj się/ })).toBeEnabled();
+  await expect(page.getByRole('button', { name: /Razem/ })).toBeEnabled();
   await expect(page.getByRole('link', { name: 'Dziennik ćwiczeń' })).toBeVisible();
   await expect(page.getByRole('button', { name: /melodi/i })).toHaveCount(0);
 
