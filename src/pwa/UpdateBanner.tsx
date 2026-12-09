@@ -1,4 +1,6 @@
 import { useSyncExternalStore } from 'react';
+import { useDesign } from '../design-choice/index.ts';
+import { UpdateBannerAtlas } from './UpdateBanner.atlas.tsx';
 import { UPDATE_AVAILABLE, UPDATE_RELOAD_BUTTON } from './copy.ts';
 import { applyUpdate, isUpdatePending, subscribeUpdatePending } from './updates.ts';
 
@@ -8,8 +10,10 @@ import { applyUpdate, isUpdatePending, subscribeUpdatePending } from './updates.
  * itself on the next return to the foreground with nothing unsaved.
  */
 export function UpdateBanner() {
+  const design = useDesign();
   const pending = useSyncExternalStore(subscribeUpdatePending, isUpdatePending);
   if (!pending) return null;
+  if (design === 'atlas') return <UpdateBannerAtlas onReload={applyUpdate} />;
 
   return (
     <div

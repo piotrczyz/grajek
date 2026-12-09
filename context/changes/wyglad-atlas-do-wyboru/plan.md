@@ -549,7 +549,7 @@ stylesheet.
 
 ### Phase 14: A5 — Razem and update bar
 #### Automated
-- [ ] 14.1 `corepack pnpm test -- src/together src/pwa` passes with new atlas render tests
+- [x] 14.1 `corepack pnpm test -- src/together src/pwa` passes with new atlas render tests
 
 ### Phase 15: A5 — atlas e2e and screenshots
 #### Automated

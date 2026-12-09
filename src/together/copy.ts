@@ -32,3 +32,10 @@ export const ENDED = 'Podkład się skończył.';
 export const tempoLabel = (bpm: number) => `${bpm} BPM`;
 export const waitingMessage = (seconds: number) => `Wchodzimy za ${seconds} s`;
 export const barMessage = (bar: number, total: number) => `Takt ${bar} z ${total}`;
+
+/** Atlas look only: the small captions above the big values. */
+export const INTRO_KICKER = 'Jeden pokój';
+export const JOINED_KICKER = 'Dołączono do pokoju';
+export const ROOM_KICKER = 'Pokój';
+export const SYNC_KICKER = 'Początek taktu';
+export const BEATS_LABEL = 'Pierwsze uderzenie z czterech';

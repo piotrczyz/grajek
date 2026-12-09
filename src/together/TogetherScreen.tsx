@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useDesign } from '../design-choice/index.ts';
 import { Stepper } from '../graj/Stepper.tsx';
 import { keyName, BPM_STEP, MAX_BPM, MAX_KEY, MIN_BPM, MIN_KEY } from '../graj/music/theory.ts';
 import { DEFAULT_PIECE, DEFAULT_STYLE_ID, STYLES, findStyle } from '../graj/repertoire/index.ts';
@@ -37,6 +38,7 @@ import {
 } from './copy.ts';
 import { decodeRoom, encodeRoom, roomLink, type RoomSettings } from './roomCode.ts';
 import { startTogether, type TogetherSession, type TogetherState } from './session.ts';
+import { TogetherAtlasView } from './TogetherScreen.atlas.tsx';
 
 /** How the room link leaves the phone: the system share sheet when there is one, otherwise a copy. */
 export interface ShareAction {
@@ -94,6 +96,7 @@ function roomUrl(code: string): string {
 
 /** Razem: play to the same backing track as the phones around you. Leads only; nothing is listened to or saved. */
 export function TogetherScreen({ onBack, initialCode = null, start = startTogether, share }: TogetherScreenProps) {
+  const design = useDesign();
   const [shareAction] = useState<ShareAction>(() => share ?? defaultShare());
   const [style, setStyle] = useState(DEFAULT_STYLE_ID);
   const [bpm, setBpm] = useState(() => findStyle(DEFAULT_STYLE_ID).defaultBpm);
@@ -151,6 +154,42 @@ export function TogetherScreen({ onBack, initialCode = null, start = startTogeth
       },
     );
   };
+
+  if (design === 'atlas') {
+    const canCopy = shareAction.kind === 'share' && !!navigator.clipboard?.writeText;
+    return (
+      <TogetherAtlasView
+        stage={session && view ? (view.phase === 'ended' ? 'ended' : view.phase === 'waiting' ? 'waiting' : 'playing') : 'setup'}
+        code={code}
+        onBack={onBack}
+        joined={joined}
+        style={style}
+        bpm={bpm}
+        musicKey={key}
+        onStyle={setStyle}
+        onBpm={setBpm}
+        onKey={setKey}
+        shareLabel={shareAction.kind === 'share' ? SHARE : COPY_LINK}
+        onShare={() => onShare(shareAction)}
+        copyLabel={canCopy ? COPY_LINK : undefined}
+        onCopy={canCopy ? () => onShare({ kind: 'copy', run: (url) => navigator.clipboard.writeText(url) }) : undefined}
+        shareNote={shareNote}
+        onStart={begin}
+        onOwnRoom={() => setJoined(null)}
+        codeInput={codeInput}
+        onCodeInput={setCodeInput}
+        onJoin={onJoin}
+        codeError={codeError}
+        startsInMs={view?.startsInMs ?? null}
+        chord={view?.chord ?? null}
+        nextChord={view?.nextChord ?? null}
+        bar={(view?.barInPiece ?? 0) + 1}
+        total={DEFAULT_PIECE.bars.length}
+        settings={view?.settings ?? null}
+        onStop={() => session?.stop()}
+      />
+    );
+  }
 
   const heading = (
     <header className="poster-screen-header">
