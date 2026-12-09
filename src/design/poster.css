@@ -22,8 +22,8 @@
   overflow-y: auto;
   background: var(--poster-paper);
   color: var(--poster-text);
-  padding: max(20px, env(safe-area-inset-top)) max(24px, env(safe-area-inset-right))
-    max(24px, env(safe-area-inset-bottom)) max(24px, env(safe-area-inset-left));
+  padding: 16px max(24px, env(safe-area-inset-right))
+    calc(24px + env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left));
 }
 
 .poster-app--graj {
