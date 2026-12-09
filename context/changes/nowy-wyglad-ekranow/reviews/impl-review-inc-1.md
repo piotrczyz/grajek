@@ -2,7 +2,7 @@
 # Implementation Review: New visual design of the app screens (stage 1), increment 1 (A1 Shared UI layer and app shell)
 
 **Plan**: context/changes/nowy-wyglad-ekranow/plan.md   **Scope**: increment 1 (phases 1-4)   **Date**: 2026-12-09
-**Round**: 1   **Verdict**: NEEDS_ATTENTION   **Findings**: 13
+**Round**: 2   **Verdict**: NEEDS_ATTENTION   **Findings**: 13
 
 Base: `main` (increment 1 has no dependency). Diff: 50 files, +2776/-72 (code part ~1,750 lines in ~42 files; two read-only sonnet evidence passes were used, decisions are the reviewer's).
 
@@ -11,7 +11,7 @@ Base: `main` (increment 1 has no dependency). Diff: 50 files, +2776/-72 (code pa
 |---|---|
 | Plan Adherence | WARNING |
 | Scope Discipline | PASS |
-| Safety & Quality | WARNING |
+| Safety & Quality | PASS |
 | Architecture | PASS |
 | Pattern Consistency | PASS |
 | Success Criteria | PASS |
@@ -41,7 +41,7 @@ Manual rows: 3.4 is covered by `e2e/design-smoke.spec.ts` (mode + computed `--ac
 - **Location**: src/start/StartShell.tsx:58-59; src/index.css:83-91; src/ui/Button.tsx:8-9
 - **Detail**: `--accent`, `--btn-bg`, `--btn-fg`, `--outline-color` are defined only under `[data-mode]` (the `AppFrame` root). The shell renders `<UpdateBanner />` as a sibling of `AppFrame`, outside that root. Phase 15 rebuilds it as a `Panel` with an "Odśwież" `Button`; there a primary Button resolves `bg-(--btn-bg)` to nothing (transparent, inherited text) and outline borders lose their colour. Area 5 may not edit the shell or `index.css`, so it would have to stop.
 - **Fix**: Give the status bar the mode tokens: render it inside the `data-mode` root (e.g. an `AppFrame` `status?: ReactNode` slot the shell fills with `<UpdateBanner />`, documented in the README), and add a test that a `Button` in that slot resolves the token background.
-- **Decision**: FIXED (7f00fc5) — one unambiguous fix; a gap that would block area 5.
+- **Decision**: FIXED (7f00fc5) — verified r2
 
 ### F2 — WeekStrip and Calendar cannot carry the per-day accessible names the journal tests pin
 - **Severity**: WARNING
@@ -50,7 +50,7 @@ Manual rows: 3.4 is covered by `e2e/design-smoke.spec.ts` (mode + computed `--ac
 - **Location**: src/ui/WeekStrip.tsx:3-10,36; src/ui/Calendar.tsx:1-5,18-24
 - **Detail**: Today each day `<li>` carries a spoken label (`src/practice/WeekView.tsx:58` `dayLabel(full, music, isToday)`; `src/month/MonthCard.tsx:142` `monthDayLabel(...)`), pinned by `WeekView.test.tsx:34` and `MonthCard.test.tsx:47-56` (`listitem` names such as "14 października: Dzień z muzyką (dziś)", the list found by its name). `WeekStripDay`/`CalendarDay` have no per-day name; the glyph is `aria-hidden`, so the played state reaches no screen reader; `Calendar` puts `label` on a wrapping `role=group`, not on the `<ul>`, and has no `today`. Area 2 would either regress accessibility and its tests or stop.
 - **Fix**: Add an optional `name` per day (aria-label on the `<li>`) to `WeekStripDay` and `CalendarDay`, `today?` on `CalendarDay` (`aria-current="date"`), and put `Calendar`'s `label` on the `<ul>` (the list); test each.
-- **Decision**: FIXED (7f00fc5)
+- **Decision**: FIXED (7f00fc5) — verified r2
 
 ### F3 — WeekStrip: a played day with an action gets conflicting utilities
 - **Severity**: WARNING
@@ -59,7 +59,7 @@ Manual rows: 3.4 is covered by `e2e/design-smoke.spec.ts` (mode + computed `--ac
 - **Location**: src/ui/WeekStrip.tsx:42
 - **Detail**: The action button's class list holds both `bg-transparent` and `bg-played`, and `text-inherit` and `text-ink`; which wins depends on the generated CSS order, so the played tint (and dark text on the milk/pine frame) may not render on a "log a past day" button.
 - **Fix**: Build the class string conditionally (tint and ink when played, transparent and inherit otherwise); assert the played button keeps its tint class only.
-- **Decision**: FIXED (7f00fc5)
+- **Decision**: FIXED (7f00fc5) — verified r2
 
 ### F4 — ChoiceGrid radio mode is not keyboard-operable
 - **Severity**: WARNING
@@ -68,7 +68,7 @@ Manual rows: 3.4 is covered by `e2e/design-smoke.spec.ts` (mode + computed `--ac
 - **Location**: src/ui/ChoiceGrid.tsx:53-61
 - **Detail**: Radio mode uses a roving tabindex (unchecked tiles `tabIndex=-1`) but has no arrow-key handler, unlike `ChoiceGroup.tsx:26-36`. A keyboard user reaches only the checked (or first) tile and can never choose another instrument (profile, melody pick).
 - **Fix**: Share the ChoiceGroup arrow-key handler (one helper in `src/ui`) and use it in ChoiceGrid radio mode; add a keyboard test.
-- **Decision**: FIXED (7f00fc5)
+- **Decision**: FIXED (7f00fc5) — verified r2
 
 ### F5 — No primitive for the atlas `.notes` line (chord tones)
 - **Severity**: WARNING
@@ -77,7 +77,7 @@ Manual rows: 3.4 is covered by `e2e/design-smoke.spec.ts` (mode + computed `--ac
 - **Location**: src/ui/index.ts (absent); atlas `grajek-ekrany.html` `.notes{font-size:28px;font-weight:720;letter-spacing:.05em}`, `hints()` on `#play`, `#answer`
 - **Detail**: Phase 9's `HintNotes.tsx` must show the chord tones in the atlas `.notes` style and keep the `hint-tones`/`hint-extras` test ids (`src/graj/GrajScreen.tsx`, `GrajScreen.test.tsx`). No `src/ui` component renders that style and `Lead` takes no test id; under the plan's rule area 3 would have to stop.
 - **Fix**: Add a `Notes` component (big tone line; renders a list of items or children, `aria-label`/`data-testid` passthrough), export it, add its row to the catalogue in `src/ui/README.md` (the living copy), and test it.
-- **Decision**: FIXED (7f00fc5)
+- **Decision**: FIX — r2: incomplete. `Notes` (src/ui/Notes.tsx:7-12) renders one `<p>` with the items joined by spaces, so the chord tones are no longer list items. The contract area 3 must keep is a list: `GrajScreen.test.tsx:322-329` reads the `hint-tones`/`hint-extras` items, `e2e/graj.spec.ts:174-189` uses `getByTestId('hint-tones').locator('li')`; a `<ul>` passed as `children` would sit inside a `<p>` (invalid HTML). The atlas separator is ` · `, not a space. r2 fix: render `<ul>` (passthrough on it) with one `<li>` per item, inline, the ` · ` separator drawn as aria-hidden CSS/markup so each `li` text stays the bare note; drop the `children` branch or render it in a `<div>`; update the test to assert list items.
 
 ### F6 — HeroLink drops the `aria-label` its type accepts
 - **Severity**: WARNING
@@ -86,7 +86,7 @@ Manual rows: 3.4 is covered by `e2e/design-smoke.spec.ts` (mode + computed `--ac
 - **Location**: src/ui/HeroLink.tsx:12,23,29
 - **Detail**: `aria-label` is in the prop type but never applied to the `<a>` or `<button>`; a caller passing it is silently ignored.
 - **Fix**: Pass `aria-label` to both render branches (and test it), or remove it from the type.
-- **Decision**: FIXED (7f00fc5)
+- **Decision**: FIXED (7f00fc5) — verified r2
 
 ### F7 — README overstates passthrough; several components cannot carry test ids
 - **Severity**: WARNING
@@ -95,7 +95,7 @@ Manual rows: 3.4 is covered by `e2e/design-smoke.spec.ts` (mode + computed `--ac
 - **Location**: src/ui/README.md:15; src/ui/BeatBar.tsx:1-7; src/ui/Row.tsx:4; src/ui/Notice.tsx:3-11
 - **Detail**: README line 15 says `aria-*`, `role`, `id` and `data-testid` pass through on Art, Panel, BeatBar, RowList and Notice. Only Art and Panel take the full `Passthrough`; BeatBar takes only `data-testid`, RowList only `aria-label`/`data-testid`, Notice only `id`/`data-testid`. Areas read the README as the contract.
 - **Fix**: Make BeatBar, RowList and Notice accept `Passthrough` (Notice keeping its `role` union), so the README line is true; test one passthrough each.
-- **Decision**: FIXED (7f00fc5) — widening is the option that matches the stated contract and avoids area blocks.
+- **Decision**: FIXED (7f00fc5) — verified r2
 
 ### F8 — Released alone, increment 1 makes the journal hard to read
 - **Severity**: WARNING
@@ -150,6 +150,9 @@ Manual rows: 3.4 is covered by `e2e/design-smoke.spec.ts` (mode + computed `--ac
 - **Detail**: No component applies it, and screens cannot add classes; the melody staff is drawn by VexFlow inside a `Panel`, so it is not needed by phase 10.
 - **Fix**: none (remove when convenient)
 - **Decision**: ACCEPT
+
+## Round 2
+Re-review of fix commit 7f00fc5 (evidence `reviews/fix-r1.md`: red-first 5 failing before the fix, full suite 1297/1297 vs baseline 1291, typecheck/lint/build exit 0). Re-ran here: `vitest run src/ui src/start src/App.test.tsx` 130/130 PASS; `typecheck`, `lint`, `build` exit 0; `playwright test e2e/design-smoke.spec.ts e2e/update.spec.ts e2e/offline.spec.ts` 9/9 PASS (shell changed: `UpdateBanner` now in the `AppFrame` `status` slot inside the `data-mode` root). F1, F2, F3, F4, F6, F7 verified: each fix is in the diff and its test asserts the behaviour that failed (status slot inside the mode root, per-day `listitem` names and `aria-current`, list name on the `<ul>`, no `bg-transparent`/`text-inherit` on a played action day, arrow keys in ChoiceGrid radio mode via shared `radioKeys.ts`, `aria-label` on both HeroLink branches, passthrough on BeatBar/RowList/Notice) and the README rows match the code. F5 is incomplete (see F5). Regression sweep: the fix touched only `src/ui/**`, `src/start/StartShell.tsx` and the review folder (owned files); no ACCEPT/DISMISS finding was touched.
 
 ## Token fidelity (checked against the atlas CSS)
 Colours ink/pine/lime/clay/sky/milk/paper/line/notice/notice-ink/played/focus/journal-accent match the atlas exactly; radii card 30, art 18, tile 15, button 12, field 10; Button min-height 47, padding 10/14, outline border `#869c8f`, journal primary pine on white (`.light .btn`); ActionList/TileGrid/ChoiceGrid gap 8; frame padding max(22px, safe area) below 700 px and 25 px card from 700 px; focus outline 3 px `#e28345` offset 3; accent per mode lime/clay/sky/`#d9e8c5`. Minor: Row border uses `currentColor/30` instead of `#8a9b8c70`, h1 steps 30 → 40 px instead of `clamp(30px,3.3vw,45px)`; both acceptable.
