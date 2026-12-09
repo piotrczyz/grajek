@@ -483,16 +483,16 @@ stylesheet.
 
 ### Phase 3: Frame and selector
 #### Automated
-- [x] 3.1 `corepack pnpm test` passes, with no edit to existing assertions in `App.test.tsx` and `StartShell.test.tsx`
-- [x] 3.2 `corepack pnpm typecheck`, `lint`, `build` pass
+- [x] 3.1 `corepack pnpm test` passes, with no edit to existing assertions in `App.test.tsx` and `StartShell.test.tsx` — 859a708
+- [x] 3.2 `corepack pnpm typecheck`, `lint`, `build` pass — 859a708
 #### Manual
 - [ ] 3.3 Poster journal: the selector section matches design-system.md (colours by role, type, spacing, focus) at 390 px and 320 px
 
 ### Phase 4: e2e, screenshots and docs
 #### Automated
-- [ ] 4.1 `E2E_PORT=4174 corepack pnpm exec playwright test e2e/design-switch.spec.ts` passes against a preview started on 4174
-- [ ] 4.2 The full e2e suite passes on the default port (poster default, no spec edited)
-- [ ] 4.3 `corepack pnpm exec playwright test -c playwright.screens.config.ts e2e/screens/shell.screens.ts` writes the PNGs to the screenshot folder and `git status --porcelain` shows none of them
+- [x] 4.1 `E2E_PORT=4174 corepack pnpm exec playwright test e2e/design-switch.spec.ts` passes against a preview started on 4174
+- [x] 4.2 The full e2e suite passes on the default port (poster default, no spec edited)
+- [x] 4.3 `corepack pnpm exec playwright test -c playwright.screens.config.ts e2e/screens/shell.screens.ts` writes the PNGs to the screenshot folder and `git status --porcelain` shows none of them
 #### Manual
 - [ ] 4.4 Shell screenshots (poster and atlas start/journal, 390 px) compared with the atlas references; poster ones identical to main apart from the selector section
 

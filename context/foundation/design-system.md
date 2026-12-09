@@ -183,6 +183,14 @@ Główny arkusz wspólnych stylów to [poster.css](../../src/design/poster.css).
 
 Przy zmianie UI użyj istniejącego komponentu, klasy lub tokenu, jeśli pasuje do danego elementu. Gdy projektu nie da się wyrazić obecnymi stylami, dodaj brakujący wspólny wzorzec w `src/design/` i zaktualizuj ten dokument, jeśli zmienia się standard. Część starszych stylów różni się od specyfikacji, m.in. wartości cieni i czasy animacji. Dla nowych i zmienianych elementów stosuj wartości z tego dokumentu.
 
+## Dwa wyglądy
+
+Grajek ma dwa wyglądy do wyboru w dzienniku (sekcja „Wygląd aplikacji”). **Plakat** (ten dokument) jest wyglądem domyślnym i standardem: brak zapisanego wyboru albo nieznana wartość oznaczają plakat. **Atlas** jest wyglądem alternatywnym; jego katalog komponentów i zasady są w [src/atlas/README.md](../../src/atlas/README.md).
+
+- Wybór działa od razu, bez przeładowania, i jest zapamiętany na urządzeniu (klucz `design` w magazynie `profile`, `src/design-choice/`). `DesignProvider` ustawia też `data-design` na `<html>`, po czym style atlasu są ograniczone do `html[data-design="atlas"]`.
+- Logika, teksty, zapis danych i routing są jedne. Każdy ekran zachowuje swój kontener (hooki i handlery), a po ostatnim hooku zwraca widok atlasu, gdy `useDesign()` daje `atlas`; JSX plakatu zostaje bez zmian. Ramę `<main>` obu wyglądów daje `DesignFrame`.
+- Wszystkie zasady z tego dokumentu nadal obowiązują przy każdej zmianie plakatu. Zmiana atlasu nie może zmienić wyglądu plakatu.
+
 ## Sprawdzenie przed oddaniem zmiany UI
 
 - Porównaj zmieniany widok ze specyfikacją. Sprawdź kolory według ich roli, typografię, odstępy, obramowania, cienie i polskie komunikaty.
