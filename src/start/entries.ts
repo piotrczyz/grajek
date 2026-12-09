@@ -11,6 +11,6 @@ export interface Entry {
 /** The entries of the start screen. A later slice turns one on by giving it a route. */
 export const ENTRIES: readonly Entry[] = [
   { id: 'graj', label: 'Graj', hint: 'Podkład do grania', route: 'graj' },
-  { id: 'dograj', label: 'Dograj się', hint: 'Dogrywka do nagrania', route: null },
-  { id: 'razem', label: 'Razem', hint: 'Gra z kimś na żywo', route: null },
+  { id: 'dograj', label: 'Dograj się', hint: 'Dogrywka do nagrania', route: 'dograj' },
+  { id: 'razem', label: 'Razem', hint: 'Gra razem w jednym pokoju', route: 'razem' },
 ];

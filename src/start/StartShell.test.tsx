@@ -3,6 +3,8 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createIndexedDbPracticeStore } from '../practice/index.ts';
 import { openDb } from '../storage/index.ts';
+import type { PlaySessionStore } from '../played-minutes/index.ts';
+import { StartScreen } from './StartScreen.tsx';
 import { StartShell } from './StartShell.tsx';
 
 vi.mock('../graj/GrajScreen.tsx', () => ({
@@ -38,6 +40,16 @@ vi.mock('../melodia/lazy.ts', async () => {
     ),
   };
 });
+vi.mock('../dograj/DograjScreen.tsx', () => ({
+  DograjScreen: ({ onBack }: { onBack: () => void }) => (
+    <section>
+      <h1>Ekran Dograj</h1>
+      <button type="button" onClick={onBack}>
+        Wróć
+      </button>
+    </section>
+  ),
+}));
 
 let counter = 0;
 const practiceStore = () =>
@@ -57,14 +69,26 @@ afterEach(() => {
   window.location.hash = '';
 });
 
+vi.mock('../together/TogetherScreen.tsx', () => ({
+  TogetherScreen: ({ onBack, initialCode }: { onBack: () => void; initialCode?: string | null }) => (
+    <section>
+      <h1>Ekran Razem</h1>
+      <p data-testid="initial-code">{initialCode ?? 'brak'}</p>
+      <button type="button" onClick={onBack}>
+        Wróć
+      </button>
+    </section>
+  ),
+}));
+
 describe('start screen', () => {
-  it('shows the three entries, two of them disabled with "wkrótce", and the log link', () => {
+  it('shows the three entries, all enabled with no "wkrótce", and the log link', () => {
     render(<StartShell practiceStore={practiceStore()} />);
     expect(screen.getByRole('heading', { name: 'Grajek' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Graj/ })).toBeEnabled();
-    expect(screen.getByRole('button', { name: /Dograj się/ })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /Razem/ })).toBeDisabled();
-    expect(screen.getAllByText('wkrótce')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: /Dograj się/ })).toBeEnabled();
+    expect(screen.getByRole('button', { name: /Razem/ })).toBeEnabled();
+    expect(screen.queryAllByText('wkrótce')).toHaveLength(0);
     expect(screen.getByRole('link', { name: 'Dziennik ćwiczeń' })).toHaveAttribute('href', '#dziennik');
   });
 
@@ -77,6 +101,60 @@ describe('start screen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Wróć' }));
     goTo('');
     expect(screen.getByRole('heading', { name: 'Grajek' })).toBeInTheDocument();
+  });
+});
+
+describe('Dograj się entry', () => {
+  it('opens Dograj się from the entry and comes back', () => {
+    render(<StartShell practiceStore={practiceStore()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Dograj się/ }));
+    expect(window.location.hash).toBe('#dograj');
+    goTo('#dograj');
+    expect(screen.getByRole('heading', { name: 'Ekran Dograj' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Wróć' }));
+    goTo('');
+    expect(screen.getByRole('heading', { name: 'Grajek' })).toBeInTheDocument();
+  });
+
+  it('opens on #dograj (reload keeps the view)', () => {
+    window.location.hash = '#dograj';
+    render(<StartShell practiceStore={practiceStore()} />);
+    expect(screen.getByRole('heading', { name: 'Ekran Dograj' })).toBeInTheDocument();
+  });
+});
+
+describe('Razem', () => {
+  it('opens Together from the entry and comes back', () => {
+    render(<StartShell practiceStore={practiceStore()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Razem/ }));
+    expect(window.location.hash).toBe('#razem');
+    goTo('#razem');
+    expect(screen.getByRole('heading', { name: 'Ekran Razem' })).toBeInTheDocument();
+    expect(screen.getByTestId('initial-code')).toHaveTextContent('brak');
+    fireEvent.click(screen.getByRole('button', { name: 'Wróć' }));
+    goTo('');
+    expect(screen.getByRole('heading', { name: 'Grajek' })).toBeInTheDocument();
+  });
+
+  it('opens a room link with the code reaching the screen', () => {
+    window.location.hash = '#razem/K7QM';
+    render(<StartShell practiceStore={practiceStore()} />);
+    expect(screen.getByRole('heading', { name: 'Ekran Razem' })).toBeInTheDocument();
+    expect(screen.getByTestId('initial-code')).toHaveTextContent('K7QM');
+  });
+
+  it('still renders Together with no code when the room link is malformed', () => {
+    window.location.hash = '#razem/%zz';
+    render(<StartShell practiceStore={practiceStore()} />);
+    expect(screen.getByRole('heading', { name: 'Ekran Razem' })).toBeInTheDocument();
+    expect(screen.getByTestId('initial-code')).toHaveTextContent('brak');
+  });
+
+  it('hands a code to Together that was opened after the shell was already on Together', () => {
+    window.location.hash = '#razem';
+    render(<StartShell practiceStore={practiceStore()} />);
+    goTo('#razem/ABCD');
+    expect(screen.getByTestId('initial-code')).toHaveTextContent('ABCD');
   });
 });
 
@@ -126,5 +204,37 @@ describe('routing', () => {
     window.location.hash = '#nope';
     render(<StartShell practiceStore={practiceStore()} />);
     expect(screen.getByRole('button', { name: /Dograj się/ })).toBeInTheDocument();
+  });
+});
+
+describe('start screen weekly report', () => {
+  it('shows the report card below the entries and the log link, which stay in place', async () => {
+    const store: PlaySessionStore = {
+      save: vi.fn(),
+      weekTotals: vi.fn(),
+      previousSnapshotSession: vi.fn(),
+      weekSessions: vi.fn((when: Date) =>
+        Promise.resolve(
+          when.getDate() === 2 // Wednesday 2026-12-02, inside the report week
+            ? [
+                {
+                  id: 'a',
+                  startedAt: '2026-12-02T10:00:00.000Z',
+                  endedAt: '2026-12-02T10:20:00.000Z',
+                  day: '2026-12-02',
+                  playedMs: 600_000,
+                  totalMs: 700_000,
+                },
+              ]
+            : [],
+        ),
+      ),
+    };
+    render(<StartScreen onNavigate={vi.fn()} reportStore={store} now={() => new Date(2026, 11, 9, 12, 0)} />);
+    const region = await screen.findByRole('region', { name: 'Raport tygodnia' });
+    expect(region).toHaveTextContent('10 minut w 1 dniu');
+    const link = screen.getByRole('link', { name: 'Dziennik ćwiczeń' });
+    expect(screen.getByRole('button', { name: /^Graj/ })).toBeEnabled();
+    expect(link.compareDocumentPosition(region) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 });

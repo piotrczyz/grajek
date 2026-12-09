@@ -1,10 +1,19 @@
-import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { hasUnsavedWork } from '../pwa/index.ts';
 import type { ProfileStore } from '../profile/index.ts';
 import { GrajScreen } from './GrajScreen.tsx';
 import type { ChordHint } from './hints/index.ts';
+import type { Snapshot } from '../snapshot/index.ts';
 import type { GrajSession, GrajState, startGraj } from './session.ts';
+
+const SNAPSHOT: Snapshot = {
+  v: 1,
+  tempo: { mainBpm: 100, minBpm: 100, maxBpm: 100 },
+  notes: { status: 'minutes-only' },
+  change: null,
+  suggestion: { id: 'other-style' },
+};
 
 function baseState(over: Partial<GrajState> = {}): GrajState {
   return {
@@ -19,6 +28,7 @@ function baseState(over: Partial<GrajState> = {}): GrajState {
     game: { on: false, turn: null },
     result: null,
     failedRecord: null,
+    snapshot: null,
     ...over,
   };
 }
@@ -190,6 +200,35 @@ describe('GrajScreen session', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Nie udało się zapisać tej sesji.');
     tap('Zapisz jeszcze raz');
     expect(session.retrySave).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows the snapshot card between the saved message and the buttons', async () => {
+    const { push } = await begin();
+    expect(screen.queryByRole('region', { name: 'Migawka' })).not.toBeInTheDocument();
+    push({ phase: 'ended', result: 'saved', playedMs: 185_000, snapshot: SNAPSHOT });
+    const card = screen.getByRole('region', { name: 'Migawka' });
+    expect(within(card).getByText('Napisane przez program na Twoim telefonie')).toBeInTheDocument();
+    expect(within(card).getByText('3 minuty')).toBeInTheDocument();
+    const saved = screen.getByText('Zapisane. Zagrane: 3 minuty.');
+    const again = screen.getByRole('button', { name: 'Graj jeszcze raz' });
+    expect(saved.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(card.compareDocumentPosition(again) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it('keeps the card and the retry button on a failed save', async () => {
+    const { session, push } = await begin();
+    push({ phase: 'ended', result: 'save-failed', playedMs: 185_000, snapshot: SNAPSHOT });
+    expect(screen.getByRole('region', { name: 'Migawka' })).toBeInTheDocument();
+    tap('Zapisz jeszcze raz');
+    expect(session.retrySave).toHaveBeenCalledTimes(1);
+  });
+
+  it('shows no card without a snapshot', async () => {
+    const { push } = await begin();
+    push({ phase: 'ended', result: 'saved', playedMs: 185_000, snapshot: null });
+    expect(screen.queryByRole('region', { name: 'Migawka' })).not.toBeInTheDocument();
+    push({ phase: 'ended', result: 'no-playing' });
+    expect(screen.queryByRole('region', { name: 'Migawka' })).not.toBeInTheDocument();
   });
 
   it('holds back an app update only while playing', async () => {

@@ -11,7 +11,10 @@
  * the music.
  *
  * Every end (Stop, listener finished, page hidden, unmount) goes through one
- * path that stops the engine and the listener once and saves once.
+ * path that stops the engine and the listener once and saves once. Before that
+ * single save the after-playing snapshot is built from the session's facts; a
+ * failure while building it never costs the minutes (the record is saved
+ * without it).
  */
 import {
   createIndexedDbPlaySessionStore,
@@ -23,6 +26,15 @@ import {
   type PlaySession,
   type PlaySessionStore,
 } from '../played-minutes/index.ts';
+import {
+  buildSnapshot,
+  createNoteCollector,
+  createTempoTrail,
+  type NoteSummary,
+  type PreviousSession,
+  type Snapshot,
+  type TempoPart,
+} from '../snapshot/index.ts';
 import { createBackingEngine, type BackingEngine, type Turn } from './audio/engine.ts';
 import type { BackingContext } from './audio/voices.ts';
 import { chordHint, type ChordHint } from './hints/index.ts';
@@ -51,6 +63,8 @@ export interface GrajState {
   result: EndResult | null;
   /** The record that failed to save, for a retry. */
   failedRecord: PlaySession | null;
+  /** The snapshot built at the end (`null` before it, when nothing was played, or when building failed). */
+  snapshot: Snapshot | null;
 }
 
 export interface GrajSession {
@@ -80,6 +94,8 @@ export interface GrajDeps {
   /** Calls `cb` when the page is hidden or closed; returns the unsubscribe function. */
   onPageHidden: (cb: () => void) => () => void;
   newId: () => string;
+  /** Milliseconds clock for the tempo trail; defaults to `Date.now`. */
+  now?: () => number;
 }
 
 /** The listener starts after this long even if the engine has not reported a first sound (a suspended context). */
@@ -125,6 +141,7 @@ export function startGraj(given: Pick<GrajDeps, 'instrument'> & Partial<GrajDeps
 
   const backingCtx = d.createContext();
   const listenerCtx = d.createContext();
+  const now = d.now ?? (() => Date.now());
   for (const ctx of [backingCtx, listenerCtx]) void Promise.resolve(ctx.resume()).catch(() => {});
 
   const engine = d.createEngine(backingCtx as unknown as BackingContext, initialSettings());
@@ -142,11 +159,15 @@ export function startGraj(given: Pick<GrajDeps, 'instrument'> & Partial<GrajDeps
     game: { on: false, turn: null },
     result: null,
     failedRecord: null,
+    snapshot: null,
   };
+  const tempoTrail = createTempoTrail(now(), state.settings.bpm);
+  const noteCollector = createNoteCollector();
   const subscribers = new Set<(state: GrajState) => void>();
   let listening: Listening | null = null;
   let listenerStarted = false;
   let ended = false;
+  let collectorFailed = false;
   let liveKey = '';
   const cleanups: (() => void)[] = [];
 
@@ -174,10 +195,57 @@ export function startGraj(given: Pick<GrajDeps, 'instrument'> & Partial<GrajDeps
     );
   };
 
+  // The previous snapshot of this instrument is looked up when the session
+  // starts, so the save at the end never waits on IndexedDB (a hidden page may
+  // be frozen before a read finishes). What has not settled by then is skipped.
+  let previous: PreviousSession | null = null;
+  try {
+    store ??= createIndexedDbPlaySessionStore();
+    void Promise.resolve(store.previousSnapshotSession(d.instrument, new Date(now()).toISOString())).then(
+      (found) => {
+        if (found?.snapshot) {
+          previous = { startedAt: found.startedAt, playedMs: found.playedMs, snapshot: found.snapshot };
+        }
+      },
+      () => {},
+    );
+  } catch {
+    // No comparison.
+  }
+
+  // Builds the snapshot from what is known now and saves the record once. Any
+  // failure before the save degrades the snapshot, never the minutes.
+  const buildAndSave = (record: PlaySession, tempo: TempoPart) => {
+    let noteSummary: NoteSummary | null = null;
+    if (!collectorFailed) {
+      try {
+        noteSummary = noteCollector.finish();
+      } catch {
+        noteSummary = null;
+      }
+    }
+    try {
+      const snapshot = buildSnapshot({
+        instrument: d.instrument,
+        playedMs: record.playedMs,
+        startedAt: record.startedAt,
+        tempo,
+        noteSummary,
+        previous,
+      });
+      record = { ...record, snapshot };
+      update({ snapshot });
+    } catch {
+      // Saved without a snapshot.
+    }
+    persist(record);
+  };
+
   // The one path every end goes through.
   const end = (fromListener?: FinishedSession) => {
     if (ended) return;
     ended = true;
+    const endMs = now();
     for (const cleanup of cleanups.splice(0)) cleanup();
     engine.stop();
     // Let the stop ramp finish before the context goes away.
@@ -198,7 +266,8 @@ export function startGraj(given: Pick<GrajDeps, 'instrument'> & Partial<GrajDeps
       elapsedMs: finished.totalMs,
       result: 'saving',
     });
-    persist({ id: d.newId(), ...finished, withBacking: true, instrument: d.instrument });
+    const record: PlaySession = { id: d.newId(), ...finished, withBacking: true, instrument: d.instrument };
+    buildAndSave(record, tempoTrail.summary(endMs));
   };
 
   const onListening = (live: ListeningState) => {
@@ -217,7 +286,18 @@ export function startGraj(given: Pick<GrajDeps, 'instrument'> & Partial<GrajDeps
   const beginListening = () => {
     if (listenerStarted || ended) return;
     listenerStarted = true;
-    d.startListening({ createContext: () => listenerCtx as AudioContext }).then(
+    d.startListening({
+      createContext: () => listenerCtx as AudioContext,
+      onFrame: (frame, heard) => {
+        // A throw in the snapshot path must never reach the minutes listener.
+        if (collectorFailed) return;
+        try {
+          noteCollector.push(frame, heard);
+        } catch {
+          collectorFailed = true;
+        }
+      },
+    }).then(
       (started) => {
         if (ended) {
           started.stop();
@@ -254,6 +334,7 @@ export function startGraj(given: Pick<GrajDeps, 'instrument'> & Partial<GrajDeps
     },
     setTempo(bpm) {
       engine.setTempo(clampTempo(bpm));
+      tempoTrail.change(engine.settings().bpm, now());
       update({ settings: engine.settings() });
     },
     setKey(key) {

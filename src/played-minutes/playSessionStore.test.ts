@@ -2,6 +2,7 @@ import 'fake-indexeddb/auto';
 import { describe, expect, it } from 'vitest';
 import { dayKey } from '../practice/week.ts';
 import { openDb } from '../storage/index.ts';
+import type { Snapshot } from '../snapshot/types.ts';
 import {
   createIndexedDbPlaySessionStore,
   PlaySessionError,
@@ -23,6 +24,14 @@ function session(start: Date, playedMs: number, totalMs = playedMs + 60_000): Pl
     totalMs,
   };
 }
+
+const SNAPSHOT: Snapshot = {
+  v: 1,
+  tempo: { mainBpm: 90, minBpm: 90, maxBpm: 90 },
+  notes: { status: 'minutes-only' },
+  change: null,
+  suggestion: { id: 'other-style' },
+};
 
 // Sunday 2026-12-06: this week is Mon 11-30 .. Sun 12-06, last week Mon 11-23 .. Sun 11-29.
 const NOW = new Date(2026, 11, 6, 12, 0);
@@ -115,5 +124,90 @@ describe('createIndexedDbPlaySessionStore', () => {
     await expect(attempt).rejects.toBeInstanceOf(PlaySessionError);
     await expect(attempt).rejects.toMatchObject({ reason });
     expect(await store.weekTotals(NOW)).toEqual({ thisWeekMs: 0, lastWeekMs: 0 });
+  });
+
+  it('round-trips the snapshot field and leaves records without it unchanged', async () => {
+    const name = uniqueName();
+    const store = storeOn(name);
+    const withSnapshot = await store.save({
+      ...session(new Date(2026, 11, 2, 18, 0), 60_000),
+      instrument: 'Flet',
+      snapshot: SNAPSHOT,
+    });
+    const plain = await store.save(session(new Date(2026, 11, 3, 18, 0), 30_000));
+
+    const db = await openDb({ name });
+    expect(await db.get('playSessions', withSnapshot.id)).toEqual(withSnapshot);
+    const stored = await db.get('playSessions', plain.id);
+    expect(stored).toEqual(plain);
+    expect(stored).not.toHaveProperty('snapshot');
+    db.close();
+    expect((await store.weekTotals(NOW)).thisWeekMs).toBe(90_000);
+  });
+});
+
+describe('previousSnapshotSession', () => {
+  const at = (day: number, hour: number) => new Date(2026, 11, day, hour, 0);
+  const withSnap = (start: Date, instrument: string, over: Partial<PlaySession> = {}): PlaySession => ({
+    ...session(start, 60_000),
+    instrument,
+    snapshot: SNAPSHOT,
+    ...over,
+  });
+
+  it('is null for an empty store', async () => {
+    expect(await storeOn(uniqueName()).previousSnapshotSession('Flet', at(5, 12).toISOString())).toBeNull();
+  });
+
+  it('finds the newest older session of the same instrument', async () => {
+    const store = storeOn(uniqueName());
+    await store.save(withSnap(at(1, 10), 'Flet'));
+    const newest = await store.save(withSnap(at(3, 10), 'Flet'));
+    await store.save(withSnap(at(2, 10), 'Flet'));
+    const found = await store.previousSnapshotSession('Flet', at(5, 10).toISOString());
+    expect(found?.id).toBe(newest.id);
+  });
+
+  it('picks the latest start among sessions of the same day', async () => {
+    const store = storeOn(uniqueName());
+    const saved = [];
+    for (const hour of [9, 20, 14, 11]) saved.push(await store.save(withSnap(at(3, hour), 'Flet')));
+    const found = await store.previousSnapshotSession('Flet', at(5, 10).toISOString());
+    expect(found?.id).toBe(saved[1].id);
+  });
+
+  it('uses only sessions that started before the given time', async () => {
+    const store = storeOn(uniqueName());
+    const earlier = await store.save(withSnap(at(3, 9), 'Flet'));
+    await store.save(withSnap(at(3, 18), 'Flet'));
+    await store.save(withSnap(at(4, 9), 'Flet'));
+    expect((await store.previousSnapshotSession('Flet', at(3, 12).toISOString()))?.id).toBe(earlier.id);
+    expect(await store.previousSnapshotSession('Flet', at(3, 9).toISOString())).toBeNull();
+  });
+
+  it('skips other instruments, records without a snapshot and other versions', async () => {
+    const store = storeOn(uniqueName());
+    const wanted = await store.save(withSnap(at(1, 10), 'Flet'));
+    await store.save(withSnap(at(2, 10), 'Skrzypce'));
+    await store.save({ ...session(at(3, 10), 60_000), instrument: 'Flet' });
+    await store.save(withSnap(at(4, 10), 'Flet', { snapshot: { ...SNAPSHOT, v: 2 } as unknown as Snapshot }));
+    expect((await store.previousSnapshotSession('Flet', at(6, 10).toISOString()))?.id).toBe(wanted.id);
+    expect(await store.previousSnapshotSession('Gitara', at(6, 10).toISOString())).toBeNull();
+  });
+  describe('weekSessions', () => {
+    it('returns only the records of the given week, Monday and Sunday included', async () => {
+      const store = storeOn(uniqueName());
+      await store.save(session(new Date(2026, 10, 29, 23, 0), 60_000)); // Sunday before
+      const monday = await store.save(session(new Date(2026, 10, 30, 0, 5), 60_000));
+      const wednesday = await store.save(session(new Date(2026, 11, 2, 12, 0), 60_000));
+      const sunday = await store.save(session(new Date(2026, 11, 6, 23, 50), 60_000));
+      await store.save(session(new Date(2026, 11, 7, 0, 5), 60_000)); // Monday after
+      const ids = (await store.weekSessions(NOW)).map((record) => record.id).sort();
+      expect(ids).toEqual([monday.id, wednesday.id, sunday.id].sort());
+    });
+
+    it('returns an empty list for an empty week', async () => {
+      expect(await storeOn(uniqueName()).weekSessions(NOW)).toEqual([]);
+    });
   });
 });
