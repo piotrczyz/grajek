@@ -159,15 +159,15 @@ Vitest for the pure rules (deterministic RNG) and for the screen (fake timers, `
 
 ### Phase 1: Game logic
 #### Automated
-- [x] 1.1 `pnpm test src/tetris/game.test.ts` passes
-- [x] 1.2 `pnpm typecheck` passes
+- [x] 1.1 `pnpm test src/tetris/game.test.ts` passes — 5c5c668
+- [x] 1.2 `pnpm typecheck` passes — 5c5c668
 #### Manual
 
 ### Phase 2: Game screen and controls
 #### Automated
-- [ ] 2.1 `pnpm test src/tetris` passes
-- [ ] 2.2 `pnpm lint` passes
-- [ ] 2.3 `pnpm typecheck` passes
+- [x] 2.1 `pnpm test src/tetris` passes
+- [x] 2.2 `pnpm lint` passes
+- [x] 2.3 `pnpm typecheck` passes
 #### Manual
 - [ ] 2.4 On a phone-sized viewport the whole board and the control buttons are visible without scrolling and the buttons are comfortable to tap
 
