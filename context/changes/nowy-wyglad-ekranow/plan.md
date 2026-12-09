@@ -121,7 +121,7 @@ shared layer (duplicates the primitives five times, which the request forbids).
 ## Increments
 | # | Name | Phases | Depends on | User-visible | Status | PR |
 |---|---|---|---|---|---|---|
-| 1 | A1 Shared UI layer and app shell | 1-4 | — | yes | in-progress | — |
+| 1 | A1 Shared UI layer and app shell | 1-4 | — | yes | done | — |
 | 2 | A2 Start and journal | 5-8 | 1 | yes | pending | — |
 | 3 | A3 Play and melody | 9-11 | 1 | yes | pending | — |
 | 4 | A4 Play along | 12-13 | 1 | yes | pending | — |
