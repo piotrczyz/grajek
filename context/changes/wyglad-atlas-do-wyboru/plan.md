@@ -538,12 +538,12 @@ stylesheet.
 
 ### Phase 12: A4 — Dograj się
 #### Automated
-- [x] 12.1 `corepack pnpm test -- src/dograj` passes (existing `DograjScreen.test.tsx`, `DograjTrackScreen.test.tsx` unchanged) with new atlas render tests
+- [x] 12.1 `corepack pnpm test -- src/dograj` passes (existing `DograjScreen.test.tsx`, `DograjTrackScreen.test.tsx` unchanged) with new atlas render tests — 5304483
 
 ### Phase 13: A4 — atlas e2e and screenshots
 #### Automated
-- [ ] 13.1 `E2E_PORT=4176 corepack pnpm exec playwright test e2e/atlas/dograj.spec.ts e2e/dograj.spec.ts e2e/dograj-track.spec.ts` passes
-- [ ] 13.2 The screens run writes its shots outside git
+- [x] 13.1 `E2E_PORT=4176 corepack pnpm exec playwright test e2e/atlas/dograj.spec.ts e2e/dograj.spec.ts e2e/dograj-track.spec.ts` passes
+- [x] 13.2 The screens run writes its shots outside git
 #### Manual
 - [ ] 13.3 Screenshots compared with the atlas; PR check items recorded
 
