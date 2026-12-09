@@ -53,7 +53,7 @@ check. `Staff` stays imported from `src/spike-nuty/Staff.tsx` inside the lazy me
 - **Location**: src/graj/GrajScreen.tsx:153-155, src/graj/GrajScreen.atlas.tsx:126
 - **Detail**: The container scrolls `screenRef` into view when `ended` turns true, so after "Skończ" (at the bottom of the long playing screen) the player sees the result and the snapshot from the top. `screenRef` is attached only to the poster `<section>`; `GrajAtlasView` gets no ref, so in atlas the effect is a no-op and the ended view keeps the old scroll offset of the atlas frame (`atlas.css:120`, `overflow-y: auto`). The melody check already does it right (`sectionRef={contentRef}`). Behaviour differs between designs, against "no change to behaviour".
 - **Fix**: pass `screenRef` to `GrajAtlasView` (e.g. a `sectionRef` prop as in `MelodyCheckAtlasView`) and attach it to the ended (and playing) `<section>`; add a unit assertion that `scrollIntoView` is called on end in atlas.
-- **Decision**: FIX — one unambiguous fix, mirrors the existing melody pattern.
+- **Decision**: FIXED (66f0ee6)
 
 ### F2 — Empty visible notice box on "save failed" in atlas Graj
 - **Severity**: WARNING
@@ -62,7 +62,7 @@ check. `Staff` stays imported from `src/spike-nuty/Staff.tsx` inside the lazy me
 - **Location**: src/graj/GrajScreen.atlas.tsx:131-135
 - **Detail**: `<Notice live>` receives three `{cond && …}` children. JSX passes them as an array, which `Notice`'s empty check (`src/atlas/Notice.tsx:16`, only `undefined | null | false | ''`) does not treat as empty, so when `view.result === 'save-failed'` (all three false) a padded, coloured, empty notice box renders above the warning. Not caught by tests or screenshots (no save-failed shot).
 - **Fix**: compute the one message first (`const endMessage = view.result === 'saving' ? SAVING : … : null`) and render `<Notice live>{endMessage}</Notice>`; add a unit test for `result: 'save-failed'` asserting there is no empty status box (only the alert and the `SAVE_AGAIN` button).
-- **Decision**: FIX — clear defect, one fix.
+- **Decision**: FIXED (66f0ee6)
 
 ### F3 — Second atlas instrument picker in increment 4 (cross-increment duplication)
 - **Severity**: OBSERVATION
