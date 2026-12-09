@@ -468,8 +468,8 @@ stylesheet.
 
 ### Phase 1: Design preference, provider and gate
 #### Automated
-- [ ] 1.1 `corepack pnpm test -- src/design-choice` passes (parse, store, provider: default poster, unknown value poster, switching updates consumers and `html[data-design]`, failed save keeps the choice, gate renders nothing until load settles)
-- [ ] 1.2 `corepack pnpm typecheck` and `corepack pnpm lint` pass
+- [x] 1.1 `corepack pnpm test -- src/design-choice` passes (parse, store, provider: default poster, unknown value poster, switching updates consumers and `html[data-design]`, failed save keeps the choice, gate renders nothing until load settles)
+- [x] 1.2 `corepack pnpm typecheck` and `corepack pnpm lint` pass
 #### Manual
 - [ ] 1.3 On a fresh device profile the app opens in poster with no visible delay
 

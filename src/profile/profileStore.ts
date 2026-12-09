@@ -8,7 +8,8 @@
  *
  * The `profile` store also holds the weekly goal (Cel tygodniowy) under the
  * fixed key `weeklyGoal`, owned by `src/weekly-goal/`; this module never reads
- * or writes that key.
+ * or writes that key. The key `design` (the chosen look) belongs to
+ * `src/design-choice/`; this module never touches it either.
  */
 import { createConnection, type OpenConnection } from '../storage/index.ts';
 

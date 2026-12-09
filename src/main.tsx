@@ -1,6 +1,7 @@
 import { StrictMode, Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import './index.css';
+import { DesignProvider } from './design-choice/index.ts';
 import { registerAppUpdates } from './pwa/index.ts';
 import { requestPersistentStorage } from './storage/index.ts';
 import { createIndexedDbPracticeStore } from './practice/index.ts';
@@ -36,7 +37,9 @@ createRoot(root).render(
         <LazySpikeScreen />
       </Suspense>
     ) : (
-      <StartShell practiceStore={withReminderSync(createIndexedDbPracticeStore())} />
+      <DesignProvider>
+        <StartShell practiceStore={withReminderSync(createIndexedDbPracticeStore())} />
+      </DesignProvider>
     )}
   </StrictMode>,
 );
