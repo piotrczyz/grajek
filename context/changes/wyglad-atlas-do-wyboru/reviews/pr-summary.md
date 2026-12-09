@@ -23,4 +23,4 @@
 - **Also check (regression):** start page, Graj, Dograj się, Razem, weekly report and the "new version" bar in the Plakat look
 - **Out of scope / not verified:** the Atlas look of the screens themselves (next parts); in Atlas the screens still show their old content, some of it hard to read on the dark frame
 
-**Status:** Not ready: two small fixes to the shared groundwork are needed before the next parts start.
+**Status:** Ready to merge once you have checked the preview (together with the next parts, as recommended above).
