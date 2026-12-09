@@ -1,13 +1,40 @@
 @import 'tailwindcss';
 
-@theme {
+@theme static {
   --font-sans:
     system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
-  --color-brand: #1e3a8a;
+  --font-mono: ui-monospace, Menlo, 'SFMono-Regular', Consolas, monospace;
+
+  --color-ink: #172e29;
+  --color-pine: #10352e;
+  /* Deprecated alias: src/practice/LogPractice.tsx still uses bg-brand until area 2 rebuilds it. */
+  --color-brand: var(--color-pine);
+  --color-lime: #d2ed96;
+  --color-clay: #ffbf98;
+  --color-sky: #bcd8ef;
+  --color-milk: #fffaf0;
+  --color-paper: #f0ede5;
+  --color-line: #c4c6b8;
+  --color-notice: #f9dfad;
+  --color-notice-ink: #352e20;
+  --color-played: #cbe3b0;
+  --color-focus: #e28345;
+  --color-journal-accent: #d9e8c5;
+  --color-outline: #869c8f;
+  --color-field-line: #8b9b8e;
+  --color-pulse: #749571;
+  --color-rings: #305741;
+  --color-logo-mark: #64864e;
+
+  --radius-card: 30px;
+  --radius-art: 18px;
+  --radius-tile: 15px;
+  --radius-button: 12px;
+  --radius-field: 10px;
 }
 
 html {
-  font-size: 18px;
+  font-size: 16px;
 }
 
 html,
@@ -19,8 +46,122 @@ body,
 body {
   margin: 0;
   overflow: hidden;
-  background-color: var(--color-brand);
-  color: #ffffff;
+  background-color: var(--color-paper);
+  color: var(--color-ink);
   font-family: var(--font-sans);
+  line-height: 1.45;
   -webkit-text-size-adjust: 100%;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button,
+select {
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+/*
+ * Mode theme. AppFrame sets data-mode on its root; every src/ui component reads
+ * these variables, so a screen never picks colours itself.
+ */
+[data-mode] {
+  --accent: var(--color-lime);
+  --frame-bg: var(--color-pine);
+  --frame-fg: var(--color-milk);
+  --btn-bg: var(--accent);
+  --btn-fg: var(--color-ink);
+  --outline-color: var(--color-outline);
+}
+
+[data-mode='along'] {
+  --accent: var(--color-clay);
+}
+
+[data-mode='together'] {
+  --accent: var(--color-sky);
+}
+
+[data-mode='journal'] {
+  --accent: var(--color-journal-accent);
+  --frame-bg: var(--color-milk);
+  --frame-fg: var(--color-ink);
+  --btn-bg: var(--color-pine);
+  --btn-fg: #ffffff;
+}
+
+@layer components {
+  /* The phone card: full screen below 700 px, a centred card from 700 px up. */
+  .ui-frame-root {
+    height: 100%;
+    overflow-y: auto;
+    background: var(--frame-bg);
+    color: var(--frame-fg);
+  }
+
+  .ui-frame {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 100%;
+    margin: 0 auto;
+    background: var(--frame-bg);
+    color: var(--frame-fg);
+    padding-top: max(22px, env(safe-area-inset-top));
+    padding-bottom: max(22px, env(safe-area-inset-bottom));
+    padding-left: max(22px, env(safe-area-inset-left));
+    padding-right: max(22px, env(safe-area-inset-right));
+  }
+
+  @media (min-width: 700px) {
+    .ui-frame-root {
+      background: var(--color-paper);
+      padding: 24px 0;
+    }
+
+    .ui-frame {
+      max-width: 500px;
+      min-height: 580px;
+      border-radius: var(--radius-card);
+      padding: 25px;
+      box-shadow: 0 15px 40px #17372b19;
+    }
+  }
+
+  /* The kicker is generated content so it adds no DOM text for queries to match. */
+  .ui-kicker::before {
+    content: attr(data-kicker);
+  }
+
+  .ui-rings::after {
+    content: '';
+    position: absolute;
+    right: -65px;
+    top: -59px;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle, var(--color-rings) 0 2px, transparent 3px 9px);
+    pointer-events: none;
+  }
+
+  .ui-staff-lines {
+    background: repeating-linear-gradient(to bottom, transparent 0 8px, var(--color-rings) 8px 9px) center / 100% 45px
+      no-repeat;
+  }
 }

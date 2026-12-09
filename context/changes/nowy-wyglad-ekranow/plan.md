@@ -626,9 +626,9 @@ VexFlow in its lazy chunk.
 
 ### Phase 1: Tokens, global styles and primitives
 #### Automated
-- [ ] 1.1 `corepack pnpm vitest run src/ui` passes
-- [ ] 1.2 `corepack pnpm typecheck` and `corepack pnpm lint` pass
-- [ ] 1.3 `grep -rn "#[0-9a-fA-F]\{6\}" src/ui --include=*.tsx` finds no raw colour
+- [x] 1.1 `corepack pnpm vitest run src/ui` passes
+- [x] 1.2 `corepack pnpm typecheck` and `corepack pnpm lint` pass
+- [x] 1.3 `grep -rn "#[0-9a-fA-F]\{6\}" src/ui --include=*.tsx` finds no raw colour
 #### Manual
 - [ ] 1.4 Button, Art, Row and Notice rendered side by side match the atlas `.btn`, `.art`, `.row`, `.notice`
 

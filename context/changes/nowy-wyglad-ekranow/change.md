@@ -1,7 +1,7 @@
 ---
 change_id: nowy-wyglad-ekranow
 title: New visual design of the app screens (stage 1)
-status: planned
+status: implementing
 created: 2026-12-09
 updated: 2026-12-09
 archived_at: null

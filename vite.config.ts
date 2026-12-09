@@ -4,8 +4,8 @@ import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
-// Matches the welcome screen background so the Android splash and iOS status bar blend in.
-const THEME_COLOR = '#1e3a8a';
+// Matches the pine of the app frame so the Android splash and iOS status bar blend in.
+const THEME_COLOR = '#10352e';
 
 // Build id sent with spike telemetry: the short commit SHA in CI, 'dev' locally.
 const APP_BUILD = process.env.GITHUB_SHA?.slice(0, 7) || 'dev';
