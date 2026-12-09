@@ -2,7 +2,7 @@
 # Implementation Review: Atlas design as a selectable alternative look — increment 4 (A4, Dograj się)
 
 **Plan**: context/changes/wyglad-atlas-do-wyboru/plan.md   **Scope**: increment 4 (phases 12-13)   **Date**: 2026-12-09
-**Round**: 1   **Verdict**: APPROVED   **Findings**: 4
+**Round**: 2   **Verdict**: APPROVED   **Findings**: 4 (+ orchestrator O1, verified r2)
 
 Diff: `git diff feat/wyglad-atlas-do-wyboru/1...HEAD` (stacked on increment 1), 16 files, +1076/-4;
 code part 15 files, so two read-only evidence passes (plan drift; safety and patterns) ran on sonnet.
@@ -81,3 +81,10 @@ Architecture gate: `context/architecture/model.c4` absent; not run.
 ## UI check notes (design-system.md *Sprawdzenie przed oddaniem zmiany UI*)
 - Checked: atlas views against atlas pages `dpick`, `base`, `dsetup`, `import`, `deltrack`, `count`, `record`, `take`, `takes`, `export`, `delete`, `playback` (structure from the spec; live shots for pick/setup/import/deltrack); 390 px screenshots of both designs; roles, names and test ids kept; visible focus comes from the shared atlas set (no local styles).
 - Not checked here: 320 px width, contrast by measurement; no animation added by this increment (the shared `Waveform` is decorative).
+
+## Round 2
+Scope: the orchestrator's O1 (`reviews/orchestrator-r1-inc-4.md`, local atlas instrument picker duplicated the shared one), fixed in `85b339f` (delete `src/dograj/atlas/InstrumentPick.tsx`) and `66dcde9` (`DograjScreen.atlas.tsx` uses `InstrumentPicker` from the `src/atlas/index.ts` barrel, exported at `src/atlas/index.ts:13`). Evidence: `reviews/fix-r1-inc-4.md`.
+
+- **O1 — FIXED (66dcde9) — verified r2.** The instrument step renders the same tree as before: `<section aria-labelledby="dograj-title">`, `ScreenHeader id="dograj-title"` with `TITLE`, `Lead` with `CHOOSE_INSTRUMENT`, `ChoiceGrid` keyed by label (inside the shared picker), back `Button` passed as `children`; the label maps back to the area's `InstrumentChoice` (`DograjScreen.atlas.tsx:81-98`). No local picker file, no `className`/`style` under `src/dograj/atlas` or in `DograjScreen.atlas.tsx`. Poster JSX unchanged: no fix commit touches `src/dograj/DograjScreen.tsx`. Fix stayed inside owned files; no ACCEPT/DISMISS finding touched.
+- Re-run here: `corepack pnpm exec vitest run src/dograj` PASS (16 files, 123 tests); `corepack pnpm exec tsc -b` PASS (exit 0); `corepack pnpm build` PASS. From `fix-r1-inc-4.md` (not re-run): full unit suite 1318/1318, eslint clean, e2e `e2e/atlas/dograj.spec.ts` + `e2e/dograj.spec.ts` 3 passed. No test added (pure refactor covered by existing specs), so no red-first proof expected.
+- Verdict stays APPROVED. `pr-summary.md` unchanged (nothing the client sees changed).
