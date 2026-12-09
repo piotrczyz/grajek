@@ -2,14 +2,14 @@
 # Implementation Review: New visual design of the app screens (stage 1), increment 1 (A1 Shared UI layer and app shell)
 
 **Plan**: context/changes/nowy-wyglad-ekranow/plan.md   **Scope**: increment 1 (phases 1-4)   **Date**: 2026-12-09
-**Round**: 2   **Verdict**: NEEDS_ATTENTION   **Findings**: 13
+**Round**: 3   **Verdict**: APPROVED   **Findings**: 14
 
 Base: `main` (increment 1 has no dependency). Diff: 50 files, +2776/-72 (code part ~1,750 lines in ~42 files; two read-only sonnet evidence passes were used, decisions are the reviewer's).
 
 ## Verdicts
 | Dimension | Verdict |
 |---|---|
-| Plan Adherence | WARNING |
+| Plan Adherence | PASS |
 | Scope Discipline | PASS |
 | Safety & Quality | PASS |
 | Architecture | PASS |
@@ -77,7 +77,7 @@ Manual rows: 3.4 is covered by `e2e/design-smoke.spec.ts` (mode + computed `--ac
 - **Location**: src/ui/index.ts (absent); atlas `grajek-ekrany.html` `.notes{font-size:28px;font-weight:720;letter-spacing:.05em}`, `hints()` on `#play`, `#answer`
 - **Detail**: Phase 9's `HintNotes.tsx` must show the chord tones in the atlas `.notes` style and keep the `hint-tones`/`hint-extras` test ids (`src/graj/GrajScreen.tsx`, `GrajScreen.test.tsx`). No `src/ui` component renders that style and `Lead` takes no test id; under the plan's rule area 3 would have to stop.
 - **Fix**: Add a `Notes` component (big tone line; renders a list of items or children, `aria-label`/`data-testid` passthrough), export it, add its row to the catalogue in `src/ui/README.md` (the living copy), and test it.
-- **Decision**: FIXED (3bb4219) — r2: incomplete. `Notes` (src/ui/Notes.tsx:7-12) renders one `<p>` with the items joined by spaces, so the chord tones are no longer list items. The contract area 3 must keep is a list: `GrajScreen.test.tsx:322-329` reads the `hint-tones`/`hint-extras` items, `e2e/graj.spec.ts:174-189` uses `getByTestId('hint-tones').locator('li')`; a `<ul>` passed as `children` would sit inside a `<p>` (invalid HTML). The atlas separator is ` · `, not a space. r2 fix: render `<ul>` (passthrough on it) with one `<li>` per item, inline, the ` · ` separator drawn as aria-hidden CSS/markup so each `li` text stays the bare note; drop the `children` branch or render it in a `<div>`; update the test to assert list items.
+- **Decision**: FIXED (3bb4219) — verified r3. (r2 note, kept for history: incomplete. `Notes` (src/ui/Notes.tsx:7-12) renders one `<p>` with the items joined by spaces, so the chord tones are no longer list items. The contract area 3 must keep is a list: `GrajScreen.test.tsx:322-329` reads the `hint-tones`/`hint-extras` items, `e2e/graj.spec.ts:174-189` uses `getByTestId('hint-tones').locator('li')`; a `<ul>` passed as `children` would sit inside a `<p>` (invalid HTML). The atlas separator is ` · `, not a space. r2 fix: render `<ul>` (passthrough on it) with one `<li>` per item, inline, the ` · ` separator drawn as aria-hidden CSS/markup so each `li` text stays the bare note; drop the `children` branch or render it in a `<div>`; update the test to assert list items.)
 
 ### F6 — HeroLink drops the `aria-label` its type accepts
 - **Severity**: WARNING
@@ -151,8 +151,20 @@ Manual rows: 3.4 is covered by `e2e/design-smoke.spec.ts` (mode + computed `--ac
 - **Fix**: none (remove when convenient)
 - **Decision**: ACCEPT
 
+### F14 — The Notes separator is CSS generated content, not hidden from assistive tech
+- **Severity**: OBSERVATION
+- **Impact**: LOW
+- **Dimension**: Safety & Quality
+- **Location**: src/ui/Notes.tsx:14 (`not-last:after:content-['_·_']`, built as `content:" · "`)
+- **Detail**: The r2 fix note asked for an aria-hidden separator. `::after` content is included in the accessibility tree by most browsers, so a screen reader may read "C · E · G". Each `li`'s DOM `textContent` stays the bare note (asserted in `composites.test.tsx`), which is the contract area 3's tests and `e2e/graj.spec.ts` rely on; the announced middle dot is harmless.
+- **Fix**: Optional later: `content: ' · ' / ''` (alt text) if a screen-reader pass asks for it.
+- **Decision**: ACCEPT — no functional or test-contract impact.
+
 ## Round 2
 Re-review of fix commit 7f00fc5 (evidence `reviews/fix-r1.md`: red-first 5 failing before the fix, full suite 1297/1297 vs baseline 1291, typecheck/lint/build exit 0). Re-ran here: `vitest run src/ui src/start src/App.test.tsx` 130/130 PASS; `typecheck`, `lint`, `build` exit 0; `playwright test e2e/design-smoke.spec.ts e2e/update.spec.ts e2e/offline.spec.ts` 9/9 PASS (shell changed: `UpdateBanner` now in the `AppFrame` `status` slot inside the `data-mode` root). F1, F2, F3, F4, F6, F7 verified: each fix is in the diff and its test asserts the behaviour that failed (status slot inside the mode root, per-day `listitem` names and `aria-current`, list name on the `<ul>`, no `bg-transparent`/`text-inherit` on a played action day, arrow keys in ChoiceGrid radio mode via shared `radioKeys.ts`, `aria-label` on both HeroLink branches, passthrough on BeatBar/RowList/Notice) and the README rows match the code. F5 is incomplete (see F5). Regression sweep: the fix touched only `src/ui/**`, `src/start/StartShell.tsx` and the review folder (owned files); no ACCEPT/DISMISS finding was touched.
+
+## Round 3
+Re-review of fix commit 3bb4219 (F5 only; evidence `reviews/fix-r2.md`: red-first 1 failing with Notes.tsx reverted, full suite 1297/1297 vs baseline 1297, typecheck/lint/build exit 0). The fix matches the r2 note: `Notes` renders a `<ul>` with the passthrough props and one inline `<li>` per item, `items` is required and the `children` branch is gone. The ` · ` separator is CSS (`content:" · "` is in the built CSS), so each `li` text is the bare note. The test asserts `UL`, `aria-label` on the list and list items `['C','E','G']`, which fails on the old `<p>`. The README row matches the code. Re-ran here: `vitest run src/ui` 4 files 47/47 PASS; `typecheck` exit 0; `build` exit 0. Regression sweep: the code changes stay in `src/ui/Notes.tsx`, `src/ui/README.md` and `src/ui/composites.test.tsx` (owned files). `Notes` has no consumer yet. No ACCEPT/DISMISS finding was touched. The fix commit also rewrote this report's line endings (no content change apart from the F5 decision). One new OBSERVATION (F14, ACCEPT).
 
 ## Token fidelity (checked against the atlas CSS)
 Colours ink/pine/lime/clay/sky/milk/paper/line/notice/notice-ink/played/focus/journal-accent match the atlas exactly; radii card 30, art 18, tile 15, button 12, field 10; Button min-height 47, padding 10/14, outline border `#869c8f`, journal primary pine on white (`.light .btn`); ActionList/TileGrid/ChoiceGrid gap 8; frame padding max(22px, safe area) below 700 px and 25 px card from 700 px; focus outline 3 px `#e28345` offset 3; accent per mode lime/clay/sky/`#d9e8c5`. Minor: Row border uses `currentColor/30` instead of `#8a9b8c70`, h1 steps 30 → 40 px instead of `clamp(30px,3.3vw,45px)`; both acceptable.
