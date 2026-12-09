@@ -1,6 +1,13 @@
-.poster-app {
+:root {
   --poster-paper: #ecebf3;
   --poster-ink: #16141f;
+}
+
+:root:has(.poster-app--graj):not(:has(.graj-ended)) {
+  --poster-paper: var(--poster-ink);
+}
+
+.poster-app {
   --poster-text: var(--poster-ink);
   --poster-surface: #fff;
   --poster-line: var(--poster-ink);
@@ -20,7 +27,6 @@
 }
 
 .poster-app--graj {
-  --poster-paper: #16141f;
   --poster-text: #fff;
   --poster-surface: #2a2738;
   --poster-line: #807a96;
@@ -299,7 +305,6 @@
 }
 
 .poster-app--graj:has(.graj-ended) {
-  --poster-paper: #ecebf3;
   --poster-text: #16141f;
   --poster-surface: #fff;
   --poster-line: #16141f;
@@ -355,8 +360,9 @@
 .room-actions button { flex: 1; }
 .melody-result > [role='status'] { color: var(--poster-blue); }
 
+:root:has(.poster-app--dograj) { --poster-paper: #2b4bff; }
+
 .poster-app--dograj {
-  --poster-paper: #2b4bff;
   --poster-text: #fff;
   --poster-muted: #e6e3ff;
   --poster-highlight: #ffc531;
@@ -403,7 +409,7 @@
 .dograj-record:disabled { opacity: .48; }
 .dograj-headphones { text-align: center; font-size: .9rem; }
 
-.poster-app--razem { --poster-paper: #ffc531; }
+:root:has(.poster-app--razem) { --poster-paper: #ffc531; }
 .room-panel { background: var(--poster-ink); color: #fff; }
 .room-actions button:first-child { background: var(--poster-yellow); color: var(--poster-ink); }
 .room-actions button + button { border-color: #fff; background: transparent; color: #fff; }
