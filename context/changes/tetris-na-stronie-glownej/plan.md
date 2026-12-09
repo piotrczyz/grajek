@@ -36,7 +36,7 @@ Rendering as DOM beat canvas because jsdom has no canvas and a 10x20 grid re-ren
 ## Increments
 | # | Name | Phases | Depends on | User-visible | Status | PR |
 |---|---|---|---|---|---|---|
-| 1 | Tetris game on the main page | 1-3 | — | yes | in-progress | — |
+| 1 | Tetris game on the main page | 1-3 | — | yes | done | — |
 
 ## Critical Implementation Details
 - **Timing and lifecycle**: gravity uses one `setTimeout` chain (or an interval re-created when the speed level changes) cleared on unmount, on pause and on game over. The game pauses on `visibilitychange` to hidden. No timer runs while paused or over.
