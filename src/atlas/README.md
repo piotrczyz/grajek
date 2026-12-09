@@ -52,7 +52,6 @@ journal and `DesignFrame` (`src/design-choice/`) renders it. Atlas ids are the `
 | `WeekStrip` | `WeekStrip.tsx` | `days: {key,label,played,today?,name?,action?: {name,onClick}}[]`, `label` (accessible name of the list). `name` is the spoken name of the day (`aria-label` of the `<li>`). Played days: glyph ♪, underline and tint, `data-played="true"` on the `<li>`; `today` sets `aria-current="date"`; `action` makes the day a button named `action.name`. | week, journal |
 | `Calendar` | `Calendar.tsx` | `weekdays: string[]`, `offset: number` (empty cells before day 1), `days: {key,label,played,name?,today?}[]`, `label` (accessible name of the `<ul>`). `name` is the spoken name of the day (`aria-label` of the `<li>`); `today` sets `aria-current="date"`. Played days bold + underlined + tinted, `data-played="true"` on the `<li>`. | month |
 | `ActionList` | `ActionList.tsx` | `children`: a vertical stack with an 8 px gap for buttons and links | every page with 2+ actions |
-
 | `DesignPicker` (atlas look) | `src/design-choice/DesignPicker.tsx` | the journal's "Wygląd aplikacji" selector, built from `ChoiceGroup`; the poster look of it lives in the same file | profile |
 
 ## How the pieces fit
