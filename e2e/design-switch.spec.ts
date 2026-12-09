@@ -82,3 +82,18 @@ for (const route of ROUTES) {
     expect(body).toBe('rgb(240, 237, 229)');
   });
 }
+
+test('atlas leaves room for a status strip after the frame, inside the viewport', async ({ page }) => {
+  await setDesign(page, 'atlas');
+  await expect(page.getByRole('main')).toHaveClass(/atlas-frame/);
+  const box = await page.evaluate(() => {
+    const bar = document.createElement('div');
+    bar.className = 'atlas-status-bar';
+    bar.textContent = 'Pasek';
+    document.getElementById('root')?.appendChild(bar);
+    const r = bar.getBoundingClientRect();
+    return { top: r.top, bottom: r.bottom, height: window.innerHeight };
+  });
+  expect(box.top).toBeGreaterThan(0);
+  expect(box.bottom).toBeLessThanOrEqual(box.height);
+});

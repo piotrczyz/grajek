@@ -9,8 +9,9 @@ export type DesignName = 'poster' | 'atlas';
  */
 export async function setDesign(page: Page, value: DesignName | string): Promise<void> {
   await page.goto('./');
+  // The app's own versioned open must come first: an unversioned open here would create an empty v1.
+  await page.waitForFunction(async () => (await indexedDB.databases()).some((d) => d.name === 'grajek' && (d.version ?? 0) >= 1));
   await page.evaluate(async (design) => {
-    // Wait for the app's own open to finish creating the stores before writing.
     const db = await new Promise<IDBDatabase>((resolve, reject) => {
       const request = indexedDB.open('grajek');
       request.onsuccess = () => resolve(request.result);

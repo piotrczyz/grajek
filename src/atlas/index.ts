@@ -1,5 +1,6 @@
 export { ActionList } from './ActionList.tsx';
 export { AtlasTopBar } from './AtlasTopBar.tsx';
+export { AtlasStatusBar } from './AtlasStatusBar.tsx';
 export { Art } from './Art.tsx';
 export { BeatBar } from './BeatBar.tsx';
 export { Button, LinkButton } from './Button.tsx';
