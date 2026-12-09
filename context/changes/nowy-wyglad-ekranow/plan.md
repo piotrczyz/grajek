@@ -650,8 +650,8 @@ VexFlow in its lazy chunk.
 
 ### Phase 4: Design smoke spec and screenshot harness
 #### Automated
-- [x] 4.1 `corepack pnpm exec playwright test e2e/design-smoke.spec.ts` passes
-- [x] 4.2 `corepack pnpm exec playwright test -c playwright.screens.config.ts e2e/screens/shell.screens.ts` writes PNGs under `.worktrees/_screenshots/nowy-wyglad-ekranow/shell/` of the main checkout and `git status --porcelain` shows none
+- [x] 4.1 `corepack pnpm exec playwright test e2e/design-smoke.spec.ts` passes — 7e9987a
+- [x] 4.2 `corepack pnpm exec playwright test -c playwright.screens.config.ts e2e/screens/shell.screens.ts` writes PNGs under `.worktrees/_screenshots/nowy-wyglad-ekranow/shell/` of the main checkout and `git status --porcelain` shows none — 7e9987a
 #### Manual
 - [ ] 4.3 Shell screenshots compared with the atlas: top bar, kicker, margins and card shape match
 
