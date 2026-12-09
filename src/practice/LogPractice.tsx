@@ -20,6 +20,8 @@ import {
   type Practice,
   type PracticeStore,
 } from './practiceStore.ts';
+import { useDesign } from '../design-choice/index.ts';
+import { LogPracticeAtlas } from './LogPractice.atlas.tsx';
 import { backdateDays, WEEKDAY_LABELS, weekdayIndex } from './week.ts';
 import { instrumentIcon } from '../profile/instruments.ts';
 import type { Instrument } from '../profile/profileStore.ts';
@@ -65,6 +67,7 @@ export function LogPractice({
   onSaved,
   onCancel,
 }: LogPracticeProps) {
+  const design = useDesign();
   const headingId = useId();
   const instrumentLabelId = useId();
   const emojiLabelId = useId();
@@ -100,6 +103,48 @@ export function LogPractice({
       setFailed(true);
       setSaving(false);
     }
+  }
+
+  if (design === 'atlas') {
+    return (
+      <LogPracticeAtlas
+        headingId={headingId}
+        noteId={noteId}
+        instruments={
+          instruments.length > 1
+            ? instruments.map((instrument) => ({ value: instrument.id, label: instrument.name }))
+            : undefined
+        }
+        instrumentId={instrumentId}
+        onInstrument={setInstrumentId}
+        dayOptions={[...days].reverse().map((key) => {
+          const index = days.indexOf(key);
+          const weekday = WEEKDAY_LABELS[weekdayIndex(key)];
+          return {
+            value: key,
+            label: [TODAY_CHIP, YESTERDAY_CHIP][index] ?? weekday.short,
+            accessibleName: index > 1 ? weekday.full : undefined,
+          };
+        })}
+        day={day}
+        onDay={setDay}
+        durationOptions={DURATION_CHOICES.map((minutes) => ({ value: String(minutes), label: minutesLabel(minutes) }))}
+        duration={String(duration)}
+        onDuration={(minutes) => setDuration(Number(minutes))}
+        expanded={expanded}
+        onToggleMore={setExpanded}
+        note={note}
+        onNote={setNote}
+        maxNoteLength={NOTE_MAX_LENGTH}
+        emojiOptions={PRACTICE_EMOJI.map((option) => ({ value: option, label: option }))}
+        emoji={emoji}
+        onEmoji={(option) => setEmoji((current) => (current === option ? null : option))}
+        failed={failed}
+        saving={saving}
+        onSave={save}
+        onCancel={onCancel}
+      />
+    );
   }
 
   return (

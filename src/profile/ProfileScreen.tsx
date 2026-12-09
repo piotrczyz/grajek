@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { BadgesCard } from '../badges/index.ts';
+import { useDesign } from '../design-choice/index.ts';
 import { backdatedMessage, LOG_BUTTON, SAVED_MESSAGE } from '../practice/copy.ts';
 import { LogPractice } from '../practice/LogPractice.tsx';
 import { DEFAULT_DURATION, type PracticeStore } from '../practice/practiceStore.ts';
@@ -7,6 +8,7 @@ import { dayKey, weekDays } from '../practice/week.ts';
 import { WeekView } from '../practice/WeekView.tsx';
 import { ShareCardButton } from '../progress-card/index.ts';
 import { WeeklyGoalCard } from '../weekly-goal/WeeklyGoalCard.tsx';
+import { JournalHeaderAtlas, LogButtonAtlas } from './ProfileScreen.atlas.tsx';
 import type { Profile } from './profileStore.ts';
 
 interface ProfileScreenProps {
@@ -19,6 +21,7 @@ interface ProfileScreenProps {
  * session (today, or a tapped empty past day) and the current week.
  */
 export function ProfileScreen({ profile, practiceStore }: ProfileScreenProps) {
+  const atlas = useDesign() === 'atlas';
   const [logging, setLogging] = useState(false);
   // The day to preselect in the panel; `undefined` = today.
   const [logDay, setLogDay] = useState<string | undefined>(undefined);
@@ -83,10 +86,14 @@ export function ProfileScreen({ profile, practiceStore }: ProfileScreenProps) {
 
   return (
     <>
-      <header className="journal-header">
-        <h1>Dziennik</h1>
-        <p className="poster-profile-pill"><span>{profile.name} · <span>{instrument.name}</span></span></p>
-      </header>
+      {atlas ? (
+        <JournalHeaderAtlas name={profile.name} instrument={instrument.name} />
+      ) : (
+        <header className="journal-header">
+          <h1>Dziennik</h1>
+          <p className="poster-profile-pill"><span>{profile.name} · <span>{instrument.name}</span></span></p>
+        </header>
+      )}
       {logging ? (
         <LogPractice
           store={practiceStore}
@@ -107,6 +114,8 @@ export function ProfileScreen({ profile, practiceStore }: ProfileScreenProps) {
           }}
           onCancel={() => setLogging(false)}
         />
+      ) : atlas ? (
+        <LogButtonAtlas onOpen={() => openPanel()} savedMessage={savedMessage} />
       ) : (
         <>
           <button

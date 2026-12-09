@@ -1,4 +1,6 @@
 import { useId, useState, type FormEvent } from 'react';
+import { useDesign } from '../design-choice/index.ts';
+import { CreateProfileAtlas } from './CreateProfileScreen.atlas.tsx';
 import { GREETING, RETRY_MESSAGE } from './copy.ts';
 import { INSTRUMENT_PRESETS, OTHER_INSTRUMENT_ICON } from './instruments.ts';
 import { NAME_MAX_LENGTH, validateProfileInput, type Profile, type ProfileStore } from './profileStore.ts';
@@ -13,6 +15,7 @@ interface CreateProfileScreenProps {
 }
 
 export function CreateProfileScreen({ store, onCreated, continueToPlay = false }: CreateProfileScreenProps) {
+  const design = useDesign();
   const nameId = useId();
   const otherId = useId();
   const groupLabelId = useId();
@@ -38,6 +41,28 @@ export function CreateProfileScreen({ store, onCreated, continueToPlay = false }
       setFailed(true);
       setSaving(false);
     }
+  }
+
+  if (design === 'atlas') {
+    return (
+      <CreateProfileAtlas
+        nameId={nameId}
+        otherId={otherId}
+        groupLabelId={groupLabelId}
+        name={name}
+        onName={setName}
+        maxLength={NAME_MAX_LENGTH}
+        choice={choice}
+        otherLabel={OTHER}
+        onChoice={setChoice}
+        other={other}
+        onOther={setOther}
+        failed={failed}
+        disabled={!valid || saving}
+        submitLabel={continueToPlay ? 'Graj' : 'Gotowe'}
+        onSubmit={handleSubmit}
+      />
+    );
   }
 
   return (

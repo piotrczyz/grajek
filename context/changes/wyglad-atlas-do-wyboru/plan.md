@@ -498,13 +498,13 @@ stylesheet.
 
 ### Phase 5: A2 — start and weekly report
 #### Automated
-- [x] 5.1 `corepack pnpm test -- src/start src/weekly-report` passes; existing poster tests unchanged
+- [x] 5.1 `corepack pnpm test -- src/start src/weekly-report` passes; existing poster tests unchanged — 75098db
 #### Manual
 - [ ] 5.2 Atlas start and report match `#home`, `#week`
 
 ### Phase 6: A2 — journal chrome, profile creation, log and week
 #### Automated
-- [ ] 6.1 `corepack pnpm test -- src/App src/profile src/practice` passes; a new test switches design with the log panel open and a minutes choice made, and both survive
+- [x] 6.1 `corepack pnpm test -- src/App src/profile src/practice` passes; a new test switches design with the log panel open and a minutes choice made, and both survive
 #### Manual
 - [ ] 6.2 Atlas journal top and log match `#profile`, `#journal`, `#log`, `#logged`
 

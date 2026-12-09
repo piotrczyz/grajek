@@ -1,3 +1,5 @@
+import { WeekStrip } from '../atlas/index.ts';
+import { useDesign } from '../design-choice/index.ts';
 import { logDayHint, MUSIC_DAY_LABEL, TODAY_LABEL, WEEK_LABEL } from './copy.ts';
 import { backdateDays, WEEKDAY_LABELS } from './week.ts';
 
@@ -36,7 +38,31 @@ function dayLabel(full: string, music: boolean, isToday: boolean): string {
  * With `onLogDay`, the empty days 1 to 3 days back are buttons to log them.
  */
 export function WeekView({ days, musicDays, today, onLogDay }: WeekViewProps) {
+  const design = useDesign();
   const loggable = onLogDay ? pastLoggableDays(today) : new Set<string>();
+  if (design === 'atlas') {
+    return (
+      <WeekStrip
+        label={WEEK_LABEL}
+        days={days.map((day, index) => {
+          const music = musicDays.has(day);
+          const { short, full } = WEEKDAY_LABELS[index];
+          return {
+            key: day,
+            label: short,
+            played: music,
+            today: day === today,
+            name: dayLabel(full, music, day === today),
+            action:
+              onLogDay !== undefined && !music && loggable.has(day)
+                ? { name: logDayHint(full), onClick: () => onLogDay(day) }
+                : undefined,
+          };
+        })}
+      />
+    );
+  }
+
   return (
     <ul aria-label={WEEK_LABEL} className="grid w-full max-w-sm grid-cols-7 gap-1.5">
       {days.map((day, index) => {

@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { DesignFrame, DesignPicker } from './design-choice/index.ts';
+import { DesignFrame, DesignPicker, useDesign } from './design-choice/index.ts';
 import { createIndexedDbPracticeStore, type PracticeStore } from './practice/index.ts';
 import { RETRY_MESSAGE } from './profile/copy.ts';
+import { JournalBackAtlas, LoadFailedAtlas } from './profile/AppChrome.atlas.tsx';
 import { CreateProfileScreen } from './profile/CreateProfileScreen.tsx';
 import { ProfileScreen } from './profile/ProfileScreen.tsx';
 import { createIndexedDbPracticeTimeStore, PracticeTimeCard } from './practice-time/index.ts';
@@ -31,6 +32,7 @@ interface AppProps {
 }
 
 export function App({ store: injected, practiceStore: injectedPractice, onHome, onProfileCreated }: AppProps = {}) {
+  const atlas = useDesign() === 'atlas';
   const [store] = useState(() => injected ?? createIndexedDbProfileStore());
   const [practiceStore] = useState(() => injectedPractice ?? createIndexedDbPracticeStore());
   const [practiceTimeStore] = useState(() => withReminderSync(createIndexedDbPracticeTimeStore()));
@@ -55,17 +57,20 @@ export function App({ store: injected, practiceStore: injectedPractice, onHome, 
   return (
     <>
       <DesignFrame posterClassName="poster-app poster-app--journal" route="dziennik">
-        {onHome && (
-          <button
-            type="button"
-            onClick={onHome}
-            className="poster-back journal-back" aria-label={HOME}
-          >
-            ←
-          </button>
-        )}
+        {onHome &&
+          (atlas ? (
+            <JournalBackAtlas onHome={onHome} />
+          ) : (
+            <button
+              type="button"
+              onClick={onHome}
+              className="poster-back journal-back" aria-label={HOME}
+            >
+              ←
+            </button>
+          ))}
         {state.kind !== 'loading' && (
-          <div className="journal-layout">
+          <div className={atlas ? undefined : 'journal-layout'}>
             {state.kind === 'create' && (
               <CreateProfileScreen
                 store={store}
@@ -99,7 +104,15 @@ export function App({ store: injected, practiceStore: injectedPractice, onHome, 
                 <DesignPicker />
               </>
             )}
-            {state.kind === 'load-failed' && (
+            {state.kind === 'load-failed' && atlas && (
+              <LoadFailedAtlas
+                onRetry={() => {
+                  setState({ kind: 'loading' });
+                  setAttempt((n) => n + 1);
+                }}
+              />
+            )}
+            {state.kind === 'load-failed' && !atlas && (
               <>
                 <p role="alert" className="max-w-xs text-2xl leading-snug font-semibold">
                   {RETRY_MESSAGE}
