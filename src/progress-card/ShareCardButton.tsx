@@ -1,4 +1,6 @@
 import { useState } from 'react';
+import { Button, Notice } from '../atlas/index.ts';
+import { useDesign } from '../design-choice/index.ts';
 import { buildCardModel, type CardModel } from './cardModel.ts';
 import { DOWNLOADED_MESSAGE, SHARE_BUTTON, SHARE_FAILED_MESSAGE } from './copy.ts';
 import { renderCardPng } from './renderCard.ts';
@@ -24,6 +26,7 @@ export function ShareCardButton({
   render = renderCardPng,
   share = shareCardImage,
 }: ShareCardButtonProps) {
+  const design = useDesign();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -43,6 +46,17 @@ export function ShareCardButton({
       setBusy(false);
     }
   };
+
+  if (design === 'atlas') {
+    return (
+      <>
+        <Button variant="outline" onClick={onClick} disabled={busy} aria-busy={busy}>
+          {SHARE_BUTTON}
+        </Button>
+        <Notice live>{message}</Notice>
+      </>
+    );
+  }
 
   return (
     <>

@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react';
+import { useDesign } from '../design-choice/index.ts';
+import { BadgesAtlas } from './BadgesCard.atlas.tsx';
 import { createIndexedDbBadgeStore, type BadgeStore, type EarnedBadge } from './badgeStore.ts';
 import { badgeById } from './catalog.ts';
 import { COLLECTION_LABEL, COLLECTION_TOGGLE, DISMISS, NEW_BADGE, NEW_BADGES, retroSummary } from './copy.ts';
@@ -22,6 +24,7 @@ const dismissButton = 'min-h-14 rounded-2xl bg-poster-yellow px-8 text-2xl font-
  * earned yet. Any storage failure hides the block; the next save tries again.
  */
 export function BadgesCard({ savedCount, store: injected, now: injectedNow }: BadgesCardProps) {
+  const design = useDesign();
   const [store] = useState(() => injected ?? createIndexedDbBadgeStore());
   const [now] = useState(() => injectedNow ?? (() => new Date()));
   const [earned, setEarned] = useState<EarnedBadge[]>([]);
@@ -63,6 +66,12 @@ export function BadgesCard({ savedCount, store: injected, now: injectedNow }: Ba
   }, [savedCount, store, now]);
 
   if (failed || (earned.length === 0 && !message)) return null;
+
+  if (design === 'atlas') {
+    return (
+      <BadgesAtlas message={message} earned={earned} open={open} onToggle={setOpen} onDismiss={() => setMessage(null)} />
+    );
+  }
 
   return (
     <section className="flex w-full max-w-sm flex-col items-center gap-4">

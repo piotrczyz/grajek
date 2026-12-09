@@ -1,4 +1,6 @@
 import { useId, useState, type FormEvent } from 'react';
+import { useDesign } from '../design-choice/index.ts';
+import { AddInstrumentAtlas } from './AddInstrumentForm.atlas.tsx';
 import { INSTRUMENT_PRESETS, OTHER_INSTRUMENT_ICON } from '../profile/instruments.ts';
 import {
   NAME_MAX_LENGTH,
@@ -34,6 +36,7 @@ const sameName = (a: string, b: string) => a.trim().toLocaleLowerCase('pl') === 
 
 /** Pick a preset (one not owned yet) or type a name under "Inny", then "Dodaj". */
 export function AddInstrumentForm({ instruments, profileStore, onAdded, onCancel }: AddInstrumentFormProps) {
+  const design = useDesign();
   const groupLabelId = useId();
   const otherId = useId();
   const [choice, setChoice] = useState<string | null>(null);
@@ -60,6 +63,29 @@ export function AddInstrumentForm({ instruments, profileStore, onAdded, onCancel
       setFailed(true);
       setSaving(false);
     }
+  }
+
+  if (design === 'atlas') {
+    return (
+      <AddInstrumentAtlas
+        otherId={otherId}
+        items={[...presets, { label: OTHER_INSTRUMENT, icon: OTHER_INSTRUMENT_ICON }].map((preset) => ({
+          id: preset.label,
+          label: preset.label,
+          icon: preset.icon,
+        }))}
+        choice={choice}
+        onChoice={setChoice}
+        otherChosen={choice === OTHER_INSTRUMENT}
+        other={other}
+        onOther={setOther}
+        maxLength={NAME_MAX_LENGTH}
+        failed={failed}
+        disabled={!valid || saving}
+        onSubmit={handleSubmit}
+        onCancel={onCancel}
+      />
+    );
   }
 
   return (

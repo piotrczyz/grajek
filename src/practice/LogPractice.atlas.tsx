@@ -33,7 +33,7 @@ interface LogPracticeAtlasProps {
 export function LogPracticeAtlas(props: LogPracticeAtlasProps) {
   return (
     <section aria-labelledby={props.headingId}>
-      <ScreenHeader id={props.headingId} level={2} title={PANEL_HEADING} />
+      <ScreenHeader id={props.headingId} level={2} kicker="" title={PANEL_HEADING} />
       {props.instruments ? (
         <ChoiceGroup label={INSTRUMENT_LABEL} options={props.instruments} value={props.instrumentId} onChange={props.onInstrument} />
       ) : null}

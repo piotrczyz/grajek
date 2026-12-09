@@ -504,13 +504,13 @@ stylesheet.
 
 ### Phase 6: A2 — journal chrome, profile creation, log and week
 #### Automated
-- [x] 6.1 `corepack pnpm test -- src/App src/profile src/practice` passes; a new test switches design with the log panel open and a minutes choice made, and both survive
+- [x] 6.1 `corepack pnpm test -- src/App src/profile src/practice` passes; a new test switches design with the log panel open and a minutes choice made, and both survive — 5db9188
 #### Manual
 - [ ] 6.2 Atlas journal top and log match `#profile`, `#journal`, `#log`, `#logged`
 
 ### Phase 7: A2 — remaining journal cards
 #### Automated
-- [ ] 7.1 `corepack pnpm test` passes; existing card tests (including `WeekView.test.tsx` and `MonthCard.test.tsx` class assertions, which stay poster) unchanged
+- [x] 7.1 `corepack pnpm test` passes; existing card tests (including `WeekView.test.tsx` and `MonthCard.test.tsx` class assertions, which stay poster) unchanged
 #### Manual
 - [ ] 7.2 Atlas cards match their atlas pages at 390 px
 

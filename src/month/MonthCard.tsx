@@ -1,5 +1,7 @@
 import { useEffect, useId, useState } from 'react';
+import { useDesign } from '../design-choice/index.ts';
 import { dayKey, WEEKDAY_LABELS } from '../practice/week.ts';
+import { MonthAtlas } from './MonthCard.atlas.tsx';
 import {
   LIFETIME_EMPTY,
   LIFETIME_PREFIX,
@@ -39,6 +41,7 @@ const retryButton = 'min-h-14 rounded-2xl bg-poster-yellow px-6 text-2xl font-ex
 
 /** The current month and the lifetime total, behind one toggle; read fresh at every opening. */
 export function MonthCard({ store: injected, now: injectedNow }: MonthCardProps = {}) {
+  const design = useDesign();
   const [store] = useState(() => injected ?? createIndexedDbMonthStore());
   const [now] = useState(() => injectedNow ?? (() => new Date()));
   const [open, setOpen] = useState(false);
@@ -82,6 +85,18 @@ export function MonthCard({ store: injected, now: injectedNow }: MonthCardProps 
     setAttempt((n) => n + 1);
   };
 
+  if (design === 'atlas') {
+    return (
+      <MonthAtlas
+        open={open}
+        onToggle={toggle}
+        failed={state.kind === 'failed'}
+        onRetry={retry}
+        month={state.kind === 'ready' ? monthForAtlas(state) : undefined}
+      />
+    );
+  }
+
   return (
     <section className="flex w-full max-w-sm flex-col items-center gap-4">
       <button type="button" aria-expanded={open} aria-controls={sectionId} onClick={toggle} className={toggleButton}>
@@ -104,6 +119,30 @@ export function MonthCard({ store: injected, now: injectedNow }: MonthCardProps 
       )}
     </section>
   );
+}
+
+/** The month of a ready state, worded for the atlas calendar. */
+function monthForAtlas({ at, musicDays, lifetime }: Extract<MonthState, { kind: 'ready' }>) {
+  const days = monthDays(at);
+  const today = dayKey(at);
+  const genitive = MONTH_NAMES_GENITIVE[at.getMonth()];
+  return {
+    title: `${MONTH_NAMES[at.getMonth()]} ${at.getFullYear()}`,
+    counter: monthCounter(days.filter((day) => musicDays.has(day)).length),
+    weekdays: WEEKDAY_LABELS.map(({ short }) => short),
+    offset: leadingBlanks(at),
+    days: days.map((day, index) => ({
+      key: day,
+      label: String(index + 1),
+      played: musicDays.has(day),
+      today: day === today,
+      name: monthDayLabel(`${index + 1} ${genitive}`, musicDays.has(day), day === today),
+    })),
+    lifetime:
+      lifetime.musicDays === 0
+        ? LIFETIME_EMPTY
+        : `${LIFETIME_PREFIX} ${musicDaysLabel(lifetime.musicDays)} · ${formatDuration(lifetime.minutes)}`,
+  };
 }
 
 interface MonthViewProps {

@@ -1,4 +1,5 @@
 import { useEffect, useId, useState, type FormEvent } from 'react';
+import { useDesign } from '../design-choice/index.ts';
 import type { PracticeStore } from '../practice/index.ts';
 import {
   CANCEL,
@@ -32,6 +33,7 @@ import {
   type WeekCount,
   type WeeklyGoal,
 } from './weeklyGoal.ts';
+import { GoalChooserAtlas, GoalProgressAtlas } from './WeeklyGoalCard.atlas.tsx';
 import { createIndexedDbWeeklyGoalStore, type WeeklyGoalStore } from './weeklyGoalStore.ts';
 import { useUnsavedWork } from '../pwa/index.ts';
 
@@ -73,6 +75,7 @@ const optionClass = (checked: boolean) =>
  * and after a few reached weeks get one gentle offer to try one more day.
  */
 export function WeeklyGoalCard({ musicDayCount, now, practiceStore, store: injected }: WeeklyGoalCardProps) {
+  const design = useDesign();
   const [store] = useState(() => injected ?? createIndexedDbWeeklyGoalStore());
   const [state, setState] = useState<CardState>({ kind: 'loading' });
   const [recent, setRecent] = useState<{ week: string; weeks: WeekCount[] } | null>(null);
@@ -152,6 +155,25 @@ export function WeeklyGoalCard({ musicDayCount, now, practiceStore, store: injec
       },
     );
   };
+  if (design === 'atlas') {
+    return (
+      <GoalProgressAtlas
+        musicDayCount={musicDayCount}
+        daysPerWeek={goal.daysPerWeek}
+        reached={reached}
+        progress={progressLabel(musicDayCount, goal.daysPerWeek)}
+        onChange={() => setState({ kind: 'choose', goal })}
+        offer={
+          offer
+            ? {
+                onAccept: () => answer(store.setGoal(goal.daysPerWeek + 1)),
+                onDecline: () => answer(store.declineRaise()),
+              }
+            : undefined
+        }
+      />
+    );
+  }
   return (
     <section
       aria-label={GOAL_LABEL}
@@ -200,6 +222,7 @@ interface GoalChooserProps {
 }
 
 function GoalChooser({ store, current, onSaved, onCancel }: GoalChooserProps) {
+  const design = useDesign();
   const headingId = useId();
   const questionId = useId();
   const [selected, setSelected] = useState(current?.daysPerWeek ?? DEFAULT_GOAL);
@@ -220,6 +243,26 @@ function GoalChooser({ store, current, onSaved, onCancel }: GoalChooserProps) {
       setFailed(true);
       setSaving(false);
     }
+  }
+
+  if (design === 'atlas') {
+    return (
+      <GoalChooserAtlas
+        headingId={headingId}
+        options={GOAL_OPTIONS.map((days) => ({
+          value: String(days),
+          label: goalOptionLabel(days),
+          description: SUGGESTED_GOALS.includes(days) ? SUGGESTED_HINT : undefined,
+          accessibleName: SUGGESTED_GOALS.includes(days) ? `${goalOptionLabel(days)}, ${SUGGESTED_HINT}` : goalOptionLabel(days),
+        }))}
+        selected={selected}
+        onSelect={setSelected}
+        failed={failed}
+        saving={saving}
+        onSubmit={handleSubmit}
+        onCancel={onCancel}
+      />
+    );
   }
 
   return (

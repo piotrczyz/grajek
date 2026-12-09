@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react';
+import { useDesign } from '../design-choice/index.ts';
 import { WEEKDAY_LABELS } from '../practice/week.ts';
 import {
   createIndexedDbPracticeTimeStore,
@@ -7,6 +8,7 @@ import {
   type Weekday,
 } from '../practice-time/index.ts';
 import { REMINDER_TEXT } from './copy.ts';
+import { ReminderDaysAtlas } from './ReminderDays.atlas.tsx';
 import { reminderWeekdays, type ReminderDays as Days } from './reminder.ts';
 import { loadReminderDays, saveReminderDays } from './reminderStore.ts';
 import { syncReminder } from './sync.ts';
@@ -32,6 +34,7 @@ export function ReminderDays({
   loadPracticeTime,
   sync = syncReminder,
 }: ReminderDaysProps) {
+  const design = useDesign();
   const [loadPora] = useState(
     () => loadPracticeTime ?? (() => createIndexedDbPracticeTimeStore().load()),
   );
@@ -73,6 +76,23 @@ export function ReminderDays({
     const weekdays = chosen.includes(day) ? chosen.filter((d) => d !== day) : [...chosen, day];
     choose({ mode: 'chosen', weekdays: WEEKDAYS.filter((d) => weekdays.includes(d)) });
   };
+
+  if (design === 'atlas') {
+    return (
+      <ReminderDaysAtlas
+        mode={days.mode}
+        onMode={(mode) => {
+          if (mode === days.mode) return;
+          choose(mode === 'all' ? { mode: 'all' } : { mode: 'chosen', weekdays: [...WEEKDAYS] });
+        }}
+        dayOptions={WEEKDAYS.map((day) => ({ value: String(day), label: WEEKDAY_LABELS[day - 1].full }))}
+        selectedDays={new Set((chosen ?? []).map(String))}
+        onToggleDay={(day) => toggleDay(Number(day) as Weekday)}
+        noDays={chosen !== null && chosen.length === 0}
+        noPracticeTime={!hasPora}
+      />
+    );
+  }
 
   return (
     <div className="flex w-full flex-col items-center gap-3">

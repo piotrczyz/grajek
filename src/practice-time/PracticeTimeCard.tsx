@@ -25,7 +25,9 @@ import {
   type Weekday,
 } from './practiceTime.ts';
 import { createIndexedDbPracticeTimeStore, type PracticeTimeStore } from './practiceTimeStore.ts';
+import { useDesign } from '../design-choice/index.ts';
 import { useUnsavedWork } from '../pwa/index.ts';
+import { DayOverrideAtlas, PracticeTimeDisplayAtlas, PracticeTimeEditorAtlas } from './PracticeTimeCard.atlas.tsx';
 
 type CardState =
   | { kind: 'loading' }
@@ -49,6 +51,7 @@ const dayToggleClass = (pressed: boolean) =>
   ].join(' ');
 
 export function PracticeTimeCard({ store: injected }: PracticeTimeCardProps = {}) {
+  const design = useDesign();
   const [store] = useState(() => injected ?? createIndexedDbPracticeTimeStore());
   const [state, setState] = useState<CardState>({ kind: 'loading' });
 
@@ -84,6 +87,11 @@ export function PracticeTimeCard({ store: injected }: PracticeTimeCardProps = {}
   const { practiceTime } = state;
   const edit = () => setState({ kind: 'edit', practiceTime });
 
+  if (design === 'atlas') {
+    const slot = practiceTime ? slotFor(practiceTime, new Date()) : null;
+    return <PracticeTimeDisplayAtlas todayLine={slot ? `${TODAY} ${slot.time} · ${slot.place}` : null} onEdit={edit} />;
+  }
+
   if (!practiceTime) {
     return (
       <section className="flex w-full max-w-sm flex-col">
@@ -113,6 +121,7 @@ interface PracticeTimeEditorProps {
 }
 
 function PracticeTimeEditor({ store, initial, onSaved, onCancel }: PracticeTimeEditorProps) {
+  const design = useDesign();
   const timeId = useId();
   const placeId = useId();
   const daysLabelId = useId();
@@ -159,6 +168,35 @@ function PracticeTimeEditor({ store, initial, onSaved, onCancel }: PracticeTimeE
   }
 
   const selectedDays = WEEKDAYS.filter((day) => draft.overrides[day]);
+
+  if (design === 'atlas') {
+    return (
+      <PracticeTimeEditorAtlas
+        timeId={timeId}
+        placeId={placeId}
+        time={draft.default.time}
+        place={draft.default.place}
+        maxPlaceLength={PLACE_MAX_LENGTH}
+        onTime={(time) => setDefault({ time })}
+        onPlace={(place) => setDefault({ place })}
+        dayOptions={WEEKDAYS.map((day) => ({ value: String(day), label: DAY_LABELS[day].full }))}
+        selectedDays={new Set(selectedDays.map(String))}
+        onToggleDay={(day) => toggleDay(Number(day) as Weekday)}
+        overrides={selectedDays.map((day) => (
+          <DayOverrideFields
+            key={day}
+            day={day}
+            slot={draft.overrides[day] as PracticeSlot}
+            onChange={(patch) => setOverride(day, patch)}
+          />
+        ))}
+        failed={failed}
+        disabled={!valid || saving}
+        onSubmit={handleSubmit}
+        onCancel={onCancel}
+      />
+    );
+  }
 
   return (
     <form onSubmit={handleSubmit} className="flex w-full max-w-sm flex-col gap-5 text-left">
@@ -247,8 +285,25 @@ interface DayOverrideFieldsProps {
 }
 
 function DayOverrideFields({ day, slot, onChange }: DayOverrideFieldsProps) {
+  const design = useDesign();
   const timeId = useId();
   const placeId = useId();
+  if (design === 'atlas') {
+    return (
+      <DayOverrideAtlas
+        legend={DAY_LABELS[day].full}
+        timeId={timeId}
+        placeId={placeId}
+        timeLabel={dayTimeLabel(day)}
+        placeLabel={dayPlaceLabel(day)}
+        time={slot.time}
+        place={slot.place}
+        maxPlaceLength={PLACE_MAX_LENGTH}
+        onTime={(time) => onChange({ time })}
+        onPlace={(place) => onChange({ place })}
+      />
+    );
+  }
   return (
     <fieldset className="flex flex-col gap-2 rounded-2xl border-2 border-poster-line p-3">
       <legend className="px-1 text-lg font-semibold capitalize">{DAY_LABELS[day].full}</legend>

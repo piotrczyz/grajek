@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
+import { useDesign } from '../design-choice/index.ts';
 import { useUnsavedWork } from '../pwa/index.ts';
+import { PlayedMinutesAtlas } from './PlayedMinutesCard.atlas.tsx';
 import {
   HEARD,
   liveTimes,
@@ -54,6 +56,7 @@ export function PlayedMinutesCard({
   start = startListening,
   now: injectedNow,
 }: PlayedMinutesCardProps = {}) {
+  const design = useDesign();
   const [store] = useState(() => injected ?? createIndexedDbPlaySessionStore());
   const [now] = useState(() => injectedNow ?? (() => new Date()));
   const [totals, setTotals] = useState<WeekTotals | null | 'failed'>(null);
@@ -177,6 +180,39 @@ export function PlayedMinutesCard({
   };
 
   if (totals === null || totals === 'failed') return null;
+
+  if (design === 'atlas') {
+    const text =
+      message?.kind === 'mic-error'
+        ? MIC_MESSAGES[message.mic]
+        : message?.kind === 'no-playing'
+          ? NO_PLAYING
+          : message?.kind === 'saved'
+            ? savedMessage(message.playedMs)
+            : message?.kind === 'save-failed'
+              ? SAVE_FAILED
+              : null;
+    const alert = message?.kind === 'mic-error' || message?.kind === 'save-failed';
+    return (
+      <PlayedMinutesAtlas
+        thisWeek={playedLabel(totals.thisWeekMs)}
+        lastWeek={playedLabel(totals.lastWeekMs)}
+        phase={phase}
+        live={live}
+        message={text === null ? null : { kind: alert ? 'alert' : 'status', text }}
+        onSaveAgain={
+          message?.kind === 'save-failed'
+            ? () => {
+                persist(message.record);
+                setMessage(null);
+              }
+            : undefined
+        }
+        onStart={() => void onStart()}
+        onStop={onStop}
+      />
+    );
+  }
 
   return (
     <section

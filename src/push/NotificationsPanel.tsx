@@ -8,6 +8,8 @@ import {
   type PushSupport,
   type TestResult,
 } from './push.ts';
+import { useDesign } from '../design-choice/index.ts';
+import { NotificationsAtlas } from './NotificationsPanel.atlas.tsx';
 import { TEXT } from './panel-text.ts';
 import { ReminderDays } from '../reminder/ReminderDays.tsx';
 
@@ -23,6 +25,7 @@ const BUTTON =
 
 /** Turn reminders on, send a test notification, turn them off (roadmap F-02). */
 export function NotificationsPanel() {
+  const design = useDesign();
   const [support, setSupport] = useState<PushSupport>(() => pushSupport());
   const [registered, setRegistered] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
@@ -88,6 +91,21 @@ export function NotificationsPanel() {
         setMessage(TEXT.error);
       }
     });
+
+  if (design === 'atlas') {
+    return (
+      <NotificationsAtlas
+        support={support}
+        registered={registered}
+        busy={busy}
+        message={message}
+        onEnable={onEnable}
+        onTest={onTest}
+        onDisable={onDisable}
+        reminderDays={<ReminderDays />}
+      />
+    );
+  }
 
   return (
     <section

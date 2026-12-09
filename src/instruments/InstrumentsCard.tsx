@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from 'react';
+import { useDesign } from '../design-choice/index.ts';
 import { formatDuration, musicDaysLabel } from '../month/month.ts';
 import { instrumentIcon } from '../profile/instruments.ts';
 import { MAX_INSTRUMENTS, type Instrument, type ProfileStore } from '../profile/profileStore.ts';
@@ -12,6 +13,7 @@ import {
   RETRY_MESSAGE,
 } from './copy.ts';
 import type { InstrumentStats, PracticeTotals } from './stats.ts';
+import { InstrumentsAtlas } from './InstrumentsCard.atlas.tsx';
 import { createIndexedDbStatsStore, type StatsStore } from './statsStore.ts';
 
 type StatsState = { kind: 'loading' } | { kind: 'failed' } | { kind: 'ready'; stats: InstrumentStats };
@@ -36,6 +38,7 @@ function totalsLine({ musicDays, minutes }: PracticeTotals): string {
  * adding an instrument, behind one toggle; stats are read fresh at every opening.
  */
 export function InstrumentsCard({ instruments, profileStore, onAdded, statsStore: injected }: InstrumentsCardProps) {
+  const design = useDesign();
   const [statsStore] = useState(() => injected ?? createIndexedDbStatsStore());
   const [open, setOpen] = useState(false);
   const [adding, setAdding] = useState(false);
@@ -69,6 +72,41 @@ export function InstrumentsCard({ instruments, profileStore, onAdded, statsStore
     setState({ kind: 'loading' });
     setAttempt((n) => n + 1);
   };
+
+  if (design === 'atlas') {
+    return (
+      <InstrumentsAtlas
+        open={open}
+        onToggle={toggle}
+        failed={state.kind === 'failed'}
+        onRetry={retry}
+        rows={
+          state.kind === 'ready'
+            ? state.stats.perInstrument.map((row) => ({ id: row.instrument.id, name: row.instrument.name, totals: totalsLine(row) }))
+            : undefined
+        }
+        combined={
+          state.kind === 'ready' && instruments.length > 1
+            ? `${COMBINED_PREFIX} ${totalsLine(state.stats.combined)}`
+            : undefined
+        }
+        adding={adding}
+        canAdd={instruments.length < MAX_INSTRUMENTS}
+        onAdd={() => setAdding(true)}
+        form={
+          <AddInstrumentForm
+            instruments={instruments}
+            profileStore={profileStore}
+            onAdded={(instrument) => {
+              setAdding(false);
+              onAdded(instrument);
+            }}
+            onCancel={() => setAdding(false)}
+          />
+        }
+      />
+    );
+  }
 
   return (
     <section className="flex w-full max-w-sm flex-col items-center gap-4">
