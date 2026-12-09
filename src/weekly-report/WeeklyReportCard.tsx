@@ -1,10 +1,13 @@
 import { useEffect, useState } from 'react';
 import { createIndexedDbPlaySessionStore, type PlaySessionStore } from '../played-minutes/index.ts';
-import { weekDays } from '../practice/week.ts';
+import type { WeekStripDay } from '../atlas/index.ts';
+import { useDesign } from '../design-choice/index.ts';
+import { WEEKDAY_LABELS, weekDays } from '../practice/week.ts';
 import { WeekStaff } from '../start/WeekStaff.tsx';
 import { buildWeeklyReport, reportWeeks, weekStartKey } from './buildWeeklyReport.ts';
 import { TITLE, weeklyReportRows } from './copy.ts';
 import type { WeeklyReport } from './types.ts';
+import { WeeklyReportCardAtlas } from './WeeklyReportCard.atlas.tsx';
 
 interface WeeklyReportCardProps {
   store?: PlaySessionStore;
@@ -16,6 +19,7 @@ type ReportState =
   | { kind: 'ready'; report: WeeklyReport | null; days: string[]; playedDays: ReadonlySet<string> };
 
 export function WeeklyReportCard({ store: injectedStore, now: injectedNow }: WeeklyReportCardProps = {}) {
+  const design = useDesign();
   const [store] = useState(() => injectedStore ?? createIndexedDbPlaySessionStore());
   const [now] = useState(() => injectedNow ?? (() => new Date()));
   const [state, setState] = useState<ReportState>({ kind: 'loading' });
@@ -39,6 +43,19 @@ export function WeeklyReportCard({ store: injectedStore, now: injectedNow }: Wee
   }, [store, now]);
 
   const report = state.kind === 'ready' && state.report ? weeklyReportRows(state.report) : null;
+
+  if (design === 'atlas') {
+    const days: WeekStripDay[] =
+      state.kind === 'ready'
+        ? state.days.map((key, index) => ({
+            key,
+            label: WEEKDAY_LABELS[index].short,
+            played: state.playedDays.has(key),
+            name: `${WEEKDAY_LABELS[index].full}${state.playedDays.has(key) ? ' – z graniem' : ' – bez grania'}`,
+          }))
+        : [];
+    return <WeeklyReportCardAtlas view={state.kind === 'ready' ? { kind: 'ready', report, days } : { kind: state.kind }} />;
+  }
 
   return (
     <section aria-labelledby="report-title" className="poster-report">

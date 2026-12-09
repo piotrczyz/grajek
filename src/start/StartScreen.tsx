@@ -2,10 +2,13 @@ import { useEffect, useState } from 'react';
 import { keyName } from '../graj/music/theory.ts';
 import { DEFAULT_STYLE_ID, findStyle } from '../graj/repertoire/index.ts';
 import { createIndexedDbPlaySessionStore, type PlaySession } from '../played-minutes/index.ts';
-import { dayKey, weekDays } from '../practice/week.ts';
+import { dayKey, WEEKDAY_LABELS, weekDays } from '../practice/week.ts';
 import { createIndexedDbProfileStore, type Profile } from '../profile/index.ts';
+import type { WeekStripDay } from '../atlas/index.ts';
+import { useDesign } from '../design-choice/index.ts';
 import { APP_NAME, LOG_LINK } from './copy.ts';
 import type { Route } from './route.ts';
+import { StartScreenAtlas } from './StartScreen.atlas.tsx';
 import { WeekStaff } from './WeekStaff.tsx';
 
 const practiceStyle = findStyle(DEFAULT_STYLE_ID);
@@ -20,7 +23,24 @@ function ModeIcon({ mode }: { mode: 'graj' | 'dograj' | 'razem' }) {
   );
 }
 
+/** The days of this week for the atlas strip: spoken name, played mark, today. */
+function atlasDays(now: Date, sessions: PlaySession[]): WeekStripDay[] {
+  const played = new Set(sessions.map((session) => session.day));
+  const today = dayKey(now);
+  return weekDays(now).map((key, index) => {
+    const { short, full } = WEEKDAY_LABELS[index];
+    return {
+      key,
+      label: short,
+      played: played.has(key),
+      today: key === today,
+      name: `${full}${key === today ? ', dziś' : ''}${played.has(key) ? ' – z graniem' : ' – bez grania'}`,
+    };
+  });
+}
+
 export function StartScreen({ onNavigate }: { onNavigate: (route: Route) => void }) {
+  const design = useDesign();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [week, setWeek] = useState<{ now: Date; sessions: PlaySession[] }>();
 
@@ -47,6 +67,10 @@ export function StartScreen({ onNavigate }: { onNavigate: (route: Route) => void
   }, []);
 
   const minutes = week ? Math.round(week.sessions.reduce((sum, session) => sum + session.playedMs, 0) / 60_000) : null;
+
+  if (design === 'atlas') {
+    return <StartScreenAtlas onNavigate={onNavigate} minutes={minutes} days={week && atlasDays(week.now, week.sessions)} />;
+  }
 
   return (
     <section aria-labelledby="start-title" className="start-screen">

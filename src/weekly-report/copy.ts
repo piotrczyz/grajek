@@ -134,3 +134,10 @@ export function weeklyReportRows(report: WeeklyReport): WeeklyReportRows {
     suggestion: { label: LABEL_SUGGESTION, text: suggestionText(report.suggestion) },
   };
 }
+
+/** Texts of the atlas look of the report page. */
+export const REPORT_LOADING = 'Wczytuję raport…';
+export const REPORT_FAILED = 'Nie udało się wczytać raportu tygodnia.';
+export const REPORT_EMPTY = 'Brak zapisanych minut do podsumowania.';
+export const REPORT_HOME = 'Strona główna';
+export const REPORT_STRIP_LABEL = 'Dni w raportowanym tygodniu';

@@ -498,7 +498,7 @@ stylesheet.
 
 ### Phase 5: A2 — start and weekly report
 #### Automated
-- [ ] 5.1 `corepack pnpm test -- src/start src/weekly-report` passes; existing poster tests unchanged
+- [x] 5.1 `corepack pnpm test -- src/start src/weekly-report` passes; existing poster tests unchanged
 #### Manual
 - [ ] 5.2 Atlas start and report match `#home`, `#week`
 
