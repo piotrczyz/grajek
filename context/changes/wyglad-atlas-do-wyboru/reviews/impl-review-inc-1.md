@@ -52,7 +52,7 @@ patterns) plus direct reading of the frame, provider, shell, journal, atlas CSS 
 - **Location**: src/atlas/atlas.css:107-120 (`.atlas-frame { height: 100%; overflow-y: auto }`); src/index.css:22-27 (`html, body, #root { height: 100% }`, `body { overflow: hidden }`); src/App.tsx:122, src/start/StartShell.tsx:73 (`<UpdateBanner />` is a sibling after the `<main>`)
 - **Detail**: The plan's cross-area contract says A5's atlas update bar "stays in normal flow at the bottom and never covers screen actions" (plan.md *Cross-area contracts*; old review inc-5 F1). In atlas, the frame takes the full height of `#root` and the body does not scroll, so any in-flow element after `<main>` is clipped off-screen. A5 owns only `src/pwa/**` and may not pass `className`/`style` or add local styling, so the only way out is an edit to shared files (`atlas.css`), which the area rule forbids: A5 would end `blocked`. The old `AppFrame` solved this with a `status` slot; it was dropped in the port and nothing replaced it.
 - **Fix**: In `src/atlas/atlas.css`, under `html[data-design="atlas"]`, make `#root` a flex column and let `.atlas-frame` take `flex: 1 1 auto; min-height: 0` (instead of `height: 100%`, keeping the ≥700 px card), and add an atlas status-strip component (e.g. `AtlasStatusBar`: light panel in normal flow, safe-area bottom padding) exported from `src/atlas/index.ts` with a README row and a unit test; add an e2e or unit assertion that an element after the frame is inside the viewport at 390 × 844.
-- **Decision**: FIXED (SHA) — a missing frame feature in the foundation; the area rule routes it to increment 1, and fixing it now keeps A5 from blocking.
+- **Decision**: FIXED (006604e) — a missing frame feature in the foundation; the area rule routes it to increment 1, and fixing it now keeps A5 from blocking.
 
 ### F2 — `setDesign` can create an empty database before the app's migrated open
 - **Severity**: WARNING
@@ -61,7 +61,7 @@ patterns) plus direct reading of the frame, provider, shell, journal, atlas CSS 
 - **Location**: e2e/support/design.ts:15
 - **Detail**: The helper calls `indexedDB.open('grajek')` without a version right after `page.goto('./')` resolves. If the app's versioned open (`src/storage/db.ts:65`, `openDB(name, migrations.length)`) has not been issued yet (the provider opens the DB in a `useEffect` after the first commit, not guaranteed before the `load` event), the unversioned open creates version 1 with no stores; the app then upgrades from `oldVersion = 1` and skips `migrations[0]` (`db.ts:69`), leaving a broken database, and the helper's `transaction('profile')` throws. It passed here (7/7), but all four area specs are built on this helper and run in parallel under load.
 - **Fix**: Before opening, wait for the app's database, e.g. `await page.waitForFunction(async () => (await indexedDB.databases()).some((d) => d.name === 'grajek' && (d.version ?? 0) >= 1))`, or open with no version only after checking `objectStoreNames.contains('profile')` and retrying (close and poll) when it is missing.
-- **Decision**: FIXED (SHA) — one unambiguous fix in an owned file; the helper is shared by every area increment.
+- **Decision**: FIXED (006604e) — one unambiguous fix in an owned file; the helper is shared by every area increment.
 
 ### F3 — `PracticeTimeCard` test failed once in the full run
 - **Severity**: OBSERVATION
