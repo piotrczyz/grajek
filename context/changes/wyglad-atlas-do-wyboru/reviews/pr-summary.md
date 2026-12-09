@@ -1,26 +1,24 @@
 <!-- preview-link -->
 
-**What this delivers:** The journal gets a new "Wygląd aplikacji" section where you choose between the current look (Plakat, the default) and the new Atlas look. The choice applies at once, without reloading or losing what is open on the screen, and is remembered on the device. The current look is unchanged. This is the first part: the screens get their Atlas look in the next parts, so until then Atlas shows only the new frame around today's screens.
+**What this delivers:** With the Atlas look chosen in the journal, Graj (instrument choice, playing, the answer game, the end of a session with its snapshot) and "Sprawdź melodię" now show their Atlas design. Everything works as before, and the default Plakat look of these screens is unchanged. This builds on the first part (the look selector) and is released after it.
 
-**Your decision is needed on:**
-- We recommend merging this part together with the next four, so users never see the half-finished Atlas look. Tell us if you would rather release this part on its own.
+**Not ready yet:** two small fixes are on the way in Atlas Graj: the end-of-session screen should open from the top, and an empty box shows above the message when saving fails.
 
-**UI checks done for this part:** the selector against the Plakat standard (colours, type, spacing, rounded border, yellow selected state, visible focus ring); the phone width of 390 px; screenshots of the start screen and the journal in both looks, compared with the Atlas reference. Still to check: 320 px width and contrast of the selector. No animation was added.
+**UI checks done for this part:** the Atlas screens against the Atlas reference pages (instrument choice, playing, answer game, snapshot, melody choice, count-in, result) at 390 px, with screenshots of both looks; the Plakat screens compared with today's. Still to check by hand: 320 px width, contrast and visible focus on the steppers and choices, and the melody result when the notes are recognised. No animation was added.
 
 ## QA brief (for the preview check)
 - **Applies to browser QA:** yes
-- **Preview URL / entry route:** filled by CI; `/#dziennik` (journal), `/` (start)
-- **Log in as:** none, public page (create a profile in the journal on first visit)
-- **Test data / state needed:** a fresh browser profile; create a profile in the journal (any name, an instrument) to see the journal sections
+- **Preview URL / entry route:** filled by CI; `/#graj`, `/#melodia`, `/#dziennik` (to choose the look). Test on this part's own preview; it already contains the first part, which is checked on its own.
+- **Log in as:** none, public page
+- **Test data / state needed:** a fresh browser profile; in the journal create a profile (any name, an instrument), then under "Wygląd aplikacji" choose "Atlas"; allow the microphone
 - **Steps and expected result:**
-  1. Open the start page on a phone-size screen (390 px) with nothing stored -> the app looks exactly as before (Plakat), with no visible delay
-  2. Go to the journal and scroll to "Wygląd aplikacji" -> two choices, "Plakat" (marked "domyślny", selected) and "Atlas"
-  3. Tap "Zagrałem!", then choose "Atlas" -> the page switches to the dark green Atlas frame at once, the journal stays where it was and the open log panel is still open
-  4. Reload the page -> it opens in Atlas again
-  5. Open the start page, "Dograj się" and "Razem" in Atlas -> the frame colour and the label in the top bar change per section
-  6. Back in the journal choose "Plakat" -> the old look returns everywhere
-  7. Repeat step 2 at 320 px width -> the two choices stay readable and tappable; move between them with the arrow keys -> the focus ring is visible
-- **Also check (regression):** start page, Graj, Dograj się, Razem, weekly report and the "new version" bar in the Plakat look
-- **Out of scope / not verified:** the Atlas look of the screens themselves (next parts); in Atlas the screens still show their old content, some of it hard to read on the dark frame
+  1. Open `/#graj` at 390 px -> Atlas frame, title "Graj", "Na czym grasz?" with instrument tiles, "Sprawdź melodię" and "Wróć"
+  2. Tap "Gitara" -> the chord is shown large, style choices, "Tempo" and "Tonacja" steppers; "Szybciej" raises the tempo by 5, "Tonacja wyżej" changes the key
+  3. Tap "Zagraj odpowiedź" -> the turn ("Posłuchaj" / "Twoja kolej!") is shown; "Koniec zabawy" hides it
+  4. Play for a moment, tap "Skończ" -> "Zapisane. Zagrane: …", the snapshot ("Migawka") with its rows, "Graj jeszcze raz" and "Wróć"
+  5. Open `/#melodia`, tap "Flet" -> the staff "Nuty" and the melody choices; choose "Panie Janie", tap "Start" -> count-in, then "Stop" -> the result with "Zagraj jeszcze raz" and "Zmień melodię"; "Wróć" returns to Graj
+  6. Repeat steps 1, 2 and 5 at 320 px -> nothing cut off, all buttons tappable; tab through the choices and steppers -> the focus ring is visible
+- **Also check (regression):** the same screens in the Plakat look (choose "Plakat" in the journal) look and work as before
+- **Out of scope / not verified:** the melody result when every note is recognised (needs real playing); the other Atlas screens (other parts)
 
-**Status:** Ready to merge once you have checked the preview (together with the next parts, as recommended above).
+**Status:** Not ready: two small fixes in Atlas Graj are being made.
