@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ChangeEvent } from 'react';
 import { BPM_STEP, keyName, MAX_BPM, MAX_KEY, MIN_BPM, MIN_KEY } from '../graj/music/theory.ts';
 import { DEFAULT_STYLE_ID, findStyle, STYLES } from '../graj/repertoire/index.ts';
 import { FASTER, KEY_DOWN, KEY_UP, SLOWER, tempoLabel } from '../graj/copy.ts';
@@ -7,27 +7,42 @@ import { DEFAULT_PIECE } from '../graj/repertoire/index.ts';
 import { Stepper } from '../graj/Stepper.tsx';
 import { createIndexedDbPlaySessionStore, type PlaySessionStore } from '../played-minutes/index.ts';
 import { createIndexedDbProfileStore, type ProfileStore } from '../profile/index.ts';
+import { shareFile } from '../progress-card/index.ts';
 import { useUnsavedWork } from '../pwa/index.ts';
 import {
   AGAIN,
   BACK,
+  BASE_BACKING,
+  BASE_CHOICE,
+  BASE_TRACK,
   CHOOSE_INSTRUMENT,
   COUNT_IN,
   DELETE,
   DELETE_CONFIRM,
   DELETE_KEEP,
+  DELETE_TRACK_LABEL,
+  deleteTrackConfirm,
   FINISHING,
   HEADPHONES_TIP,
+  IMPORT_ERRORS,
   KEY_LABEL,
   LISTEN,
+  LOAD_TRACK,
+  LOADING_TRACK,
   micFailedMessage,
   NO_TAKES,
+  NO_TRACKS,
   PLAY_FAILED,
   PREPARE_FAILED,
   PREPARING,
   RECORD,
   SAVE_FAILED,
   SAVED,
+  SHARE,
+  SHARE_FAILED,
+  SHARE_PREPARING,
+  SHARE_SEND,
+  SHARE_TITLE_TEXT,
   STOP_LISTENING,
   STOP_RECORDING,
   STYLE_LABEL,
@@ -38,17 +53,30 @@ import {
   timerLabel,
   TITLE,
   TOO_SHORT,
+  TRACK_COUNT_IN,
+  trackTakeSummary,
+  TRACKS_TITLE,
 } from './copy.ts';
+import { defaultImportDeps, importTrack as importTrackFile, type ImportFailure } from './importTrack.ts';
+import { exportFileName, mixdownTake } from './mixdown.ts';
 import { playTake, type Playback, type PlayTake } from './playback.ts';
 import { startTake, type TakeSession, type TakeState } from './session.ts';
-import type { BackingBase, Take } from './take.ts';
+import type { BackingBase, Take, TakeBase } from './take.ts';
 import { createIndexedDbTakeStore, type TakeStore } from './takeStore.ts';
+import type { Track } from './track.ts';
+import { createIndexedDbTrackStore, type TrackStore } from './trackStore.ts';
+import { encodeWav } from './wav.ts';
 
 interface DograjScreenProps {
   onBack: () => void;
   profileStore?: ProfileStore;
   takeStore?: TakeStore;
   playSessionStore?: PlaySessionStore;
+  trackStore?: TrackStore;
+  /** Loads a picked file as a track; defaults to the real import into `trackStore`. */
+  importTrack?: (file: File) => ReturnType<typeof importTrackFile>;
+  mixdown?: typeof mixdownTake;
+  share?: typeof shareFile;
   start?: typeof startTake;
   play?: PlayTake;
 }
@@ -57,6 +85,15 @@ const bigButton =
   'min-h-14 rounded-2xl border-2 border-white/40 bg-white/10 px-5 text-xl font-semibold disabled:opacity-40';
 const primaryButton =
   'min-h-14 rounded-2xl bg-amber-300 px-6 text-2xl font-extrabold text-blue-950 disabled:opacity-40';
+
+type BaseKind = TakeBase['kind'];
+
+/** The file of the whole being prepared or ready to send, for one take. */
+interface Export {
+  id: string;
+  status: 'preparing' | 'ready' | 'failed';
+  file: File | null;
+}
 
 const RUNNING = new Set<TakeState['phase']>(['preparing', 'count-in', 'recording', 'finishing']);
 
@@ -81,12 +118,17 @@ export function DograjScreen({
   profileStore: injectedProfile,
   takeStore: injectedTakes,
   playSessionStore,
+  trackStore: injectedTracks,
+  importTrack,
+  mixdown = mixdownTake,
+  share = shareFile,
   start = startTake,
   play = playTake,
 }: DograjScreenProps) {
   const [profileStore] = useState(() => injectedProfile ?? createIndexedDbProfileStore());
   const [takeStore] = useState(() => injectedTakes ?? createIndexedDbTakeStore());
   const [playStore] = useState(() => playSessionStore ?? createIndexedDbPlaySessionStore());
+  const [trackStore] = useState(() => injectedTracks ?? createIndexedDbTrackStore());
   const [profileInstruments, setProfileInstruments] = useState<string[]>([]);
   const [instrument, setInstrument] = useState<InstrumentChoice | null>(null);
   const [setup, setSetup] = useState<Setup>(initialSetup);
@@ -96,6 +138,14 @@ export function DograjScreen({
   const [confirming, setConfirming] = useState<string | null>(null);
   const [playing, setPlaying] = useState<string | null>(null);
   const [playFailed, setPlayFailed] = useState(false);
+  const [baseKind, setBaseKind] = useState<BaseKind>('backing');
+  const [tracks, setTracks] = useState<Track[]>([]);
+  const [trackId, setTrackId] = useState<string | null>(null);
+  const [importing, setImporting] = useState(false);
+  const [importError, setImportError] = useState<ImportFailure | null>(null);
+  const [confirmingTrack, setConfirmingTrack] = useState<string | null>(null);
+  const [exporting, setExporting] = useState<Export | null>(null);
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const sessionRef = useRef<TakeSession | null>(null);
   const playbackRef = useRef<Playback | null>(null);
 
@@ -132,6 +182,19 @@ export function DograjScreen({
   }, [takeStore]);
 
   useEffect(() => {
+    let active = true;
+    trackStore.list().then(
+      (list) => {
+        if (active) setTracks(list);
+      },
+      () => {},
+    );
+    return () => {
+      active = false;
+    };
+  }, [trackStore]);
+
+  useEffect(() => {
     if (!session) return;
     return session.subscribe(setView);
   }, [session]);
@@ -162,6 +225,14 @@ export function DograjScreen({
     [],
   );
 
+  // Bumped whenever a new take starts, so a late file for an earlier take is dropped.
+  const exportSeq = useRef(0);
+
+  const resetExport = () => {
+    exportSeq.current += 1;
+    setExporting(null);
+  };
+
   const stopPlayback = () => {
     playbackRef.current?.stop();
     playbackRef.current = null;
@@ -171,19 +242,26 @@ export function DograjScreen({
   const record = () => {
     if (!instrument) return;
     stopPlayback();
-    const base: BackingBase = {
-      kind: 'backing',
-      pieceId: DEFAULT_PIECE.id,
-      styleId: setup.styleId,
-      bpm: setup.bpm,
-      key: setup.key,
-    };
+    resetExport();
+    const chosen = tracks.find((item) => item.id === trackId);
+    if (baseKind === 'track' && !chosen) return;
+    const base: TakeBase =
+      baseKind === 'track' && chosen
+        ? { kind: 'track', trackId: chosen.id, title: chosen.title }
+        : ({
+            kind: 'backing',
+            pieceId: DEFAULT_PIECE.id,
+            styleId: setup.styleId,
+            bpm: setup.bpm,
+            key: setup.key,
+          } satisfies BackingBase);
     // Called inside the tap: the audio context and the microphone need the gesture (iOS).
     const started = start({
       instrument: instrument.name,
       base,
       takeStore,
       playSessionStore: playStore,
+      trackStore,
     });
     sessionRef.current = started;
     setView(started.state());
@@ -192,6 +270,7 @@ export function DograjScreen({
 
   const again = () => {
     stopPlayback();
+    resetExport();
     sessionRef.current?.stop();
     sessionRef.current = null;
     setSession(null);
@@ -206,7 +285,7 @@ export function DograjScreen({
     playbackRef.current?.stop();
     setPlayFailed(false);
     // Called inside the tap: playback creates its own audio context.
-    const playback = play(take, loadPcm);
+    const playback = play(take, loadPcm, { trackStore });
     playbackRef.current = playback;
     setPlaying(id);
     playback.ended.then(
@@ -230,6 +309,98 @@ export function DograjScreen({
     if (playing === id) stopPlayback();
     setConfirming(null);
     takeStore.remove(id).then(refreshTakes, refreshTakes);
+  };
+
+  const refreshTracks = () => {
+    trackStore.list().then(setTracks, () => {});
+  };
+
+  const pickFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const input = event.target;
+    const file = input.files?.[0];
+    if (!file) return;
+    setImporting(true);
+    setImportError(null);
+    try {
+      const result = await (importTrack
+        ? importTrack(file)
+        : importTrackFile(file, { ...defaultImportDeps(), store: trackStore }));
+      if (result.ok) {
+        setTrackId(result.track.id);
+        refreshTracks();
+      } else {
+        setImportError(result.reason);
+      }
+    } catch {
+      setImportError('unreadable');
+    } finally {
+      setImporting(false);
+      input.value = '';
+    }
+  };
+
+  const removeTrack = (id: string) => {
+    setConfirmingTrack(null);
+    if (trackId === id) setTrackId(null);
+    const overTrack = (takeId: string) => takes.some((item) => item.id === takeId && item.base.kind === 'track' && item.base.trackId === id);
+    if (playing && overTrack(playing)) stopPlayback();
+    const refresh = () => {
+      refreshTracks();
+      refreshTakes();
+    };
+    trackStore.remove(id).then(refresh, refresh);
+  };
+
+  /** Prepares the file of the whole; the next tap on "Wyślij plik" shares it, inside its own gesture. */
+  const prepareExport = (id: string, source: Take, loadPcm: () => Promise<ArrayBuffer | null>) => {
+    const seq = ++exportSeq.current;
+    setExporting({ id, status: 'preparing', file: null });
+    loadPcm()
+      .then(async (pcm) => {
+        if (!pcm) throw new Error('missing audio');
+        const mixed = await mixdown(source, pcm, { trackStore });
+        const file = new File([encodeWav(mixed.samples, mixed.sampleRate)], exportFileName(source), {
+          type: 'audio/wav',
+        });
+        setExporting((now) => (seq === exportSeq.current && now?.id === id ? { id, status: 'ready', file } : now));
+      })
+      .catch(() =>
+        setExporting((now) => (seq === exportSeq.current && now?.id === id ? { id, status: 'failed', file: null } : now)),
+      );
+  };
+
+  const sendExport = (file: File) => {
+    // Straight from the tap: sharing a file needs the user activation.
+    share(file, { title: SHARE_TITLE_TEXT }).then(
+      () => setExporting(null),
+      () => setExporting((now) => (now ? { ...now, status: 'failed', file: null } : now)),
+    );
+  };
+
+  /** The share control of one take: "Udostępnij", then "Przygotowuję plik…", then "Wyślij plik". */
+  const shareControl = (id: string, source: Take, loadPcm: () => Promise<ArrayBuffer | null>, className: string) => {
+    const mine = exporting?.id === id ? exporting : null;
+    if (mine?.status === 'preparing') return <p className="text-lg">{SHARE_PREPARING}</p>;
+    if (mine?.status === 'ready' && mine.file) {
+      const file = mine.file;
+      return (
+        <button type="button" onClick={() => sendExport(file)} className={className}>
+          {SHARE_SEND}
+        </button>
+      );
+    }
+    return (
+      <>
+        <button type="button" onClick={() => prepareExport(id, source, loadPcm)} className={className}>
+          {SHARE}
+        </button>
+        {mine?.status === 'failed' && (
+          <p role="alert" className="text-lg">
+            {SHARE_FAILED}
+          </p>
+        )}
+      </>
+    );
   };
 
   if (!instrument) {
@@ -270,15 +441,43 @@ export function DograjScreen({
     !(view.phase === 'done' && view.result === null);
   const showControls = !finished;
   const locked = running;
+  const selectedTrack = tracks.find((item) => item.id === trackId) ?? null;
 
   return (
     <section aria-labelledby="dograj-title" className="flex w-full max-w-sm flex-col items-center gap-4">
       <h1 id="dograj-title" className="text-2xl font-extrabold">
-        {TITLE}: {DEFAULT_PIECE.title}
+        {TITLE}: {baseKind === 'track' && selectedTrack ? selectedTrack.title : DEFAULT_PIECE.title}
       </h1>
 
       {showControls && (
         <>
+          <div role="radiogroup" aria-label={BASE_CHOICE} className="grid w-full grid-cols-2 gap-2">
+            {(
+              [
+                ['backing', BASE_BACKING],
+                ['track', BASE_TRACK],
+              ] as const
+            ).map(([kind, label]) => {
+              const selected = baseKind === kind;
+              return (
+                <button
+                  key={kind}
+                  type="button"
+                  role="radio"
+                  aria-checked={selected}
+                  disabled={locked}
+                  onClick={() => setBaseKind(kind)}
+                  className={`min-h-14 rounded-2xl border-2 px-2 text-xl font-semibold disabled:opacity-40 ${
+                    selected ? 'border-amber-300 bg-amber-300 text-blue-950' : 'border-white/40 bg-white/10'
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
+          {baseKind === 'backing' && (
+            <>
           <div role="radiogroup" aria-label={STYLE_LABEL} className="grid w-full grid-cols-3 gap-2">
             {STYLES.map((style) => {
               const selected = setup.styleId === style.id;
@@ -319,6 +518,85 @@ export function DograjScreen({
             downDisabled={locked || setup.key <= MIN_KEY}
             upDisabled={locked || setup.key >= MAX_KEY}
           />
+            </>
+          )}
+          {baseKind === 'track' && (
+            <section aria-labelledby="tracks-title" className="flex w-full flex-col gap-3">
+              <h2 id="tracks-title" className="text-xl font-extrabold">
+                {TRACKS_TITLE}
+              </h2>
+              {tracks.length === 0 && <p className="text-lg">{NO_TRACKS}</p>}
+              <div role="radiogroup" aria-labelledby="tracks-title" className="flex flex-col gap-2">
+                {tracks.map((item) => {
+                  const selected = trackId === item.id;
+                  const takesOver = takes.filter((t) => t.base.kind === 'track' && t.base.trackId === item.id).length;
+                  return (
+                    <div key={item.id} className="flex flex-col gap-2">
+                      <div className="flex gap-2">
+                        <button
+                          type="button"
+                          role="radio"
+                          aria-checked={selected}
+                          disabled={locked}
+                          onClick={() => setTrackId(item.id)}
+                          className={`min-h-14 flex-1 rounded-2xl border-2 px-3 text-left text-lg font-semibold disabled:opacity-40 ${
+                            selected ? 'border-amber-300 bg-amber-300 text-blue-950' : 'border-white/40 bg-white/10'
+                          }`}
+                        >
+                          {item.title} · {takeLength(item.durationMs)}
+                        </button>
+                        <button
+                          type="button"
+                          aria-label={DELETE_TRACK_LABEL(item.title)}
+                          disabled={locked}
+                          onClick={() => setConfirmingTrack(item.id)}
+                          className={bigButton}
+                        >
+                          {DELETE}
+                        </button>
+                      </div>
+                      {confirmingTrack === item.id && (
+                        <div role="group" aria-label={DELETE_TRACK_LABEL(item.title)} className="flex flex-col gap-2">
+                          <p className="text-lg">{deleteTrackConfirm(takesOver)}</p>
+                          <div className="flex gap-2">
+                            <button type="button" onClick={() => removeTrack(item.id)} className={bigButton}>
+                              {DELETE_CONFIRM}
+                            </button>
+                            <button type="button" onClick={() => setConfirmingTrack(null)} className={bigButton}>
+                              {DELETE_KEEP}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
+              </div>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="audio/*"
+                data-testid="track-file"
+                tabIndex={-1}
+                aria-hidden="true"
+                className="hidden"
+                onChange={(event) => void pickFile(event)}
+              />
+              <button
+                type="button"
+                disabled={importing || locked}
+                onClick={() => fileInputRef.current?.click()}
+                className={bigButton}
+              >
+                {importing ? LOADING_TRACK : LOAD_TRACK}
+              </button>
+              {importError && (
+                <p role="alert" className="text-lg">
+                  {IMPORT_ERRORS[importError]}
+                </p>
+              )}
+            </section>
+          )}
           {!running && <p className="text-lg">{HEADPHONES_TIP}</p>}
         </>
       )}
@@ -327,7 +605,7 @@ export function DograjScreen({
         <>
           <div role="status" className="flex flex-col items-center gap-1 text-2xl font-extrabold">
             {view.phase === 'preparing' && <p>{PREPARING}</p>}
-            {view.phase === 'count-in' && <p>{COUNT_IN}</p>}
+            {view.phase === 'count-in' && <p>{baseKind === 'track' ? TRACK_COUNT_IN : COUNT_IN}</p>}
             {view.phase === 'recording' && <p data-testid="timer">{timerLabel(view.elapsedMs)}</p>}
             {view.phase === 'finishing' && <p>{FINISHING}</p>}
           </div>
@@ -374,6 +652,9 @@ export function DograjScreen({
               {playing === 'current' ? STOP_LISTENING : LISTEN}
             </button>
           )}
+          {view.take &&
+            view.pcm &&
+            shareControl('current', view.take, () => Promise.resolve(view.pcm), bigButton)}
           <button type="button" onClick={again} className={view.take ? bigButton : primaryButton}>
             {AGAIN}
           </button>
@@ -381,7 +662,12 @@ export function DograjScreen({
       )}
 
       {!running && !finished && (
-        <button type="button" onClick={record} className={primaryButton}>
+        <button
+          type="button"
+          onClick={record}
+          disabled={baseKind === 'track' && !selectedTrack}
+          className={primaryButton}
+        >
           {RECORD}
         </button>
       )}
@@ -402,12 +688,18 @@ export function DograjScreen({
             {takes.map((take) => (
               <li key={take.id} className="flex flex-col gap-2 rounded-2xl border-2 border-white/30 p-3">
                 <p className="text-lg">
-                  {takeSummary(
-                    new Date(take.createdAt).toLocaleDateString('pl-PL'),
-                    findStyle(take.base.styleId).label,
-                    take.base.bpm,
-                    take.instrument,
-                  )}{' '}
+                  {take.base.kind === 'backing'
+                    ? takeSummary(
+                        new Date(take.createdAt).toLocaleDateString('pl-PL'),
+                        findStyle(take.base.styleId).label,
+                        take.base.bpm,
+                        take.instrument,
+                      )
+                    : trackTakeSummary(
+                        new Date(take.createdAt).toLocaleDateString('pl-PL'),
+                        take.base.title,
+                        take.instrument,
+                      )}{' '}
                   · {takeLength(take.durationMs)}
                 </p>
                 <div className="flex flex-wrap gap-2">
@@ -418,6 +710,7 @@ export function DograjScreen({
                   >
                     {playing === take.id ? STOP_LISTENING : LISTEN}
                   </button>
+                  {shareControl(take.id, take, () => takeStore.loadAudio(take.id), bigButton)}
                   {confirming === take.id ? (
                     <>
                       <button type="button" onClick={() => remove(take.id)} className={bigButton}>

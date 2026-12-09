@@ -13,7 +13,9 @@ with Web Audio, no files and no network, with style, tempo and key controls and 
 microphone minutes counter running alongside), Dograj się (`src/dograj/`: pick an instrument and
 the backing settings, record your own track over the backing with a one-bar count-in, and
 listen to the whole; takes are stored only on the phone, in IndexedDB, and their minutes count
-like Graj minutes), Razem (`src/together/`, see
+like Graj minutes; you can also overdub onto a friend's or teacher's recording: load an audio
+file from the phone, record over it, and share the whole as one WAV file, handed over by
+hand with nothing uploaded), Razem (`src/together/`, see
 [Together](#together-razem)), the practice log behind `#dziennik`, the
 on-device storage contract (`src/storage/`), the offline-capable static build and
 anonymous push registration with a test notification (`src/push/`, `functions/`).

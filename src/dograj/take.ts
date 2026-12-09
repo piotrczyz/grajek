@@ -18,8 +18,15 @@ export interface BackingBase {
   key: number;
 }
 
-/** The base track of a take. A tagged union: S-07 adds `{ kind: 'track'; … }`. */
-export type TakeBase = BackingBase;
+/** A track recorded by someone else and loaded into Grajek (S-07). The title is copied so lists never need the track row. */
+export interface TrackBase {
+  kind: 'track';
+  trackId: string;
+  title: string;
+}
+
+/** The base track of a take. */
+export type TakeBase = BackingBase | TrackBase;
 
 export interface Take {
   id: string;

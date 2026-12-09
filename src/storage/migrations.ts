@@ -66,4 +66,14 @@ export const migrations: readonly Migration[] = [
     takes.createIndex('byCreated', 'createdAt', { unique: false });
     db.createObjectStore('takeAudio');
   },
+  // v8 "tracks" (S-07 Dograj sie do nagrania): `tracks` holds one metadata row
+  // per loaded recording (keyPath `id`, `byImported` indexes `importedAt`);
+  // `trackAudio` holds the original file bytes under the track id (out-of-line
+  // key), so listing tracks never loads audio. Additive only: a rolled-back
+  // build opens the v8 database and ignores both stores.
+  (db) => {
+    const tracks = db.createObjectStore('tracks', { keyPath: 'id' });
+    tracks.createIndex('byImported', 'importedAt', { unique: false });
+    db.createObjectStore('trackAudio');
+  },
 ];

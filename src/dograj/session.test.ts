@@ -3,9 +3,9 @@ import type { PlaySession, PlaySessionStore } from '../played-minutes/index.ts';
 import { MicError } from '../spike-nuty/audio/mic.ts';
 import { createFakeAudioContext, createFakeMic, fakeBuffer } from './audio/fakeAudio.ts';
 import type { RecordedLayer, Recording } from './audio/recorder.ts';
-import type { RenderedBacking } from './render.ts';
+import type { PreparedBase } from './base.ts';
 import { startTake, type TakeDeps, type TakeState } from './session.ts';
-import type { BackingBase, Take } from './take.ts';
+import type { BackingBase, Take, TrackBase } from './take.ts';
 import type { TakeStore } from './takeStore.ts';
 
 const base: BackingBase = { kind: 'backing', pieceId: 'wlazl-kotek', styleId: 'pop', bpm: 120, key: 0 };
@@ -20,7 +20,7 @@ const flush = async () => {
   for (let i = 0; i < 20; i += 1) await Promise.resolve();
 };
 
-function setup(over: Partial<TakeDeps> = {}) {
+function setup(over: Partial<TakeDeps> = {}, takeBase: TakeDeps['base'] = base) {
   const ctx = createFakeAudioContext();
   const mic = createFakeMic();
   const calls: string[] = [];
@@ -75,8 +75,8 @@ function setup(over: Partial<TakeDeps> = {}) {
       calls.push('loadWorklet');
       return Promise.resolve();
     }),
-    render: vi.fn(() => {
-      calls.push('render');
+    prepare: vi.fn(() => {
+      calls.push('prepare');
       return Promise.resolve({ buffer: fakeBuffer(), countInMs: 2000 });
     }),
     record: vi.fn(() => recording),
@@ -98,7 +98,7 @@ function setup(over: Partial<TakeDeps> = {}) {
     now: () => new Date(2026, 11, 8, 18, 0, 0),
     ...over,
   };
-  const session = startTake({ instrument: 'Gitara', base, ...deps });
+  const session = startTake({ instrument: 'Gitara', base: takeBase, ...deps });
   const phases: string[] = [];
   session.subscribe((s) => {
     if (phases.at(-1) !== s.phase) phases.push(s.phase);
@@ -131,7 +131,7 @@ describe('startTake', () => {
   it('goes preparing, count-in, recording, finishing, done in order', async () => {
     const s = setup();
     await flush();
-    expect(s.calls).toContain('render');
+    expect(s.calls).toContain('prepare');
     expect(s.calls).toContain('loadWorklet');
     expect(s.recording.startCalls).toBe(1);
     expect(lastState(s).phase).toBe('count-in');
@@ -245,8 +245,8 @@ describe('startTake', () => {
     expect(s.ctx.closed).toBe(true);
   });
 
-  it('ends in prepare-failed, not mic-failed, when the backing render fails', async () => {
-    const s = setup({ render: vi.fn(() => Promise.reject(new Error('no suspend'))) });
+  it('ends in prepare-failed, not mic-failed, when the base cannot be prepared', async () => {
+    const s = setup({ prepare: vi.fn(() => Promise.reject(new Error('no suspend'))) });
     await flush();
     expect(lastState(s).phase).toBe('prepare-failed');
     expect(lastState(s).micError).toBeNull();
@@ -263,7 +263,7 @@ describe('startTake', () => {
 
   it('goes to finishing at once on stop while preparing and frees the mic before the render', async () => {
     let micReady: (mic: never) => void = () => {};
-    const render = vi.fn(() => Promise.resolve({ buffer: fakeBuffer(), countInMs: 2000 }));
+    const prepare = vi.fn(() => Promise.resolve({ buffer: fakeBuffer(), countInMs: 2000 }));
     const s = setup({
       openMic: vi.fn(
         () =>
@@ -271,14 +271,14 @@ describe('startTake', () => {
             micReady = resolve;
           }),
       ),
-      render,
+      prepare,
     });
     await flush();
     s.session.stop();
     expect(lastState(s).phase).toBe('finishing');
     micReady(s.mic as never);
     await flush();
-    expect(render).not.toHaveBeenCalled();
+    expect(prepare).not.toHaveBeenCalled();
     expect(s.mic.stopped).toBe(1);
     expect(s.ctx.closed).toBe(true);
     expect(lastState(s).phase).toBe('done');
@@ -288,9 +288,9 @@ describe('startTake', () => {
   it('releases everything when ended while still preparing', async () => {
     let release: () => void = () => {};
     const s = setup({
-      render: vi.fn(
+      prepare: vi.fn(
         () =>
-          new Promise<RenderedBacking>((resolve) => {
+          new Promise<PreparedBase>((resolve) => {
             release = () => resolve({ buffer: fakeBuffer(), countInMs: 2000 });
           }),
       ),
@@ -303,5 +303,47 @@ describe('startTake', () => {
     expect(s.mic.stopped).toBe(1);
     expect(s.takeSaves).toHaveLength(0);
     expect(lastState(s).phase).toBe('done');
+  });
+});
+
+describe('startTake over a track base', () => {
+  const trackBase: TrackBase = { kind: 'track', trackId: 'k1', title: 'Sto lat' };
+
+  it('runs the phases in order, prepares the track base and saves the take and the PlaySession with it', async () => {
+    const prepare = vi.fn(() => Promise.resolve({ buffer: fakeBuffer(), countInMs: 2000 }));
+    const trackStore = { loadAudio: vi.fn() };
+    const s = setup({ prepare, trackStore }, trackBase);
+    await flush();
+    expect(prepare).toHaveBeenCalledWith(trackBase, expect.objectContaining({ trackStore }));
+    expect(lastState(s).phase).toBe('count-in');
+    s.ctx.time = 0.15 + 3;
+    s.tick();
+    expect(lastState(s).phase).toBe('recording');
+    s.session.stop();
+    s.finish(layerOf(5000));
+    await flush();
+    expect(s.phases).toEqual(['preparing', 'count-in', 'recording', 'finishing', 'done']);
+    expect(s.takeSaves[0].take.base).toEqual(trackBase);
+    expect(s.playSaves).toEqual([
+      expect.objectContaining({ withBacking: true, instrument: 'Gitara', playedMs: 3000 }),
+    ]);
+  });
+
+  it('uses the silent lead of the track as the count-in for the too-short rule', async () => {
+    const s = setup({}, trackBase);
+    await flush();
+    s.session.stop();
+    s.finish(layerOf(1500));
+    await flush();
+    expect(lastState(s).result).toBe('too-short');
+    expect(s.takeSaves).toHaveLength(0);
+  });
+
+  it('ends in prepare-failed when the track cannot be loaded or decoded', async () => {
+    const s = setup({ prepare: vi.fn(() => Promise.reject(new Error('decode'))) }, trackBase);
+    await flush();
+    expect(lastState(s).phase).toBe('prepare-failed');
+    expect(s.mic.stopped).toBe(1);
+    expect(s.ctx.closed).toBe(true);
   });
 });

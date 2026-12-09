@@ -15,7 +15,7 @@ describe('openDb', () => {
   it('opens a fresh database at migrations.length with the shipped migrations', async () => {
     const db = await openDb({ name: uniqueName() });
     expect(db.version).toBe(migrations.length);
-    expect(db.version).toBe(7);
+    expect(db.version).toBe(8);
     expect(Array.from(db.objectStoreNames).sort()).toEqual([
       'device',
       'instruments',
@@ -25,6 +25,8 @@ describe('openDb', () => {
       'profile',
       'takeAudio',
       'takes',
+      'trackAudio',
+      'tracks',
     ]);
     db.close();
   });
@@ -105,6 +107,8 @@ describe('shipped migrations', () => {
       'profile',
       'takeAudio',
       'takes',
+      'trackAudio',
+      'tracks',
     ]);
     latest.close();
   });
@@ -251,7 +255,7 @@ describe('migration v6 (played minutes)', () => {
 describe('migration v7 (takes)', () => {
   it('adds takes (keyPath id, byCreated index) and takeAudio (out-of-line keys)', async () => {
     const db = await openDb({ name: uniqueName() });
-    expect(db.version).toBe(7);
+    expect(db.version).toBe(migrations.length);
     const tx = db.transaction(['takes', 'takeAudio']);
     const takes = tx.objectStore('takes');
     expect(takes.keyPath).toBe('id');
@@ -270,7 +274,7 @@ describe('migration v7 (takes)', () => {
     await v6.put('playSessions', { id: 's1', day: '2026-12-01', playedMs: 1000, totalMs: 2000 });
     v6.close();
 
-    const v7 = await openDb({ name });
+    const v7 = await openDb({ name, migrations: migrations.slice(0, 7) });
     expect(v7.version).toBe(7);
     expect(await v7.get('profile', 'current')).toEqual({
       name: 'Ola',
@@ -283,13 +287,56 @@ describe('migration v7 (takes)', () => {
 
   it('a v6 build opens a v7 database without upgrading it and keeps the takes', async () => {
     const name = uniqueName();
-    const v7 = await openDb({ name });
+    const v7 = await openDb({ name, migrations: migrations.slice(0, 7) });
     await v7.put('takes', { id: 't1', createdAt: '2026-12-01T10:00:00.000Z' });
     v7.close();
 
     const older = await openDb({ name, migrations: migrations.slice(0, 6) });
     expect(older.version).toBe(7);
     expect(await older.get('takes', 't1')).toEqual({ id: 't1', createdAt: '2026-12-01T10:00:00.000Z' });
+    older.close();
+  });
+});
+
+describe('migration v8 (tracks)', () => {
+  it('adds tracks (keyPath id, byImported index) and trackAudio (out-of-line keys)', async () => {
+    const db = await openDb({ name: uniqueName() });
+    expect(db.version).toBe(8);
+    const tx = db.transaction(['tracks', 'trackAudio']);
+    const tracks = tx.objectStore('tracks');
+    expect(tracks.keyPath).toBe('id');
+    expect(Array.from(tracks.indexNames)).toEqual(['byImported']);
+    expect(tracks.index('byImported').keyPath).toBe('importedAt');
+    expect(tracks.index('byImported').unique).toBe(false);
+    expect(tx.objectStore('trackAudio').keyPath).toBeNull();
+    await tx.done;
+    db.close();
+  });
+
+  it('upgrades a populated v7 database keeping its takes', async () => {
+    const name = uniqueName();
+    const v7 = await openDb({ name, migrations: migrations.slice(0, 7) });
+    await v7.put('takes', { id: 't1', createdAt: '2026-12-01T10:00:00.000Z' });
+    await v7.put('takeAudio', new Int16Array([1, 2]).buffer, 't1');
+    v7.close();
+
+    const v8 = await openDb({ name });
+    expect(v8.version).toBe(8);
+    expect(await v8.get('takes', 't1')).toEqual({ id: 't1', createdAt: '2026-12-01T10:00:00.000Z' });
+    expect(await v8.count('takeAudio')).toBe(1);
+    expect(v8.objectStoreNames.contains('tracks')).toBe(true);
+    v8.close();
+  });
+
+  it('a v7 build opens a v8 database without upgrading it and keeps the tracks', async () => {
+    const name = uniqueName();
+    const v8 = await openDb({ name });
+    await v8.put('tracks', { id: 'k1', importedAt: '2026-12-01T10:00:00.000Z' });
+    v8.close();
+
+    const older = await openDb({ name, migrations: migrations.slice(0, 7) });
+    expect(older.version).toBe(8);
+    expect(await older.get('tracks', 'k1')).toEqual({ id: 'k1', importedAt: '2026-12-01T10:00:00.000Z' });
     older.close();
   });
 });

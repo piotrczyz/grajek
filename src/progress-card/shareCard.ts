@@ -30,15 +30,18 @@ const isAbort = (error: unknown) =>
   typeof error === 'object' && error !== null && (error as { name?: unknown }).name === 'AbortError';
 
 /**
- * Opens the system share sheet with the card PNG when sharing files is supported,
+ * Opens the system share sheet with the file when sharing files is supported,
  * otherwise (or when sharing fails) downloads it. A user cancel does nothing.
  * Call it straight from the tap: `share` needs transient user activation.
  */
-export async function shareCardImage(blob: Blob, deps: ShareDeps = {}): Promise<ShareOutcome> {
+export async function shareFile(
+  file: File,
+  text: { title?: string; text?: string } = {},
+  deps: ShareDeps = {},
+): Promise<ShareOutcome> {
   const nav: ShareNavigator = deps.navigator ?? navigator;
   const download = deps.download ?? downloadBlob;
-  const file = new File([blob], CARD_FILE_NAME, { type: 'image/png' });
-  const data: ShareData = { files: [file], title: SHARE_TITLE, text: SHARE_TEXT };
+  const data: ShareData = { files: [file], ...text };
 
   if (typeof nav.share === 'function' && typeof nav.canShare === 'function' && nav.canShare({ files: [file] })) {
     try {
@@ -48,6 +51,17 @@ export async function shareCardImage(blob: Blob, deps: ShareDeps = {}): Promise<
       if (isAbort(error)) return 'cancelled';
     }
   }
-  download(blob, CARD_FILE_NAME);
+  download(file, file.name);
   return 'downloaded';
+}
+
+/** Shares the progress card PNG with its fixed name and texts. */
+export async function shareCardImage(blob: Blob, deps: ShareDeps = {}): Promise<ShareOutcome> {
+  const file = new File([blob], CARD_FILE_NAME, { type: 'image/png' });
+  const download = deps.download ?? downloadBlob;
+  // The fallback saves the rendered blob itself, as before.
+  return shareFile(file, { title: SHARE_TITLE, text: SHARE_TEXT }, {
+    ...deps,
+    download: (_file, fileName) => download(blob, fileName),
+  });
 }

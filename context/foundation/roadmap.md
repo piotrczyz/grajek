@@ -36,7 +36,7 @@ Grajek becomes an app that maximizes the joy of playing an instrument: playing a
 | S-04 | migawka-po-graniu | Right after a session a player gets a snapshot computed by rules on the phone: minutes played, tempo, notes and scale used (for one-note-at-a-time... | S-01 | FR-006, US-05, ADR 0003, ADR 0005 | done |
 | S-05 | raport-tygodniowy | Once a week a player gets a short progress report built from their snapshots, clearly marked as written by a program, without any language model... | S-04 | FR-006, US-06, ADR 0005 | done |
 | S-06 | dograj-sie-do-podkladu | A player records their own track to the backing track and listens to the whole, for any instrument, with the recording kept on the phone. | S-01 | FR-004, US-03, ADR 0006 | done |
-| S-07 | dograj-sie-do-cudzego-nagrania | A player can load a track recorded by a friend or a teacher, record their own track to it and listen to the whole | S-06 | FR-004, US-03, ADR 0006 | proposed |
+| S-07 | dograj-sie-do-cudzego-nagrania | A player can load a track recorded by a friend or a teacher, record their own track to it and listen to the whole | S-06 | FR-004, US-03, ADR 0006 | done |
 | S-08 | razem-w-jednym-pokoju | Several players in one room can start together and follow the same tempo and chords on their own phones | S-01 | FR-005, US-04, ADR 0006 | done |
 | S-09 | sprawdz-melodie | A player who wants to play a specific melody can check their playing against its notes | S-01 | FR-007, ADR 0003 | proposed |
 | S-10 | raport-pisany-przez-model | The weekly report and the snapshot can be written in words by a language model from the session's numbers only (no name, no recording, no free... | S-05 | FR-006, US-06, ADR 0005 | blocked |
@@ -175,7 +175,7 @@ Grajek becomes an app that maximizes the joy of playing an instrument: playing a
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Handing a track over by hand may be the point where groups stop (test F3).
-- **Status:** proposed
+- **Status:** done
 
 ### S-08: Razem w jednym pokoju (stage 1)
 - **Outcome:** Several players in one room can start together and follow the same tempo and chords on their own phones; the sound travels through the air and no audio is sent over the network.
@@ -413,5 +413,6 @@ New, across slices:
 - S-04 migawka-po-graniu — archived 2026-12-08 (context/archive/2026-12-07-migawka-po-graniu/)
 - S-05 raport-tygodniowy — archived 2026-12-08 (context/archive/2026-12-08-raport-tygodniowy/)
 - S-06 dograj-sie-do-podkladu — archived 2026-12-08 (context/archive/2026-12-08-dograj-sie-do-podkladu/)
+- S-07 dograj-sie-do-cudzego-nagrania — archived 2026-12-08 (context/archive/2026-12-08-dograj-sie-do-cudzego-nagrania/)
 - S-08 razem-w-jednym-pokoju — archived 2026-12-08 (context/archive/2026-12-07-razem-w-jednym-pokoju/)
 
