@@ -40,6 +40,11 @@ stored sessions of the Monday-to-Sunday week before and set against the week bef
 minutes and days, tempo, instruments, notes, what changed and one suggestion; after a week
 without playing, one neutral sentence. Nothing is stored for it and nothing leaves the phone.
 
+## UI design system
+
+Every UI change follows [Grajek — Plakat, który gra](context/foundation/design-system.md).
+The guide describes the shared styles, React examples, and checks for UI pull requests.
+
 ## Together (Razem)
 
 Several players in one room play to the same backing track on their own phones: the
