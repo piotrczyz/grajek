@@ -490,9 +490,9 @@ stylesheet.
 
 ### Phase 4: e2e, screenshots and docs
 #### Automated
-- [x] 4.1 `E2E_PORT=4174 corepack pnpm exec playwright test e2e/design-switch.spec.ts` passes against a preview started on 4174
-- [x] 4.2 The full e2e suite passes on the default port (poster default, no spec edited)
-- [x] 4.3 `corepack pnpm exec playwright test -c playwright.screens.config.ts e2e/screens/shell.screens.ts` writes the PNGs to the screenshot folder and `git status --porcelain` shows none of them
+- [x] 4.1 `E2E_PORT=4174 corepack pnpm exec playwright test e2e/design-switch.spec.ts` passes against a preview started on 4174 — 3a45cef
+- [x] 4.2 The full e2e suite passes on the default port (poster default, no spec edited) — 3a45cef
+- [x] 4.3 `corepack pnpm exec playwright test -c playwright.screens.config.ts e2e/screens/shell.screens.ts` writes the PNGs to the screenshot folder and `git status --porcelain` shows none of them — 3a45cef
 #### Manual
 - [ ] 4.4 Shell screenshots (poster and atlas start/journal, 390 px) compared with the atlas references; poster ones identical to main apart from the selector section
 
