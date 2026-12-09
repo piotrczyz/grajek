@@ -523,11 +523,11 @@ stylesheet.
 
 ### Phase 9: A3 — Graj and snapshot
 #### Automated
-- [x] 9.1 `corepack pnpm test -- src/graj src/snapshot` passes, with new atlas render tests
+- [x] 9.1 `corepack pnpm test -- src/graj src/snapshot` passes, with new atlas render tests — 7c546d6
 
 ### Phase 10: A3 — melody check
 #### Automated
-- [ ] 10.1 `corepack pnpm test -- src/melodia` passes
+- [x] 10.1 `corepack pnpm test -- src/melodia` passes
 
 ### Phase 11: A3 — atlas e2e and screenshots
 #### Automated

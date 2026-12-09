@@ -1,6 +1,7 @@
 // "Sprawdź melodię": the player option inside Graj (#melodia). Follows the
 // spike's recording flow but sends nothing, stores nothing and shows no score.
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { useDesign } from '../design-choice/index.ts';
 import { createIndexedDbProfileStore, type ProfileStore } from '../profile/index.ts';
 import { useUnsavedWork } from '../pwa/index.ts';
 import type { InstrumentChoice } from '../graj/instruments.ts';
@@ -23,6 +24,7 @@ import { gradeColour, referenceBars, toAlignedBars } from '../spike-nuty/staffMo
 import type { AttemptEnd } from '../spike-nuty/telemetry/record.ts';
 import * as copy from './copy.ts';
 import { CHECK_MELODIES, checkInstruments, describeCheck, transpositionFor } from './melodyCheck.ts';
+import { MelodyCheckAtlasView } from './MelodyCheckScreen.atlas.tsx';
 
 const BPM = 60;
 const PREP_SEC = 5;
@@ -88,6 +90,7 @@ interface MelodyCheckScreenProps {
 }
 
 export default function MelodyCheckScreen({ onBack, profileStore: injectedProfile }: MelodyCheckScreenProps) {
+  const design = useDesign();
   const [profileStore] = useState(() => injectedProfile ?? createIndexedDbProfileStore());
   const [profileInstruments, setProfileInstruments] = useState<string[]>([]);
   const [instrument, setInstrument] = useState<InstrumentChoice | null>(null);
@@ -245,6 +248,30 @@ export default function MelodyCheckScreen({ onBack, profileStore: injectedProfil
     teardown();
     onBack();
   };
+
+  if (design === 'atlas') {
+    return (
+      <MelodyCheckAtlasView
+        instrument={instrument}
+        choices={checkInstruments(profileInstruments)}
+        onChoose={setInstrument}
+        melodyId={melodyId}
+        melodyTitle={melody.title}
+        onMelody={setMelodyId}
+        phase={phase}
+        bars={bars}
+        prepLeft={prepLeft}
+        beat={beat}
+        micError={micError}
+        description={description}
+        onStart={() => void start()}
+        onStop={() => stop('stopped')}
+        onChangeMelody={changeMelody}
+        onBack={back}
+        sectionRef={contentRef}
+      />
+    );
+  }
 
   if (instrument === null) {
     return (
