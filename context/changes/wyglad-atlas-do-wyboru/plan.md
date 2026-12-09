@@ -549,11 +549,11 @@ stylesheet.
 
 ### Phase 14: A5 — Razem and update bar
 #### Automated
-- [x] 14.1 `corepack pnpm test -- src/together src/pwa` passes with new atlas render tests
+- [x] 14.1 `corepack pnpm test -- src/together src/pwa` passes with new atlas render tests — 53fe47a
 
 ### Phase 15: A5 — atlas e2e and screenshots
 #### Automated
-- [ ] 15.1 `E2E_PORT=4177 corepack pnpm exec playwright test e2e/atlas/together-app.spec.ts e2e/razem.spec.ts e2e/update.spec.ts` passes
-- [ ] 15.2 The screens run writes its shots outside git
+- [x] 15.1 `E2E_PORT=4177 corepack pnpm exec playwright test e2e/atlas/together-app.spec.ts e2e/razem.spec.ts e2e/update.spec.ts` passes
+- [x] 15.2 The screens run writes its shots outside git
 #### Manual
 - [ ] 15.3 Screenshots compared with the atlas; PR check items recorded
