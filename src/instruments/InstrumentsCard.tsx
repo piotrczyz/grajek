@@ -42,9 +42,17 @@ export function InstrumentsCard({ instruments, profileStore, onAdded, statsStore
   const [statsStore] = useState(() => injected ?? createIndexedDbStatsStore());
   const [open, setOpen] = useState(false);
   const [adding, setAdding] = useState(false);
+  const [choice, setChoice] = useState<string | null>(null);
+  const [other, setOther] = useState('');
   const [state, setState] = useState<StatsState>({ kind: 'loading' });
   const [attempt, setAttempt] = useState(0);
   const sectionId = useId();
+
+  const closeForm = () => {
+    setAdding(false);
+    setChoice(null);
+    setOther('');
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -64,7 +72,7 @@ export function InstrumentsCard({ instruments, profileStore, onAdded, statsStore
 
   const toggle = () => {
     setState({ kind: 'loading' });
-    setAdding(false);
+    closeForm();
     setOpen((value) => !value);
   };
 
@@ -98,10 +106,14 @@ export function InstrumentsCard({ instruments, profileStore, onAdded, statsStore
             instruments={instruments}
             profileStore={profileStore}
             onAdded={(instrument) => {
-              setAdding(false);
+              closeForm();
               onAdded(instrument);
             }}
-            onCancel={() => setAdding(false)}
+            onCancel={() => closeForm()}
+            choice={choice}
+            onChoice={setChoice}
+            other={other}
+            onOther={setOther}
           />
         }
       />
@@ -153,10 +165,14 @@ export function InstrumentsCard({ instruments, profileStore, onAdded, statsStore
               instruments={instruments}
               profileStore={profileStore}
               onAdded={(instrument) => {
-                setAdding(false);
+                closeForm();
                 onAdded(instrument);
               }}
-              onCancel={() => setAdding(false)}
+              onCancel={() => closeForm()}
+              choice={choice}
+              onChoice={setChoice}
+              other={other}
+              onOther={setOther}
             />
           ) : (
             instruments.length < MAX_INSTRUMENTS && (

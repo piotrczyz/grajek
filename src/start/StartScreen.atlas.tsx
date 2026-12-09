@@ -1,4 +1,4 @@
-import { ActionList, HeroLink, LinkButton, Panel, ScreenHeader, Tile, TileGrid, WeekStrip, type WeekStripDay } from '../atlas/index.ts';
+import { ActionList, HeroLink, LinkButton, Panel, Row, RowList, ScreenHeader, Tile, TileGrid, WeekStrip, type WeekStripDay } from '../atlas/index.ts';
 import {
   ATLAS_HERO_CAPTION,
   ATLAS_RECORD_CAPTION,
@@ -31,10 +31,9 @@ export function StartScreenAtlas({ onNavigate, minutes, days }: StartScreenAtlas
       </TileGrid>
       {days ? (
         <Panel tone="plain" as="section" aria-label={ATLAS_WEEK_HEADING}>
-          <p className="m-0 flex justify-between gap-2">
-            <span>{ATLAS_WEEK_HEADING}</span>
-            {minutes !== null ? <strong>{minutes} min</strong> : null}
-          </p>
+          <RowList>
+            <Row label={ATLAS_WEEK_HEADING} value={minutes !== null ? `${minutes} min` : null} />
+          </RowList>
           <WeekStrip days={days} label={ATLAS_WEEK_LABEL} />
         </Panel>
       ) : null}

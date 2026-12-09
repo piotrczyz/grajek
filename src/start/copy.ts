@@ -11,4 +11,3 @@ export const ATLAS_TOGETHER_CAPTION = 'Zagrajcie w jednym pokoju';
 export const ATLAS_WEEK_HEADING = 'Twój tydzień brzmi tak';
 export const ATLAS_WEEK_LABEL = 'Dni w tygodniu';
 export const REPORT_LINK = 'Raport tygodnia';
-export const CREATE_PROFILE_LINK = 'Utwórz profil';

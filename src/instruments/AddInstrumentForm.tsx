@@ -24,6 +24,11 @@ interface AddInstrumentFormProps {
   profileStore: ProfileStore;
   onAdded(instrument: Instrument): void;
   onCancel(): void;
+  /** The draft lives in the parent so it survives a change of look. */
+  choice: string | null;
+  onChoice(choice: string | null): void;
+  other: string;
+  onOther(other: string): void;
 }
 
 const choiceClass = (selected: boolean) =>
@@ -35,12 +40,19 @@ const choiceClass = (selected: boolean) =>
 const sameName = (a: string, b: string) => a.trim().toLocaleLowerCase('pl') === b.trim().toLocaleLowerCase('pl');
 
 /** Pick a preset (one not owned yet) or type a name under "Inny", then "Dodaj". */
-export function AddInstrumentForm({ instruments, profileStore, onAdded, onCancel }: AddInstrumentFormProps) {
+export function AddInstrumentForm({
+  instruments,
+  profileStore,
+  onAdded,
+  onCancel,
+  choice,
+  onChoice: setChoice,
+  other,
+  onOther: setOther,
+}: AddInstrumentFormProps) {
   const design = useDesign();
   const groupLabelId = useId();
   const otherId = useId();
-  const [choice, setChoice] = useState<string | null>(null);
-  const [other, setOther] = useState('');
   const [saving, setSaving] = useState(false);
   const [failed, setFailed] = useState(false);
   // The form is an opened panel: a reload onto a new version waits until it closes.
