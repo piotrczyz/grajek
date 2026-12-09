@@ -197,7 +197,7 @@ describe('routing', () => {
     window.location.hash = '';
     render(<StartShell practiceStore={practiceStore()} />);
     expect(screen.queryByRole('button', { name: /melodi/i })).not.toBeInTheDocument();
-    expect(screen.getAllByText('wkrótce')).toHaveLength(2);
+    expect(screen.queryAllByText('wkrótce')).toHaveLength(0);
   });
 
   it('treats an unknown hash as the start screen', () => {
