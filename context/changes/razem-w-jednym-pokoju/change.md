@@ -1,10 +1,9 @@
 ---
 change_id: razem-w-jednym-pokoju
 title: Together in one room - shared start, tempo and chords
-status: archived
+status: implemented
 created: 2026-12-07
-updated: 2026-12-08
-archived_at: 2026-12-08T17:04:07Z
+updated: 2026-12-09
 ---
 
 ## Notes
