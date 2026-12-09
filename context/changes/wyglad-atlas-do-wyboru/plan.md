@@ -531,8 +531,8 @@ stylesheet.
 
 ### Phase 11: A3 — atlas e2e and screenshots
 #### Automated
-- [x] 11.1 `E2E_PORT=4175 corepack pnpm exec playwright test e2e/atlas/graj-melodia.spec.ts e2e/graj.spec.ts e2e/melodia.spec.ts` passes
-- [x] 11.2 The screens run writes its shots outside git
+- [x] 11.1 `E2E_PORT=4175 corepack pnpm exec playwright test e2e/atlas/graj-melodia.spec.ts e2e/graj.spec.ts e2e/melodia.spec.ts` passes — 4baf7c1
+- [x] 11.2 The screens run writes its shots outside git — 4baf7c1
 #### Manual
 - [ ] 11.3 Screenshots compared with the atlas; PR check items recorded
 
