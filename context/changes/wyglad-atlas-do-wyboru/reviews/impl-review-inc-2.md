@@ -53,7 +53,7 @@ reads of `App.tsx`, `ProfileScreen.tsx`, `WeekView.tsx`, `InstrumentsCard*.tsx`,
   keeps `AddInstrumentForm` at the same path or lifts its state", and the Desired End State says a
   typed value stays across a switch. Reachable: the selector is the next section after the card.
 - **Fix**: keep the form's draft across a switch (lift `choice`/`other` into `InstrumentsCard` and pass them down, or keep the form at one element path in both designs), and add a test that switches design while adding with "Inny" and a typed name, and both survive.
-- **Decision**: FIXED (SHA) — plan contract with one clear outcome; the implementer picks one of the two ways the plan already names.
+- **Decision**: FIXED (9278b5d) — plan contract with one clear outcome; the implementer picks one of the two ways the plan already names.
 
 ### F2 — Local layout styling in the atlas start view
 - **Severity**: WARNING
@@ -64,7 +64,7 @@ reads of `App.tsx`, `ProfileScreen.tsx`, `WeekView.tsx`, `InstrumentsCard*.tsx`,
   `*.atlas.tsx`; it lays out the week heading and minutes locally. The area rule forbids local
   styling in atlas views (all look comes from `src/atlas/`), and the user asked for no local restyles.
 - **Fix**: express the heading and minutes with a shared atlas piece (e.g. `RowList`/`Row` label + value, or `Lead`); if none fits the reference, stop per the area rule and ask for the variant in increment 1 instead of styling locally.
-- **Decision**: FIXED (SHA) — explicit plan rule.
+- **Decision**: FIXED (9278b5d) — explicit plan rule.
 
 ### F3 — Unused copy constant
 - **Severity**: WARNING
@@ -74,7 +74,7 @@ reads of `App.tsx`, `ProfileScreen.tsx`, `WeekView.tsx`, `InstrumentsCard*.tsx`,
 - **Detail**: added in this increment and referenced nowhere (the atlas `home` has no profile pill,
   which matches the reference); dead code.
 - **Fix**: remove `CREATE_PROFILE_LINK`.
-- **Decision**: FIXED (SHA) — one unambiguous edit (code, so not a review prose fix).
+- **Decision**: FIXED (9278b5d) — one unambiguous edit (code, so not a review prose fix).
 
 ### F4 — Reminder days remount inside the atlas notifications view
 - **Severity**: OBSERVATION
