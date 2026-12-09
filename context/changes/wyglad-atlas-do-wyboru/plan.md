@@ -106,7 +106,7 @@ screens onto a new API.
 | 2 | Atlas: start, weekly report, journal and profile (A2) | 5-8 | 1 | yes | pending | — |
 | 3 | Atlas: Graj, snapshot, melody check (A3) | 9-11 | 1 | yes | pending | — |
 | 4 | Atlas: Dograj się (A4) | 12-13 | 1 | yes | pending | — |
-| 5 | Atlas: Razem and update bar (A5) | 14-15 | 1 | yes | pending | — |
+| 5 | Atlas: Razem and update bar (A5) | 14-15 | 1 | yes | in-progress | — |
 
 Increments 2-5 are stacked on 1 only and run in parallel; they are file-disjoint (table below).
 Recommended merge: the whole stack together (1 first), because between 1 and the last area the
