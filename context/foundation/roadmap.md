@@ -37,7 +37,7 @@ Grajek becomes an app that maximizes the joy of playing an instrument: playing a
 | S-05 | raport-tygodniowy | Once a week a player gets a short progress report built from their snapshots, clearly marked as written by a program, without any language model... | S-04 | FR-006, US-06, ADR 0005 | proposed |
 | S-06 | dograj-sie-do-podkladu | A player records their own track to the backing track and listens to the whole, for any instrument, with the recording kept on the phone. | S-01 | FR-004, US-03, ADR 0006 | proposed |
 | S-07 | dograj-sie-do-cudzego-nagrania | A player can load a track recorded by a friend or a teacher, record their own track to it and listen to the whole | S-06 | FR-004, US-03, ADR 0006 | proposed |
-| S-08 | razem-w-jednym-pokoju | Several players in one room can start together and follow the same tempo and chords on their own phones | S-01 | FR-005, US-04, ADR 0006 | proposed |
+| S-08 | razem-w-jednym-pokoju | Several players in one room can start together and follow the same tempo and chords on their own phones | S-01 | FR-005, US-04, ADR 0006 | done |
 | S-09 | sprawdz-melodie | A player who wants to play a specific melody can check their playing against its notes | S-01 | FR-007, ADR 0003 | proposed |
 | S-10 | raport-pisany-przez-model | The weekly report and the snapshot can be written in words by a language model from the session's numbers only (no name, no recording, no free... | S-05 | FR-006, US-06, ADR 0005 | blocked |
 | S-11 | podglad-dziecka-dla-rodzica | A parent can add their children to their account and see their played minutes and snapshots, with no ranking of players | F-02, S-04 | FR-008, US-07, ADR 0004 | blocked |
@@ -186,7 +186,7 @@ Grajek becomes an app that maximizes the joy of playing an instrument: playing a
 - **Blockers:** —
 - **Unknowns:** Whether the mode must listen at all or only keep tempo and chords (test F4) — Owner: owner of F4 — Block: no (the first build only leads: tempo, start, chords)
 - **Risk:** Phones may not keep a shared tempo; how phones find each other without an account is open and left to planning.
-- **Status:** proposed
+- **Status:** done
 
 ### S-09: Sprawdź konkretną melodię (stage 1)
 - **Outcome:** A player who wants to play a specific melody can check their playing against its notes; today's hidden prototype becomes an option on the start screen.
@@ -410,4 +410,5 @@ New, across slices:
 - S-01 graj-z-podkladem — archived 2026-12-07 (context/archive/2026-12-07-graj-z-podkladem/)
 - S-02 podpowiedz-dzwiekow-do-akordu — archived 2026-12-07 (context/archive/2026-12-07-podpowiedz-dzwiekow-do-akordu/)
 - S-03 zagraj-odpowiedz — archived 2026-12-08 (context/archive/2026-12-08-zagraj-odpowiedz/)
+- S-08 razem-w-jednym-pokoju — archived 2026-12-08 (context/archive/2026-12-07-razem-w-jednym-pokoju/)
 

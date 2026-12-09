@@ -34,14 +34,26 @@ afterEach(() => {
   window.location.hash = '';
 });
 
+vi.mock('../together/TogetherScreen.tsx', () => ({
+  TogetherScreen: ({ onBack, initialCode }: { onBack: () => void; initialCode?: string | null }) => (
+    <section>
+      <h1>Ekran Razem</h1>
+      <p data-testid="initial-code">{initialCode ?? 'brak'}</p>
+      <button type="button" onClick={onBack}>
+        Wróć
+      </button>
+    </section>
+  ),
+}));
+
 describe('start screen', () => {
-  it('shows the three entries, two of them disabled with "wkrótce", and the log link', () => {
+  it('shows the three entries, only Dograj się disabled with "wkrótce", and the log link', () => {
     render(<StartShell practiceStore={practiceStore()} />);
     expect(screen.getByRole('heading', { name: 'Grajek' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Graj/ })).toBeEnabled();
     expect(screen.getByRole('button', { name: /Dograj się/ })).toBeDisabled();
-    expect(screen.getByRole('button', { name: /Razem/ })).toBeDisabled();
-    expect(screen.getAllByText('wkrótce')).toHaveLength(2);
+    expect(screen.getByRole('button', { name: /Razem/ })).toBeEnabled();
+    expect(screen.getAllByText('wkrótce')).toHaveLength(1);
     expect(screen.getByRole('link', { name: 'Dziennik ćwiczeń' })).toHaveAttribute('href', '#dziennik');
   });
 
@@ -54,6 +66,41 @@ describe('start screen', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Wróć' }));
     goTo('');
     expect(screen.getByRole('heading', { name: 'Grajek' })).toBeInTheDocument();
+  });
+});
+
+describe('Razem', () => {
+  it('opens Together from the entry and comes back', () => {
+    render(<StartShell practiceStore={practiceStore()} />);
+    fireEvent.click(screen.getByRole('button', { name: /Razem/ }));
+    expect(window.location.hash).toBe('#razem');
+    goTo('#razem');
+    expect(screen.getByRole('heading', { name: 'Ekran Razem' })).toBeInTheDocument();
+    expect(screen.getByTestId('initial-code')).toHaveTextContent('brak');
+    fireEvent.click(screen.getByRole('button', { name: 'Wróć' }));
+    goTo('');
+    expect(screen.getByRole('heading', { name: 'Grajek' })).toBeInTheDocument();
+  });
+
+  it('opens a room link with the code reaching the screen', () => {
+    window.location.hash = '#razem/K7QM';
+    render(<StartShell practiceStore={practiceStore()} />);
+    expect(screen.getByRole('heading', { name: 'Ekran Razem' })).toBeInTheDocument();
+    expect(screen.getByTestId('initial-code')).toHaveTextContent('K7QM');
+  });
+
+  it('still renders Together with no code when the room link is malformed', () => {
+    window.location.hash = '#razem/%zz';
+    render(<StartShell practiceStore={practiceStore()} />);
+    expect(screen.getByRole('heading', { name: 'Ekran Razem' })).toBeInTheDocument();
+    expect(screen.getByTestId('initial-code')).toHaveTextContent('brak');
+  });
+
+  it('hands a code to Together that was opened after the shell was already on Together', () => {
+    window.location.hash = '#razem';
+    render(<StartShell practiceStore={practiceStore()} />);
+    goTo('#razem/ABCD');
+    expect(screen.getByTestId('initial-code')).toHaveTextContent('ABCD');
   });
 });
 
