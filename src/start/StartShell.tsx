@@ -1,7 +1,8 @@
-import { useCallback, useEffect, useState } from 'react';
+import { Suspense, useCallback, useEffect, useState } from 'react';
 import { App } from '../App.tsx';
 import { DograjScreen } from '../dograj/DograjScreen.tsx';
 import { GrajScreen } from '../graj/GrajScreen.tsx';
+import { LazyMelodyCheckScreen } from '../melodia/lazy.ts';
 import type { PracticeStore } from '../practice/index.ts';
 import { UpdateBanner } from '../pwa/index.ts';
 import { parseRoomHash, TogetherScreen } from '../together/index.ts';
@@ -45,7 +46,13 @@ export function StartShell({ practiceStore }: StartShellProps) {
       >
         {route === 'graj' ? (
           <div className="m-auto flex w-full flex-col items-center">
-            <GrajScreen onBack={() => navigate('start')} />
+            <GrajScreen onBack={() => navigate('start')} onCheckMelody={() => navigate('melodia')} />
+          </div>
+        ) : route === 'melodia' ? (
+          <div className="m-auto flex w-full flex-col items-center">
+            <Suspense fallback={null}>
+              <LazyMelodyCheckScreen onBack={() => navigate('graj')} />
+            </Suspense>
           </div>
         ) : route === 'dograj' ? (
           <div className="m-auto flex w-full flex-col items-center">

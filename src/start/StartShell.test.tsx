@@ -8,16 +8,38 @@ import { StartScreen } from './StartScreen.tsx';
 import { StartShell } from './StartShell.tsx';
 
 vi.mock('../graj/GrajScreen.tsx', () => ({
-  GrajScreen: ({ onBack }: { onBack: () => void }) => (
+  GrajScreen: ({ onBack, onCheckMelody }: { onBack: () => void; onCheckMelody?: () => void }) => (
     <section>
       <h1>Ekran Graj</h1>
       <button type="button" onClick={onBack}>
         Wróć
       </button>
+      {onCheckMelody && (
+        <button type="button" onClick={onCheckMelody}>
+          Sprawdź melodię
+        </button>
+      )}
     </section>
   ),
 }));
 
+vi.mock('../melodia/lazy.ts', async () => {
+  const { lazy } = await import('react');
+  return {
+    LazyMelodyCheckScreen: lazy(() =>
+      Promise.resolve({
+        default: ({ onBack }: { onBack: () => void }) => (
+          <section>
+            <h1>Ekran melodii</h1>
+            <button type="button" onClick={onBack}>
+              Wróć
+            </button>
+          </section>
+        ),
+      }),
+    ),
+  };
+});
 vi.mock('../dograj/DograjScreen.tsx', () => ({
   DograjScreen: ({ onBack }: { onBack: () => void }) => (
     <section>
@@ -152,6 +174,30 @@ describe('routing', () => {
     goTo('');
     expect(screen.getByRole('heading', { name: 'Grajek' })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Strona główna' })).not.toBeInTheDocument();
+  });
+
+  it('opens the melody check from Graj and goes back to Graj', async () => {
+    window.location.hash = '#graj';
+    render(<StartShell practiceStore={practiceStore()} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Sprawdź melodię' }));
+    expect(window.location.hash).toBe('#melodia');
+    goTo('#melodia');
+    expect(await screen.findByRole('heading', { name: 'Ekran melodii' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Wróć' }));
+    expect(window.location.hash).toBe('#graj');
+    goTo('#graj');
+    expect(screen.getByRole('heading', { name: 'Ekran Graj' })).toBeInTheDocument();
+  });
+
+  it('opens the melody check on reload, and the start screen keeps its three entries', async () => {
+    window.location.hash = '#melodia';
+    const { unmount } = render(<StartShell practiceStore={practiceStore()} />);
+    expect(await screen.findByRole('heading', { name: 'Ekran melodii' })).toBeInTheDocument();
+    unmount();
+    window.location.hash = '';
+    render(<StartShell practiceStore={practiceStore()} />);
+    expect(screen.queryByRole('button', { name: /melodi/i })).not.toBeInTheDocument();
+    expect(screen.queryAllByText('wkrótce')).toHaveLength(0);
   });
 
   it('treats an unknown hash as the start screen', () => {
