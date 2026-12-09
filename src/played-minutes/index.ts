@@ -23,3 +23,4 @@ export {
   WAITING,
 } from './copy.ts';
 export { MicError, type MicErrorKind } from './listener.ts';
+export type { HeardFrame } from './heard.ts';

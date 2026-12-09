@@ -77,3 +77,14 @@ export function chordName(degree: number, quality: ChordQuality, key: number): s
 export function keyName(key: number): string {
   return KEY_NAMES[clampKey(key)];
 }
+
+/** Polish root name of a pitch class at sounding pitch: 0 is "C", 1 "Des", 11 "H". */
+export function pitchClassName(pc: number): string {
+  return ROOT_NAMES[mod(Math.round(pc), 12)];
+}
+
+/** Name with scientific octave of a MIDI note: 60 is "C4", 61 "Des4", 71 "H4". */
+export function midiNoteName(midi: number): string {
+  const rounded = Math.round(midi);
+  return `${pitchClassName(rounded)}${Math.floor(rounded / 12) - 1}`;
+}

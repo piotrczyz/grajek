@@ -89,7 +89,7 @@ test('the backing is playing within 12 s of page load under 4x CPU throttling, a
   await page.goto('./');
   await expect(page.getByRole('button', { name: /^Graj/ })).toBeEnabled();
   await expect(page.getByRole('button', { name: /Dograj się/ })).toBeEnabled();
-  await expect(page.getByRole('button', { name: /Razem/ })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Razem/ })).toBeEnabled();
   await expect(page.getByRole('link', { name: 'Dziennik ćwiczeń' })).toBeVisible();
 
   await page.getByRole('button', { name: /^Graj/ }).click();
@@ -128,6 +128,38 @@ test('the backing is playing within 12 s of page load under 4x CPU throttling, a
   // The practice log leads back to the start screen.
   await page.getByRole('button', { name: 'Strona główna' }).click();
   await expect(page.getByRole('button', { name: /^Graj/ })).toBeVisible();
+});
+
+async function playAndStop(page: Page, instrument: string) {
+  await trackAudioContexts(page);
+  await page.goto('./');
+  await page.getByRole('button', { name: /^Graj/ }).click();
+  await page.getByRole('button', { name: instrument, exact: true }).click();
+  await expect(page.getByText('Słyszę, że grasz')).toBeVisible({ timeout: 15_000 });
+  await page.waitForTimeout(2500);
+  await page.getByRole('button', { name: 'Skończ' }).click();
+  await expect(page.getByText(/^Zapisane\. Zagrane: /)).toBeVisible();
+  return page.getByRole('region', { name: 'Migawka' });
+}
+
+test('a chord instrument gets a snapshot with minutes and tempo only', async ({ page }) => {
+  const snapshot = await playAndStop(page, 'Gitara');
+  await expect(snapshot).toBeVisible();
+  await expect(snapshot.getByText('Napisane przez program na Twoim telefonie')).toBeVisible();
+  await expect(snapshot.getByText('Zagrane', { exact: true })).toBeVisible();
+  await expect(snapshot.getByText('Tempo', { exact: true })).toBeVisible();
+  await expect(snapshot.getByText(/^\d+ BPM/)).toBeVisible();
+  await expect(snapshot.getByText('Dla tego instrumentu opisuję tylko minuty i tempo.')).toBeVisible();
+  await expect(snapshot.getByText('Na następny raz')).toBeVisible();
+});
+
+test('a one-note instrument with a single steady tone is not described, and says so', async ({ page }) => {
+  const snapshot = await playAndStop(page, 'Flet');
+  await expect(snapshot).toBeVisible();
+  await expect(snapshot.getByText('Napisane przez program na Twoim telefonie')).toBeVisible();
+  await expect(snapshot.getByText(/Nie rozpoznałem dźwięków wystarczająco pewnie/)).toBeVisible();
+  await expect(snapshot.getByText(/bliżej instrumentu/)).toBeVisible();
+  await expect(snapshot.getByText('Skala', { exact: true })).toHaveCount(0);
 });
 
 test('the note hints are written for the chosen instrument and follow the key', async ({ page }) => {
