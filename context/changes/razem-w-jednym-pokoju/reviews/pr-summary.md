@@ -1,6 +1,8 @@
 <!-- preview-link -->
 
-**What this delivers:** Players in the same room can now play to one shared backing track, each on their own phone. One person picks the style, tempo and key and gets a short room code (and a link); the others type the code or open the link. Everyone enters on the same bar, hears the same chords, and sees the current and next chord. Nothing is recorded, no microphone is used and nothing is sent over the network. This builds on the previous part (Graj with a backing track) and is released after it.
+**Answer to your comment:** There are no conflicts to resolve here. This PR already contains the latest main and GitHub shows it as ready to merge; the earlier conflicts came from the time when the previous part was not merged yet. Two other open PRs (checking the melody, and layering recordings) also change the start screen and the roadmap, so once this one is merged they will conflict with it; we will bring them up to date after the merge.
+
+**What this delivers:** Players in the same room can now play to one shared backing track, each on their own phone. One person picks the style, tempo and key and gets a short room code (and a link); the others type the code or open the link. Everyone enters on the same bar, hears the same chords, and sees the current and next chord. Nothing is recorded, no microphone is used and nothing is sent over the network. It sits on top of the previous part (Graj with a backing track), which is already in main.
 
 **Your decision is needed on:**
 - Together only leads for now, as you asked: it does not listen. Phone clocks decide the shared start, so please try it on 2-3 real phones and tell us whether the beat stays together; that tells us if a time server is needed later.
