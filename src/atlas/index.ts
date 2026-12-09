@@ -10,6 +10,7 @@ export { ChoiceGroup, type ChoiceOption } from './ChoiceGroup.tsx';
 export { Disclosure } from './Disclosure.tsx';
 export { Field, Select, TextArea, TextInput } from './Field.tsx';
 export { HeroLink } from './HeroLink.tsx';
+export { InstrumentPicker, type InstrumentPickerChoice } from './InstrumentPicker.tsx';
 export { Lead } from './Lead.tsx';
 export { ATLAS_MODE_LABEL, atlasMode, type AtlasMode } from './mode.ts';
 export { atlasKicker, KickerContext } from './kicker.ts';
