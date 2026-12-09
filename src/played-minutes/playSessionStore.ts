@@ -41,6 +41,8 @@ export interface PlaySessionStore {
    * and carries a version 1 snapshot, or null.
    */
   previousSnapshotSession(instrument: string, beforeStartedAt: string): Promise<PlaySession | null>;
+  /** The records of the local Monday-to-Sunday week containing `when`. */
+  weekSessions(when: Date): Promise<PlaySession[]>;
 }
 
 export type PlaySessionErrorReason = 'played-not-positive' | 'played-exceeds-total' | 'invalid';
@@ -71,15 +73,18 @@ function validate(session: PlaySession): void {
 export function createIndexedDbPlaySessionStore(open?: OpenConnection): PlaySessionStore {
   const db = createConnection(open);
 
-  async function sumWeek(when: Date): Promise<number> {
+  async function readWeek(when: Date): Promise<PlaySession[]> {
     const days = weekDays(when);
     const range = IDBKeyRange.bound(days[0], days[6]);
-    const records = (await (await db()).getAllFromIndex(
+    return (await (await db()).getAllFromIndex(
       PLAY_SESSIONS_STORE,
       BY_DAY,
       range,
     )) as PlaySession[];
-    return records.reduce((sum, record) => sum + record.playedMs, 0);
+  }
+
+  async function sumWeek(when: Date): Promise<number> {
+    return (await readWeek(when)).reduce((sum, record) => sum + record.playedMs, 0);
   }
 
   return {
@@ -111,6 +116,10 @@ export function createIndexedDbPlaySessionStore(open?: OpenConnection): PlaySess
       }
       await tx.done;
       return best;
+    },
+
+    weekSessions(when) {
+      return readWeek(when);
     },
 
     async weekTotals(now) {

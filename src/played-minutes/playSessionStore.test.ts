@@ -194,4 +194,20 @@ describe('previousSnapshotSession', () => {
     expect((await store.previousSnapshotSession('Flet', at(6, 10).toISOString()))?.id).toBe(wanted.id);
     expect(await store.previousSnapshotSession('Gitara', at(6, 10).toISOString())).toBeNull();
   });
+  describe('weekSessions', () => {
+    it('returns only the records of the given week, Monday and Sunday included', async () => {
+      const store = storeOn(uniqueName());
+      await store.save(session(new Date(2026, 10, 29, 23, 0), 60_000)); // Sunday before
+      const monday = await store.save(session(new Date(2026, 10, 30, 0, 5), 60_000));
+      const wednesday = await store.save(session(new Date(2026, 11, 2, 12, 0), 60_000));
+      const sunday = await store.save(session(new Date(2026, 11, 6, 23, 50), 60_000));
+      await store.save(session(new Date(2026, 11, 7, 0, 5), 60_000)); // Monday after
+      const ids = (await store.weekSessions(NOW)).map((record) => record.id).sort();
+      expect(ids).toEqual([monday.id, wednesday.id, sunday.id].sort());
+    });
+
+    it('returns an empty list for an empty week', async () => {
+      expect(await storeOn(uniqueName()).weekSessions(NOW)).toEqual([]);
+    });
+  });
 });

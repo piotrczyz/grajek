@@ -100,6 +100,7 @@ function setup(result: FinishedSession = finished(120_000), instrument = 'Gitara
     }),
     weekTotals: vi.fn(() => Promise.resolve({ thisWeekMs: 0, lastWeekMs: 0 })),
     previousSnapshotSession: vi.fn(() => Promise.resolve<PlaySession | null>(null)),
+    weekSessions: vi.fn(() => Promise.resolve<PlaySession[]>([])),
   };
 
   const timers: { fn: () => void; ms: number; cancelled: boolean }[] = [];
