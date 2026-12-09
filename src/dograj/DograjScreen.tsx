@@ -4,6 +4,7 @@ import { DEFAULT_STYLE_ID, findStyle, STYLES } from '../graj/repertoire/index.ts
 import { FASTER, KEY_DOWN, KEY_UP, SLOWER, tempoLabel } from '../graj/copy.ts';
 import { orderInstruments, type InstrumentChoice } from '../graj/instruments.ts';
 import { DEFAULT_PIECE } from '../graj/repertoire/index.ts';
+import { useDesign } from '../design-choice/index.ts';
 import { Stepper } from '../graj/Stepper.tsx';
 import { createIndexedDbPlaySessionStore, type PlaySessionStore } from '../played-minutes/index.ts';
 import { createIndexedDbProfileStore, type ProfileStore } from '../profile/index.ts';
@@ -57,6 +58,7 @@ import {
   trackTakeSummary,
   TRACKS_TITLE,
 } from './copy.ts';
+import { DograjScreenAtlas } from './DograjScreen.atlas.tsx';
 import { defaultImportDeps, importTrack as importTrackFile, type ImportFailure } from './importTrack.ts';
 import { exportFileName, mixdownTake } from './mixdown.ts';
 import { playTake, type Playback, type PlayTake } from './playback.ts';
@@ -125,6 +127,7 @@ export function DograjScreen({
   start = startTake,
   play = playTake,
 }: DograjScreenProps) {
+  const design = useDesign();
   const [profileStore] = useState(() => injectedProfile ?? createIndexedDbProfileStore());
   const [takeStore] = useState(() => injectedTakes ?? createIndexedDbTakeStore());
   const [playStore] = useState(() => playSessionStore ?? createIndexedDbPlaySessionStore());
@@ -402,6 +405,63 @@ export function DograjScreen({
       </>
     );
   };
+
+  if (design === 'atlas') {
+    // A take ended before it began (result null) is a cancel: back to the setup view.
+    const atlasFinished =
+      view !== null &&
+      !running &&
+      view.phase !== 'mic-failed' &&
+      view.phase !== 'prepare-failed' &&
+      !(view.phase === 'done' && view.result === null);
+    const chosenTrack = tracks.find((item) => item.id === trackId) ?? null;
+    return (
+      <DograjScreenAtlas
+        instruments={orderInstruments(profileInstruments)}
+        instrument={instrument}
+        onPickInstrument={setInstrument}
+        onBack={() => {
+          again();
+          onBack();
+        }}
+        baseKind={baseKind}
+        onBaseKind={setBaseKind}
+        setup={setup}
+        onSetup={setSetup}
+        view={view}
+        running={running}
+        finished={atlasFinished}
+        baseTitle={baseKind === 'track' && chosenTrack ? chosenTrack.title : DEFAULT_PIECE.title}
+        selectedTrackTitle={baseKind === 'track' && chosenTrack ? chosenTrack.title : null}
+        tracks={tracks}
+        takes={takes}
+        takesOver={(id) => takes.filter((t) => t.base.kind === 'track' && t.base.trackId === id).length}
+        trackId={trackId}
+        onSelectTrack={setTrackId}
+        confirmingTrack={confirmingTrack}
+        onAskDeleteTrack={setConfirmingTrack}
+        onKeepTrack={() => setConfirmingTrack(null)}
+        onDeleteTrack={removeTrack}
+        importing={importing}
+        importError={importError}
+        onFile={(event) => void pickFile(event)}
+        confirming={confirming}
+        onAskDelete={setConfirming}
+        onKeep={() => setConfirming(null)}
+        onDelete={remove}
+        playing={playing}
+        playFailed={playFailed}
+        onListen={listen}
+        loadAudio={(id) => takeStore.loadAudio(id)}
+        shareState={(id) => (exporting?.id === id ? exporting : null)}
+        onPrepareShare={prepareExport}
+        onSendShare={sendExport}
+        onRecord={record}
+        onStop={() => session?.stop()}
+        onAgain={again}
+      />
+    );
+  }
 
   if (!instrument) {
     return (

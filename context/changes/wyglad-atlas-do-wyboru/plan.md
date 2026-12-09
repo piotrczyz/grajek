@@ -538,7 +538,7 @@ stylesheet.
 
 ### Phase 12: A4 — Dograj się
 #### Automated
-- [ ] 12.1 `corepack pnpm test -- src/dograj` passes (existing `DograjScreen.test.tsx`, `DograjTrackScreen.test.tsx` unchanged) with new atlas render tests
+- [x] 12.1 `corepack pnpm test -- src/dograj` passes (existing `DograjScreen.test.tsx`, `DograjTrackScreen.test.tsx` unchanged) with new atlas render tests
 
 ### Phase 13: A4 — atlas e2e and screenshots
 #### Automated

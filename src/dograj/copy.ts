@@ -75,3 +75,9 @@ export const SHARE_TITLE_TEXT = 'Nagranie z Grajka';
 /** One line about a saved take over a loaded recording: date, title, instrument. */
 export const trackTakeSummary = (date: string, title: string, instrument: string) =>
   `${date} · ${title} · ${instrument}`;
+
+/** Rows of the recording and take views (atlas design). */
+export const INSTRUMENT_ROW = 'Instrument';
+export const BASE_ROW = 'Ścieżka bazowa';
+export const BASE_ART = 'Twoja partia';
+export const RECORD_TO_ROW = 'Nagrywasz do';
