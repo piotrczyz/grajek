@@ -2,7 +2,7 @@
 # Implementation Review: Atlas design as a selectable alternative look (increment 2, A2)
 
 **Plan**: context/changes/wyglad-atlas-do-wyboru/plan.md   **Scope**: increment 2 (phases 5-8)   **Date**: 2026-12-09
-**Round**: 1   **Verdict**: NEEDS_ATTENTION   **Findings**: 6
+**Round**: 2   **Verdict**: APPROVED   **Findings**: 6
 
 Base: `feat/wyglad-atlas-do-wyboru/1` (stacked; `git diff feat/wyglad-atlas-do-wyboru/1...HEAD`,
 commits 29c27bd..c59b9a6). Code diff: 40 files, +1765/-24 outside `context/`. Evidence: one
@@ -13,11 +13,11 @@ reads of `App.tsx`, `ProfileScreen.tsx`, `WeekView.tsx`, `InstrumentsCard*.tsx`,
 ## Verdicts
 | Dimension | Verdict |
 |---|---|
-| Plan Adherence | WARNING |
+| Plan Adherence | PASS |
 | Scope Discipline | PASS |
 | Safety & Quality | PASS |
 | Architecture | PASS |
-| Pattern Consistency | WARNING |
+| Pattern Consistency | PASS |
 | Success Criteria | PASS |
 
 ## User rules checked
@@ -53,7 +53,7 @@ reads of `App.tsx`, `ProfileScreen.tsx`, `WeekView.tsx`, `InstrumentsCard*.tsx`,
   keeps `AddInstrumentForm` at the same path or lifts its state", and the Desired End State says a
   typed value stays across a switch. Reachable: the selector is the next section after the card.
 - **Fix**: keep the form's draft across a switch (lift `choice`/`other` into `InstrumentsCard` and pass them down, or keep the form at one element path in both designs), and add a test that switches design while adding with "Inny" and a typed name, and both survive.
-- **Decision**: FIXED (9278b5d) — plan contract with one clear outcome; the implementer picks one of the two ways the plan already names.
+- **Decision**: FIXED (9278b5d) — verified r2: `choice`/`other` lifted into `InstrumentsCard` (`InstrumentsCard.tsx:45-55`), passed to `AddInstrumentForm` as controlled props in both looks, reset on close/cancel/added/toggle; `InstrumentsCard.design.test.tsx` switches poster -> atlas -> poster with "Inny" + "Akordeon" and asserts both survive (red without the fix per fix-r1-inc-2.md).
 
 ### F2 — Local layout styling in the atlas start view
 - **Severity**: WARNING
@@ -64,7 +64,7 @@ reads of `App.tsx`, `ProfileScreen.tsx`, `WeekView.tsx`, `InstrumentsCard*.tsx`,
   `*.atlas.tsx`; it lays out the week heading and minutes locally. The area rule forbids local
   styling in atlas views (all look comes from `src/atlas/`), and the user asked for no local restyles.
 - **Fix**: express the heading and minutes with a shared atlas piece (e.g. `RowList`/`Row` label + value, or `Lead`); if none fits the reference, stop per the area rule and ask for the variant in increment 1 instead of styling locally.
-- **Decision**: FIXED (9278b5d) — explicit plan rule.
+- **Decision**: FIXED (9278b5d) — verified r2: heading and minutes now `RowList` > `Row` from `src/atlas/index.ts`; no `className` left in any `*.atlas.tsx`.
 
 ### F3 — Unused copy constant
 - **Severity**: WARNING
@@ -74,7 +74,7 @@ reads of `App.tsx`, `ProfileScreen.tsx`, `WeekView.tsx`, `InstrumentsCard*.tsx`,
 - **Detail**: added in this increment and referenced nowhere (the atlas `home` has no profile pill,
   which matches the reference); dead code.
 - **Fix**: remove `CREATE_PROFILE_LINK`.
-- **Decision**: FIXED (9278b5d) — one unambiguous edit (code, so not a review prose fix).
+- **Decision**: FIXED (9278b5d) — verified r2: constant removed, no references (typecheck and lint pass).
 
 ### F4 — Reminder days remount inside the atlas notifications view
 - **Severity**: OBSERVATION
@@ -123,3 +123,21 @@ reads of `App.tsx`, `ProfileScreen.tsx`, `WeekView.tsx`, `InstrumentsCard*.tsx`,
 | 8.2 | `playwright test -c playwright.screens.config.ts e2e/screens/start-journal.screens.ts` with `SCREENSHOT_DIR` in a scratch folder | PASS — 5 tests, shots written, `git status --porcelain` empty |
 | — | 390 px / 320 px scroll of the atlas journal (ad-hoc Playwright script) | PASS — see *User rules checked* |
 | 5.2, 6.2, 7.2, 8.3 | Manual: atlas views vs reference pages; PR check items | pending — screenshots compared by a separate worker; listed in the PR QA brief |
+
+## Round 2
+Re-review of fix commit 9278b5d (F1-F3), evidence `reviews/fix-r1-inc-2.md` (full suite 1326/1326 vs
+baseline 1325, red-first for the new test recorded; not re-proved). Branch also carries the clean
+merge 00a0e7d of increment 1 (adds the shared `InstrumentPicker`; not applicable to this increment's
+add-instrument form, which has no screen header).
+
+| Check | Result |
+|---|---|
+| `corepack pnpm exec vitest run src/instruments src/start` | PASS — 7 files, 49/49 |
+| `corepack pnpm typecheck` | PASS (exit 0) |
+| `corepack pnpm lint` | PASS (exit 0) |
+| `corepack pnpm build` (test VAPID key) | PASS |
+| `E2E_PORT=4277 playwright test e2e/atlas e2e/instruments.spec.ts e2e/design-switch.spec.ts`, own `vite preview --port 4277` (stopped after; the config's webServer could not start from this worktree path, so the preview was started by hand) | PASS — 11/11 |
+
+Regression sweep: the fix touches only `src/instruments/**` and `src/start/**` (A2-owned); poster
+JSX unchanged (the poster branches only gain the controlled draft props on `AddInstrumentForm`; no
+element, class or text changed); no `className` in any `*.atlas.tsx`; ACCEPT findings F4-F6 untouched.

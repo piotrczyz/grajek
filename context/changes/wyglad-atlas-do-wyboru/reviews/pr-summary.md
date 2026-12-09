@@ -17,8 +17,9 @@
   5. Scroll down the whole journal -> every card (goal, badges, progress card, played minutes, practice time, month, instruments, reminders, notifications, look selector) is reachable and matches its Atlas reference
   6. Open "Mój miesiąc" and "Moje instrumenty" -> the month calendar and the instrument list open in Atlas
   7. Tap "Zagrałem!", choose "60 min", then switch to "Plakat" and back to "Atlas" -> the log panel is still open with 60 min chosen
-  8. Repeat steps 1 and 5 at 320 px -> nothing is cut off and everything stays tappable
+  8. Open "Moje instrumenty", tap "Dodaj instrument", choose "Inny" and type a name, then switch to "Plakat" and back to "Atlas" -> the form is still open with "Inny" and the typed name
+  9. Repeat steps 1 and 5 at 320 px -> nothing is cut off and everything stays tappable
 - **Also check (regression):** the same screens in the Plakat look (start, journal, report, profile creation) look exactly as before
 - **Out of scope / not verified:** Graj, melody check, Dograj się, Razem and the "new version" bar in Atlas (other parts)
 
-**Status:** Not ready: a few small fixes are under way before this part can be checked.
+**Status:** Ready to merge once you have checked the preview.
