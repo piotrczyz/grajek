@@ -634,17 +634,17 @@ VexFlow in its lazy chunk.
 
 ### Phase 2: Composite components and the catalogue
 #### Automated
-- [x] 2.1 `corepack pnpm vitest run src/ui src/graj src/dograj src/together` passes
-- [x] 2.2 `test ! -e src/graj/Stepper.tsx`
-- [x] 2.3 every component exported by `src/ui/index.ts` has a row in `src/ui/README.md` (a check script or a vitest test reading both files)
+- [x] 2.1 `corepack pnpm vitest run src/ui src/graj src/dograj src/together` passes — 03c9070
+- [x] 2.2 `test ! -e src/graj/Stepper.tsx` — 03c9070
+- [x] 2.3 every component exported by `src/ui/index.ts` has a row in `src/ui/README.md` (a check script or a vitest test reading both files) — 03c9070
 #### Manual
 - [ ] 2.4 WeekStrip and Calendar match the atlas `#week`/`#journal` strip and `#month` grid
 
 ### Phase 3: App shell, mode accent and route contract
 #### Automated
-- [ ] 3.1 `corepack pnpm vitest run src/start src/ui src/App.test.tsx` passes
-- [ ] 3.2 `corepack pnpm test`, `corepack pnpm typecheck`, `corepack pnpm lint`, `corepack pnpm build` pass
-- [ ] 3.3 the full e2e suite passes (`corepack pnpm exec playwright test`, preview started as in Critical Implementation Details)
+- [x] 3.1 `corepack pnpm vitest run src/start src/ui src/App.test.tsx` passes
+- [x] 3.2 `corepack pnpm test`, `corepack pnpm typecheck`, `corepack pnpm lint`, `corepack pnpm build` pass
+- [x] 3.3 the full e2e suite passes (`corepack pnpm exec playwright test`, preview started as in Critical Implementation Details)
 #### Manual
 - [ ] 3.4 Each route shows the right accent: start/graj/melodia lime, dograj clay, razem sky, dziennik and tydzien light
 

@@ -1,4 +1,5 @@
 export { ActionList } from './ActionList.tsx';
+export { AppFrame } from './AppFrame.tsx';
 export { Art } from './Art.tsx';
 export { BeatBar } from './BeatBar.tsx';
 export { Button, LinkButton } from './Button.tsx';

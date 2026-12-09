@@ -143,8 +143,8 @@ describe('returning student', () => {
       create: vi.fn(),
       addInstrument: vi.fn(),
     };
-    render(<App store={store} />);
-    expect(screen.getByRole('main')).toBeEmptyDOMElement();
+    const { container } = render(<App store={store} />);
+    expect(container.firstElementChild).toBeEmptyDOMElement();
   });
 
   it('shows the retry message when loading fails and loads again on retry', async () => {

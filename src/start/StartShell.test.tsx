@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createIndexedDbPracticeStore } from '../practice/index.ts';
 import { openDb } from '../storage/index.ts';
 import type { PlaySessionStore } from '../played-minutes/index.ts';
+import { LOG_LINK } from './copy.ts';
 import { StartScreen } from './StartScreen.tsx';
 import { StartShell } from './StartShell.tsx';
 
@@ -84,7 +85,7 @@ vi.mock('../together/TogetherScreen.tsx', () => ({
 describe('start screen', () => {
   it('shows the three entries, all enabled with no "wkrótce", and the log link', () => {
     render(<StartShell practiceStore={practiceStore()} />);
-    expect(screen.getByRole('heading', { name: 'Grajek' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: LOG_LINK })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /^Graj/ })).toBeEnabled();
     expect(screen.getByRole('button', { name: /Dograj się/ })).toBeEnabled();
     expect(screen.getByRole('button', { name: /Razem/ })).toBeEnabled();
@@ -100,7 +101,7 @@ describe('start screen', () => {
     expect(screen.getByRole('heading', { name: 'Ekran Graj' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Wróć' }));
     goTo('');
-    expect(screen.getByRole('heading', { name: 'Grajek' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: LOG_LINK })).toBeInTheDocument();
   });
 });
 
@@ -113,7 +114,7 @@ describe('Dograj się entry', () => {
     expect(screen.getByRole('heading', { name: 'Ekran Dograj' })).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Wróć' }));
     goTo('');
-    expect(screen.getByRole('heading', { name: 'Grajek' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: LOG_LINK })).toBeInTheDocument();
   });
 
   it('opens on #dograj (reload keeps the view)', () => {
@@ -133,7 +134,7 @@ describe('Razem', () => {
     expect(screen.getByTestId('initial-code')).toHaveTextContent('brak');
     fireEvent.click(screen.getByRole('button', { name: 'Wróć' }));
     goTo('');
-    expect(screen.getByRole('heading', { name: 'Grajek' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: LOG_LINK })).toBeInTheDocument();
   });
 
   it('opens a room link with the code reaching the screen', () => {
@@ -172,7 +173,7 @@ describe('routing', () => {
     fireEvent.click(home);
     expect(window.location.hash).toBe('');
     goTo('');
-    expect(screen.getByRole('heading', { name: 'Grajek' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: LOG_LINK })).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Strona główna' })).not.toBeInTheDocument();
   });
 
@@ -204,6 +205,43 @@ describe('routing', () => {
     window.location.hash = '#nope';
     render(<StartShell practiceStore={practiceStore()} />);
     expect(screen.getByRole('button', { name: /Dograj się/ })).toBeInTheDocument();
+  });
+});
+
+describe('app frame', () => {
+  const frame = () => document.querySelector('[data-mode]');
+
+  it.each([
+    ['', 'play'],
+    ['#graj', 'play'],
+    ['#melodia', 'play'],
+    ['#dograj', 'along'],
+    ['#razem', 'together'],
+    ['#dziennik', 'journal'],
+    ['#dziennik/miesiac', 'journal'],
+    ['#tydzien', 'journal'],
+  ])('puts %j in the %s mode inside one main landmark', async (hash, mode) => {
+    window.location.hash = hash;
+    render(<StartShell practiceStore={practiceStore()} />);
+    await screen.findByRole('main');
+    expect(frame()).toHaveAttribute('data-mode', mode);
+    expect(screen.getAllByRole('main')).toHaveLength(1);
+  });
+
+  it('has the home button on every route but the start screen', () => {
+    render(<StartShell practiceStore={practiceStore()} />);
+    expect(screen.queryByRole('button', { name: 'Strona główna' })).not.toBeInTheDocument();
+    for (const hash of ['#graj', '#dograj', '#razem', '#dziennik', '#tydzien']) {
+      goTo(hash);
+      expect(screen.getByRole('button', { name: 'Strona główna' })).toBeInTheDocument();
+    }
+  });
+
+  it('shows the weekly report on #tydzien and leaves the start link to the journal', async () => {
+    window.location.hash = '#tydzien';
+    render(<StartShell practiceStore={practiceStore()} />);
+    await screen.findByRole('button', { name: 'Strona główna' });
+    expect(screen.queryByRole('button', { name: /^Graj/ })).not.toBeInTheDocument();
   });
 });
 

@@ -6,14 +6,17 @@ import { LazyMelodyCheckScreen } from '../melodia/lazy.ts';
 import type { PracticeStore } from '../practice/index.ts';
 import { UpdateBanner } from '../pwa/index.ts';
 import { parseRoomHash, TogetherScreen } from '../together/index.ts';
-import { parseRoute, routeHash, type Route } from './route.ts';
+import { AppFrame } from '../ui/index.ts';
+import { WeeklyReportCard } from '../weekly-report/index.ts';
+import { HOME } from './copy.ts';
+import { journalSection, parseRoute, routeHash, routeKicker, routeMode, type Route } from './route.ts';
 import { StartScreen } from './StartScreen.tsx';
 
 interface StartShellProps {
   practiceStore: PracticeStore;
 }
 
-/** The app shell: start screen, Graj, Dograj się, Together or the practice log, chosen by the URL hash (Back and reload keep working). */
+/** The app shell: every route inside the AppFrame (mode and kicker from the route), chosen by the URL hash (Back and reload keep working). */
 export function StartShell({ practiceStore }: StartShellProps) {
   // The hash is the state: a new room link while Together is open reaches the screen too.
   const [hash, setHash] = useState(() => window.location.hash);
@@ -29,43 +32,30 @@ export function StartShell({ practiceStore }: StartShellProps) {
     window.location.hash = routeHash(next);
   }, []);
 
-  if (route === 'dziennik') {
-    return <App practiceStore={practiceStore} onHome={() => navigate('start')} />;
-  }
+  const home = route === 'start' ? undefined : { label: HOME, onClick: () => navigate('start') };
 
   return (
     <>
-      <main
-        className="flex h-full flex-col items-center overflow-y-auto px-6 text-center"
-        style={{
-          paddingTop: 'max(1.5rem, env(safe-area-inset-top))',
-          paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))',
-          paddingLeft: 'max(1.5rem, env(safe-area-inset-left))',
-          paddingRight: 'max(1.5rem, env(safe-area-inset-right))',
-        }}
-      >
+      <AppFrame mode={routeMode(route)} kicker={routeKicker(route)} home={home}>
         {route === 'graj' ? (
-          <div className="m-auto flex w-full flex-col items-center">
-            <GrajScreen onBack={() => navigate('start')} onCheckMelody={() => navigate('melodia')} />
-          </div>
+          <GrajScreen onBack={() => navigate('start')} onCheckMelody={() => navigate('melodia')} />
         ) : route === 'melodia' ? (
-          <div className="m-auto flex w-full flex-col items-center">
-            <Suspense fallback={null}>
-              <LazyMelodyCheckScreen onBack={() => navigate('graj')} />
-            </Suspense>
-          </div>
+          <Suspense fallback={null}>
+            <LazyMelodyCheckScreen onBack={() => navigate('graj')} />
+          </Suspense>
         ) : route === 'dograj' ? (
-          <div className="m-auto flex w-full flex-col items-center">
-            <DograjScreen onBack={() => navigate('start')} />
-          </div>
+          <DograjScreen onBack={() => navigate('start')} />
         ) : route === 'razem' ? (
-          <div className="m-auto flex w-full flex-col items-center">
-            <TogetherScreen key={hash} onBack={() => navigate('start')} initialCode={parseRoomHash(hash)} />
-          </div>
+          <TogetherScreen key={hash} onBack={() => navigate('start')} initialCode={parseRoomHash(hash)} />
+        ) : route === 'dziennik' ? (
+          <App practiceStore={practiceStore} section={journalSection(hash)} />
+        ) : route === 'tydzien' ? (
+          <WeeklyReportCard />
         ) : (
           <StartScreen onNavigate={navigate} />
         )}
-      </main>
+      </AppFrame>
+      {/* One update bar for every route, outside the frame. */}
       <UpdateBanner />
     </>
   );

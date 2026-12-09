@@ -10,8 +10,8 @@ import { MonthCard } from './month/index.ts';
 import { InstrumentsCard } from './instruments/index.ts';
 import { createIndexedDbProfileStore, type Profile, type ProfileStore } from './profile/index.ts';
 import { NotificationsPanel } from './push/NotificationsPanel.tsx';
-import { UpdateBanner } from './pwa/index.ts';
 import { HOME } from './start/copy.ts';
+import type { JournalSection } from './start/route.ts';
 
 export { GREETING } from './profile/copy.ts';
 
@@ -26,6 +26,8 @@ interface AppProps {
   practiceStore?: PracticeStore;
   /** When given, a "Strona główna" button above the practice log leads back to the start screen. */
   onHome?: () => void;
+  /** The journal sub-view to show; `null` or absent is the hub. Unused until the journal is rebuilt as a hub. */
+  section?: JournalSection | null;
 }
 
 export function App({ store: injected, practiceStore: injectedPractice, onHome }: AppProps = {}) {
@@ -52,15 +54,7 @@ export function App({ store: injected, practiceStore: injectedPractice, onHome }
 
   return (
     <>
-      <main
-        className="flex h-full flex-col items-center overflow-y-auto px-6 text-center"
-        style={{
-          paddingTop: 'max(1.5rem, env(safe-area-inset-top))',
-          paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))',
-          paddingLeft: 'max(1.5rem, env(safe-area-inset-left))',
-          paddingRight: 'max(1.5rem, env(safe-area-inset-right))',
-        }}
-      >
+      <div className="flex flex-col items-center text-center">
         {onHome && (
           <button
             type="button"
@@ -120,9 +114,7 @@ export function App({ store: injected, practiceStore: injectedPractice, onHome }
             <NotificationsPanel />
           </div>
         )}
-      </main>
-      {/* Outside the screen switch, so the "new version" bar shows on every screen. */}
-      <UpdateBanner />
+      </div>
     </>
   );
 }
