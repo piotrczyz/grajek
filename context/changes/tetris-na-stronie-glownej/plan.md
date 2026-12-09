@@ -159,8 +159,8 @@ Vitest for the pure rules (deterministic RNG) and for the screen (fake timers, `
 
 ### Phase 1: Game logic
 #### Automated
-- [ ] 1.1 `pnpm test src/tetris/game.test.ts` passes
-- [ ] 1.2 `pnpm typecheck` passes
+- [x] 1.1 `pnpm test src/tetris/game.test.ts` passes
+- [x] 1.2 `pnpm typecheck` passes
 #### Manual
 
 ### Phase 2: Game screen and controls
