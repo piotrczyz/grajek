@@ -7,7 +7,7 @@ increment 1, see `src/atlas/README.md`): `ScreenHeader` + `Lead` + `ChoiceGrid` 
 ### O1 — Local atlas instrument picker duplicates the shared one
 - **Severity**: WARNING
 - **Dimension**: Architecture (no duplication)
-- **Decision**: FIX
+- **Decision**: FIXED (85b339f)
 - **Fix**: Replace `src/dograj/atlas/InstrumentPick.tsx` with the shared `InstrumentPicker` from `src/atlas`, mapping the label
   back to the area's `InstrumentChoice` in the view or container; delete the local picker file;
   keep every role, accessible name and test id; keep the poster JSX unchanged.
