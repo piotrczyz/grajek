@@ -626,17 +626,17 @@ VexFlow in its lazy chunk.
 
 ### Phase 1: Tokens, global styles and primitives
 #### Automated
-- [x] 1.1 `corepack pnpm vitest run src/ui` passes
-- [x] 1.2 `corepack pnpm typecheck` and `corepack pnpm lint` pass
-- [x] 1.3 `grep -rn "#[0-9a-fA-F]\{6\}" src/ui --include=*.tsx` finds no raw colour
+- [x] 1.1 `corepack pnpm vitest run src/ui` passes — a63f2ce
+- [x] 1.2 `corepack pnpm typecheck` and `corepack pnpm lint` pass — a63f2ce
+- [x] 1.3 `grep -rn "#[0-9a-fA-F]\{6\}" src/ui --include=*.tsx` finds no raw colour — a63f2ce
 #### Manual
 - [ ] 1.4 Button, Art, Row and Notice rendered side by side match the atlas `.btn`, `.art`, `.row`, `.notice`
 
 ### Phase 2: Composite components and the catalogue
 #### Automated
-- [ ] 2.1 `corepack pnpm vitest run src/ui src/graj src/dograj src/together` passes
-- [ ] 2.2 `test ! -e src/graj/Stepper.tsx`
-- [ ] 2.3 every component exported by `src/ui/index.ts` has a row in `src/ui/README.md` (a check script or a vitest test reading both files)
+- [x] 2.1 `corepack pnpm vitest run src/ui src/graj src/dograj src/together` passes
+- [x] 2.2 `test ! -e src/graj/Stepper.tsx`
+- [x] 2.3 every component exported by `src/ui/index.ts` has a row in `src/ui/README.md` (a check script or a vitest test reading both files)
 #### Manual
 - [ ] 2.4 WeekStrip and Calendar match the atlas `#week`/`#journal` strip and `#month` grid
 

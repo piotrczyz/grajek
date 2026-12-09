@@ -50,7 +50,7 @@ import { orderInstruments, type InstrumentChoice } from './instruments.ts';
 import { keyName, BPM_STEP, MAX_BPM, MAX_KEY, MIN_BPM, MIN_KEY } from './music/theory.ts';
 import { DEFAULT_PIECE, STYLES } from './repertoire/index.ts';
 import { startGraj, type GrajSession, type GrajState } from './session.ts';
-import { Stepper } from './Stepper.tsx';
+import { Stepper } from '../ui/index.ts';
 
 interface GrajScreenProps {
   onBack: () => void;

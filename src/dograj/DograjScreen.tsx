@@ -4,7 +4,7 @@ import { DEFAULT_STYLE_ID, findStyle, STYLES } from '../graj/repertoire/index.ts
 import { FASTER, KEY_DOWN, KEY_UP, SLOWER, tempoLabel } from '../graj/copy.ts';
 import { orderInstruments, type InstrumentChoice } from '../graj/instruments.ts';
 import { DEFAULT_PIECE } from '../graj/repertoire/index.ts';
-import { Stepper } from '../graj/Stepper.tsx';
+import { Stepper } from '../ui/index.ts';
 import { createIndexedDbPlaySessionStore, type PlaySessionStore } from '../played-minutes/index.ts';
 import { createIndexedDbProfileStore, type ProfileStore } from '../profile/index.ts';
 import { shareFile } from '../progress-card/index.ts';
