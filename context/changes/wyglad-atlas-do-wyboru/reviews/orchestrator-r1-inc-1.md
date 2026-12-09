@@ -9,7 +9,7 @@ in `src/graj/InstrumentPicker.tsx` (branch 3) and `src/dograj/atlas/InstrumentPi
 ### O1 — Atlas set lacks an instrument picker, so two areas built their own
 - **Severity**: WARNING
 - **Dimension**: Architecture (no duplication)
-- **Decision**: FIX
+- **Decision**: FIXED (ee0cd16)
 - **Fix**: Add `InstrumentPicker` to `src/atlas/` (exported from `src/atlas/index.ts`, row in
   `src/atlas/README.md`, unit test). Props: `titleId: string`, `title: string`, `lead: string`,
   `choices: readonly { label: string; icon?: string }[]`, `onChoose: (label: string) => void`,
