@@ -57,6 +57,8 @@ function setup(over: Partial<TakeDeps> = {}, takeBase: TakeDeps['base'] = base) 
       return Promise.resolve(s);
     }),
     weekTotals: () => Promise.resolve({ thisWeekMs: 0, lastWeekMs: 0 }),
+    previousSnapshotSession: () => Promise.resolve(null),
+    weekSessions: () => Promise.resolve([]),
   };
   let tick: () => void = () => {};
   let hidden: () => void = () => {};

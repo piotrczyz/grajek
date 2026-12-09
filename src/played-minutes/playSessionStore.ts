@@ -8,6 +8,7 @@
  */
 import { weekDays } from '../practice/week.ts';
 import { createConnection, type OpenConnection } from '../storage/index.ts';
+import type { Snapshot } from '../snapshot/types.ts';
 
 export interface PlaySession {
   id: string;
@@ -21,6 +22,8 @@ export interface PlaySession {
   withBacking?: boolean;
   /** Optional, set by Graj: the instrument the player chose. */
   instrument?: string;
+  /** Optional, set by Graj: the after-playing snapshot (numbers and ids only; see `src/snapshot`). */
+  snapshot?: Snapshot;
 }
 
 export interface WeekTotals {
@@ -33,6 +36,13 @@ export interface PlaySessionStore {
   save(session: PlaySession): Promise<PlaySession>;
   /** Played milliseconds of the local Monday-to-Sunday week of `now` and of the week before. */
   weekTotals(now: Date): Promise<WeekTotals>;
+  /**
+   * The newest session of `instrument` that started before `beforeStartedAt`
+   * and carries a version 1 snapshot, or null.
+   */
+  previousSnapshotSession(instrument: string, beforeStartedAt: string): Promise<PlaySession | null>;
+  /** The records of the local Monday-to-Sunday week containing `when`. */
+  weekSessions(when: Date): Promise<PlaySession[]>;
 }
 
 export type PlaySessionErrorReason = 'played-not-positive' | 'played-exceeds-total' | 'invalid';
@@ -63,15 +73,18 @@ function validate(session: PlaySession): void {
 export function createIndexedDbPlaySessionStore(open?: OpenConnection): PlaySessionStore {
   const db = createConnection(open);
 
-  async function sumWeek(when: Date): Promise<number> {
+  async function readWeek(when: Date): Promise<PlaySession[]> {
     const days = weekDays(when);
     const range = IDBKeyRange.bound(days[0], days[6]);
-    const records = (await (await db()).getAllFromIndex(
+    return (await (await db()).getAllFromIndex(
       PLAY_SESSIONS_STORE,
       BY_DAY,
       range,
     )) as PlaySession[];
-    return records.reduce((sum, record) => sum + record.playedMs, 0);
+  }
+
+  async function sumWeek(when: Date): Promise<number> {
+    return (await readWeek(when)).reduce((sum, record) => sum + record.playedMs, 0);
   }
 
   return {
@@ -79,6 +92,34 @@ export function createIndexedDbPlaySessionStore(open?: OpenConnection): PlaySess
       validate(session);
       await (await db()).put(PLAY_SESSIONS_STORE, session);
       return session;
+    },
+
+    async previousSnapshotSession(instrument, beforeStartedAt) {
+      // Walks the day index from the newest day back. Sessions of one day come
+      // in no useful order, so the whole day of the first match is read and the
+      // latest start wins.
+      const tx = (await db()).transaction(PLAY_SESSIONS_STORE);
+      let best: PlaySession | null = null;
+      let cursor = await tx.store.index(BY_DAY).openCursor(null, 'prev');
+      while (cursor) {
+        const record = cursor.value as PlaySession;
+        if (best && record.day < best.day) break;
+        if (
+          record.instrument === instrument &&
+          record.snapshot?.v === 1 &&
+          record.startedAt < beforeStartedAt &&
+          (!best || record.startedAt > best.startedAt)
+        ) {
+          best = record;
+        }
+        cursor = await cursor.continue();
+      }
+      await tx.done;
+      return best;
+    },
+
+    weekSessions(when) {
+      return readWeek(when);
     },
 
     async weekTotals(now) {

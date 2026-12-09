@@ -7,7 +7,7 @@ only server part is an anonymous registry for push notifications (see
 [Notifications backend](#notifications-backend)).
 
 This repository currently holds the app skeleton: a Polish start screen
-(`src/start/`: Graj, Dograj się and Razem, the last shown as "wkrótce", plus a link
+(`src/start/`: Graj, Dograj się and Razem, plus a link
 to the practice log), Graj (`src/graj/`: a backing track the app generates from chords
 with Web Audio, no files and no network, with style, tempo and key controls and the
 microphone minutes counter running alongside), Dograj się (`src/dograj/`: pick an instrument and
@@ -15,7 +15,8 @@ the backing settings, record your own track over the backing with a one-bar coun
 listen to the whole; takes are stored only on the phone, in IndexedDB, and their minutes count
 like Graj minutes; you can also overdub onto a friend's or teacher's recording: load an audio
 file from the phone, record over it, and share the whole as one WAV file, handed over by
-hand with nothing uploaded), the practice log behind `#dziennik`, the
+hand with nothing uploaded), Razem (`src/together/`, see
+[Together](#together-razem)), the practice log behind `#dziennik`, the
 on-device storage contract (`src/storage/`), the offline-capable static build and
 anonymous push registration with a test notification (`src/push/`, `functions/`).
 
@@ -27,6 +28,29 @@ The note hints shown while playing are data too, in `src/graj/hints/`: the trans
 quality (`scales.ts`); to add an instrument, add a line to the table.
 The "play an answer" game builds its phrases from the same scales: the phrase rhythms are data in
 `src/graj/answer/rhythms.ts` and the phrase notes come from the hint scales.
+
+After a Graj session the player gets a snapshot computed by rules on the phone
+(`src/snapshot/`): minutes, tempo, notes and scale for one-note instruments, what changed
+since last time and one suggestion, stored as numbers in the session record; when the note
+recognition is not sure enough it says so. Its thresholds are guesses in
+`src/snapshot/recognition.ts` until test T2.
+
+The start screen also shows a weekly report (`src/weekly-report/`), built by rules from the
+stored sessions of the Monday-to-Sunday week before and set against the week before that:
+minutes and days, tempo, instruments, notes, what changed and one suggestion; after a week
+without playing, one neutral sentence. Nothing is stored for it and nothing leaves the phone.
+
+## Together (Razem)
+
+Several players in one room play to the same backing track on their own phones: the
+same tempo, chords and bar. One player picks style, tempo and key and gets a
+4-character room code (and a link `#razem/<code>`); the others type the code or open
+the link. Phones find each other without any server: the code only carries the
+settings, and the music is a pure function of those settings and the shared wall clock
+(the bar grid is anchored to Unix time), so every phone enters on the same bar line.
+Together uses no microphone, makes no network request and saves nothing. How close real
+phones stay is the open question of test F4
+(`context/discovery/tests/F4-together-in-one-room.md`).
 
 ## Prerequisites
 

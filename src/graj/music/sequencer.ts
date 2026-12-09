@@ -191,16 +191,19 @@ export interface Sequencer {
   setGame(on: boolean): void;
   /** What will apply once the pending changes are adopted. */
   pending(): Settings;
+  /** Continues from this step (callers pass bar lines, so `barStart` stays right). */
+  seek(step: number): void;
 }
 
 export function createSequencer(
   initial: Settings,
   piece: Piece = DEFAULT_PIECE,
   random: () => number = Math.random,
+  startStep = 0,
 ): Sequencer {
   let active: Settings = { styleId: findStyle(initial.styleId).id, bpm: clampTempo(initial.bpm), key: clampKey(initial.key) };
   let wanted: Settings = { ...active };
-  let step = 0;
+  let step = startStep;
   let wantGame = false;
   let turn: 'call' | 'answer' | null = null;
   let phrase: Map<number, NoteEvent[]> | null = null;
@@ -256,5 +259,8 @@ export function createSequencer(
       wantGame = on;
     },
     pending: () => ({ ...wanted }),
+    seek(to) {
+      step = to;
+    },
   };
 }
