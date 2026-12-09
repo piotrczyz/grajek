@@ -495,7 +495,11 @@ export function DograjScreen({
             <div>
               <strong>Ty · {instrument.name}</strong>
               <span>{view?.phase === 'recording' ? 'Trwa nagrywanie' : 'Ścieżka instrumentu'}</span>
-              <i aria-hidden="true" className="dograj-track-input" />
+              <i
+                aria-hidden="true"
+                className="dograj-track-input"
+                data-recording={view?.phase === 'recording'}
+              />
             </div>
           </div>
           {baseKind === 'backing' && (

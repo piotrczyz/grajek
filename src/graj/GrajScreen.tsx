@@ -236,7 +236,7 @@ export function GrajScreen({ onBack, onCheckMelody, profileStore: injectedProfil
           </div>
           <div className="graj-chord">
             <span className="font-semibold">{CHORD_LABEL}</span>
-            <span data-testid="chord" className="text-7xl font-extrabold">
+            <span key={view.chord} data-testid="chord" className="graj-chord-value text-7xl font-extrabold">
               {view.chord ?? '…'}
             </span>
             {view.nextChord && <span className="graj-next">potem {view.nextChord}</span>}

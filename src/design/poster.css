@@ -320,7 +320,7 @@
   background: var(--poster-yellow);
   color: var(--poster-ink);
 }
-.graj-chord [data-testid='chord'] { font-family: var(--poster-display); line-height: 1.02; }
+.graj-chord-value { font-family: var(--poster-display); line-height: 1.02; }
 .graj-next { border-radius: 12px; background: var(--poster-ink); color: #fff; padding: 3px 11px; font-size: .9rem; }
 .graj-listening { display: flex; flex-wrap: wrap; align-items: baseline; gap: 5px 12px; color: var(--poster-muted); }
 
@@ -437,3 +437,51 @@
 .graj-actions button[aria-pressed='true'] { background: var(--poster-surface); color: var(--poster-text); border-color: var(--poster-yellow); }
 .graj-actions button:last-child { background: #fff; }
 .graj-melody-link { min-height: 44px; font-weight: 650; text-decoration: underline; text-underline-offset: 4px; }
+
+.dograj-track-input[data-recording='true'] {
+  border: 2px solid var(--poster-red);
+  display: flex;
+  align-items: center;
+  padding-inline: 8px;
+}
+
+.dograj-track-input[data-recording='true']::before {
+  content: '';
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--poster-red);
+}
+
+.poster-app :is(.start-play, .start-tile, .poster-action, .poster-button, .poster-back, .dograj-record, .graj-actions button):active:not(:disabled) {
+  opacity: .8;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .poster-app :is(.start-play, .start-tile, .poster-action, .poster-button, .poster-back, .dograj-record, .graj-actions button) {
+    transition: transform 140ms ease-out, opacity 140ms ease-out;
+  }
+
+  .poster-app :is(.start-play, .start-tile, .poster-action, .poster-button, .poster-back, .dograj-record, .graj-actions button):active:not(:disabled) {
+    transform: translateY(3px) scale(.98);
+    transition-duration: 70ms;
+  }
+
+  .start-stage, .poster-summary, .melody-result {
+    animation: poster-reveal 220ms ease-out both;
+  }
+
+  .graj-chord-value, .dograj-track-input[data-recording='true']::before {
+    animation: poster-confirm 170ms ease-out;
+  }
+}
+
+@keyframes poster-reveal {
+  from { opacity: .7; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes poster-confirm {
+  from { opacity: .65; transform: scale(.9); }
+  to { opacity: 1; transform: scale(1); }
+}
