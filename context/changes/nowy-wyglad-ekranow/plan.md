@@ -642,16 +642,16 @@ VexFlow in its lazy chunk.
 
 ### Phase 3: App shell, mode accent and route contract
 #### Automated
-- [x] 3.1 `corepack pnpm vitest run src/start src/ui src/App.test.tsx` passes
-- [x] 3.2 `corepack pnpm test`, `corepack pnpm typecheck`, `corepack pnpm lint`, `corepack pnpm build` pass
-- [x] 3.3 the full e2e suite passes (`corepack pnpm exec playwright test`, preview started as in Critical Implementation Details)
+- [x] 3.1 `corepack pnpm vitest run src/start src/ui src/App.test.tsx` passes — 89c8f80
+- [x] 3.2 `corepack pnpm test`, `corepack pnpm typecheck`, `corepack pnpm lint`, `corepack pnpm build` pass — 89c8f80
+- [x] 3.3 the full e2e suite passes (`corepack pnpm exec playwright test`, preview started as in Critical Implementation Details) — 89c8f80
 #### Manual
 - [ ] 3.4 Each route shows the right accent: start/graj/melodia lime, dograj clay, razem sky, dziennik and tydzien light
 
 ### Phase 4: Design smoke spec and screenshot harness
 #### Automated
-- [ ] 4.1 `corepack pnpm exec playwright test e2e/design-smoke.spec.ts` passes
-- [ ] 4.2 `corepack pnpm exec playwright test -c playwright.screens.config.ts e2e/screens/shell.screens.ts` writes PNGs under `.worktrees/_screenshots/nowy-wyglad-ekranow/shell/` of the main checkout and `git status --porcelain` shows none
+- [x] 4.1 `corepack pnpm exec playwright test e2e/design-smoke.spec.ts` passes
+- [x] 4.2 `corepack pnpm exec playwright test -c playwright.screens.config.ts e2e/screens/shell.screens.ts` writes PNGs under `.worktrees/_screenshots/nowy-wyglad-ekranow/shell/` of the main checkout and `git status --porcelain` shows none
 #### Manual
 - [ ] 4.3 Shell screenshots compared with the atlas: top bar, kicker, margins and card shape match
 
