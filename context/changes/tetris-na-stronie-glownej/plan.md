@@ -173,9 +173,9 @@ Vitest for the pure rules (deterministic RNG) and for the screen (fake timers, `
 
 ### Phase 3: Wire into the main page
 #### Automated
-- [x] 3.1 `pnpm test` passes
-- [x] 3.2 `pnpm lint && pnpm typecheck` passes
-- [x] 3.3 `pnpm build` succeeds
+- [x] 3.1 `pnpm test` passes — 51f6891
+- [x] 3.2 `pnpm lint && pnpm typecheck` passes — 51f6891
+- [x] 3.3 `pnpm build` succeeds — 51f6891
 - [ ] 3.4 `pnpm test:e2e e2e/tetris.spec.ts` passes
 #### Manual
 - [ ] 3.5 On the start screen "Tetris" appears below "Razem"; tapping it opens a working game and "Wróć" returns
