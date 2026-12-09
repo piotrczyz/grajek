@@ -1,26 +1,26 @@
 <!-- preview-link -->
 
-**What this delivers:** The journal gets a new "Wygląd aplikacji" section where you choose between the current look (Plakat, the default) and the new Atlas look. The choice applies at once, without reloading or losing what is open on the screen, and is remembered on the device. The current look is unchanged. This is the first part: the screens get their Atlas look in the next parts, so until then Atlas shows only the new frame around today's screens.
+**What this delivers:** With the Atlas look chosen in the journal, "Dograj się" now has its own Atlas screens: choosing an instrument, choosing what to record over, the settings, the count-in, recording, listening, sharing and deleting takes, and loading a friend's recording. Everything works as before; only the look changes. In the default Plakat look this screen is unchanged. This builds on the first part (the look selector) and is released after it.
 
-**Your decision is needed on:**
-- We recommend merging this part together with the next four, so users never see the half-finished Atlas look. Tell us if you would rather release this part on its own.
+**One difference to know about:** while recording, Atlas shows only the timer, the backing track and the stop button, as the Atlas design draws it; Plakat keeps showing the (locked) settings. In both looks the settings cannot be changed during a take.
 
-**UI checks done for this part:** the selector against the Plakat standard (colours, type, spacing, rounded border, yellow selected state, visible focus ring); the phone width of 390 px; screenshots of the start screen and the journal in both looks, compared with the Atlas reference. Still to check: 320 px width and contrast of the selector. No animation was added.
+**UI checks done for this part:** each Dograj state compared with its Atlas design page; screenshots of both looks at 390 px phone width; the same buttons, labels and texts as in Plakat; focus and button states come from the shared Atlas set. Still to check: 320 px width and contrast. No animation was added.
 
 ## QA brief (for the preview check)
 - **Applies to browser QA:** yes
-- **Preview URL / entry route:** filled by CI; `/#dziennik` (journal), `/` (start)
+- **Preview URL / entry route:** filled by CI; `/#dziennik` (to choose the look), then `/#dograj`. Test on this part's own preview, which already contains the look selector; the selector itself is checked on its own part.
 - **Log in as:** none, public page (create a profile in the journal on first visit)
-- **Test data / state needed:** a fresh browser profile; create a profile in the journal (any name, an instrument) to see the journal sections
+- **Test data / state needed:** a fresh browser profile; create a profile in the journal (any name, an instrument), then choose "Atlas" under "Wygląd aplikacji"; allow the microphone; a short audio file on the device for the loaded-recording check
 - **Steps and expected result:**
-  1. Open the start page on a phone-size screen (390 px) with nothing stored -> the app looks exactly as before (Plakat), with no visible delay
-  2. Go to the journal and scroll to "Wygląd aplikacji" -> two choices, "Plakat" (marked "domyślny", selected) and "Atlas"
-  3. Tap "Zagrałem!", then choose "Atlas" -> the page switches to the dark green Atlas frame at once, the journal stays where it was and the open log panel is still open
-  4. Reload the page -> it opens in Atlas again
-  5. Open the start page, "Dograj się" and "Razem" in Atlas -> the frame colour and the label in the top bar change per section
-  6. Back in the journal choose "Plakat" -> the old look returns everywhere
-  7. Repeat step 2 at 320 px width -> the two choices stay readable and tappable; move between them with the arrow keys -> the focus ring is visible
-- **Also check (regression):** start page, Graj, Dograj się, Razem, weekly report and the "new version" bar in the Plakat look
-- **Out of scope / not verified:** the Atlas look of the screens themselves (next parts); in Atlas the screens still show their old content, some of it hard to read on the dark frame
+  1. Open `/#dograj` on a 390 px screen -> Atlas screen "Dograj się" with the instrument choice (if more than one) and a "Wróć" button
+  2. Pick an instrument -> the choice "Do czego nagrywasz?" (Podkład / Do nagrania), the instrument and base rows, Styl, Tempo and Tonacja settings, the headphones tip and "Nagrywaj"
+  3. Tap "Nagrywaj" -> a count-in, then a running timer with the backing track row and "Skończ"; the settings are not shown
+  4. Tap "Skończ" -> "Nagranie zapisane", buttons "Odsłuchaj całość", "Udostępnij", "Nagraj jeszcze raz"; "Odsłuchaj całość" plays and turns into "Zatrzymaj"
+  5. Reload -> the take is listed under "Nagrania"; "Usuń" then "Tak, usuń" removes it
+  6. Choose "Do nagrania", tap "Wczytaj nagranie", pick an audio file -> it appears in the list, selecting it changes the title to "Dograj się: <title>"; a non-audio file shows an error
+  7. Delete the loaded recording -> a confirmation with "Tak, usuń", then it is gone
+  8. Repeat steps 1-2 at 320 px -> everything stays readable and tappable, focus ring visible when tabbing
+- **Also check (regression):** "Dograj się" in the Plakat look (choose "Plakat" in the journal) looks and works exactly as before, including the locked settings while recording
+- **Out of scope / not verified:** start, journal, Graj, Razem and the update bar in Atlas (other parts); recording quality
 
-**Status:** Ready to merge once you have checked the preview (together with the next parts, as recommended above).
+**Status:** Ready to merge once you have checked the preview (together with the other parts, after the first one).
