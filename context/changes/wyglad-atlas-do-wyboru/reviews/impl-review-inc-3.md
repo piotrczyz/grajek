@@ -2,7 +2,7 @@
 # Implementation Review: Atlas design as a selectable alternative look (increment 3, A3)
 
 **Plan**: context/changes/wyglad-atlas-do-wyboru/plan.md   **Scope**: increment 3 (phases 9-11)   **Date**: 2026-12-09
-**Round**: 1   **Verdict**: NEEDS_ATTENTION   **Findings**: 6
+**Round**: 2   **Verdict**: APPROVED   **Findings**: 7 (F1-F6, O1)
 
 Base: `feat/wyglad-atlas-do-wyboru/1` (stacked; `git diff feat/wyglad-atlas-do-wyboru/1...HEAD`,
 commits 1de71b8..1b69b9f). Code diff: 12 files, +948/-0 outside `context/`. Reviewed inline by the
@@ -20,7 +20,7 @@ no new copy). No out-of-plan files; no shared file (`src/atlas/**`, `src/design-
 |---|---|
 | Plan Adherence | PASS |
 | Scope Discipline | PASS |
-| Safety & Quality | WARNING |
+| Safety & Quality | PASS |
 | Architecture | PASS |
 | Pattern Consistency | PASS |
 | Success Criteria | PASS |
@@ -53,7 +53,7 @@ check. `Staff` stays imported from `src/spike-nuty/Staff.tsx` inside the lazy me
 - **Location**: src/graj/GrajScreen.tsx:153-155, src/graj/GrajScreen.atlas.tsx:126
 - **Detail**: The container scrolls `screenRef` into view when `ended` turns true, so after "Skończ" (at the bottom of the long playing screen) the player sees the result and the snapshot from the top. `screenRef` is attached only to the poster `<section>`; `GrajAtlasView` gets no ref, so in atlas the effect is a no-op and the ended view keeps the old scroll offset of the atlas frame (`atlas.css:120`, `overflow-y: auto`). The melody check already does it right (`sectionRef={contentRef}`). Behaviour differs between designs, against "no change to behaviour".
 - **Fix**: pass `screenRef` to `GrajAtlasView` (e.g. a `sectionRef` prop as in `MelodyCheckAtlasView`) and attach it to the ended (and playing) `<section>`; add a unit assertion that `scrollIntoView` is called on end in atlas.
-- **Decision**: FIXED (66f0ee6)
+- **Decision**: FIXED (66f0ee6) — verified r2
 
 ### F2 — Empty visible notice box on "save failed" in atlas Graj
 - **Severity**: WARNING
@@ -62,7 +62,7 @@ check. `Staff` stays imported from `src/spike-nuty/Staff.tsx` inside the lazy me
 - **Location**: src/graj/GrajScreen.atlas.tsx:131-135
 - **Detail**: `<Notice live>` receives three `{cond && …}` children. JSX passes them as an array, which `Notice`'s empty check (`src/atlas/Notice.tsx:16`, only `undefined | null | false | ''`) does not treat as empty, so when `view.result === 'save-failed'` (all three false) a padded, coloured, empty notice box renders above the warning. Not caught by tests or screenshots (no save-failed shot).
 - **Fix**: compute the one message first (`const endMessage = view.result === 'saving' ? SAVING : … : null`) and render `<Notice live>{endMessage}</Notice>`; add a unit test for `result: 'save-failed'` asserting there is no empty status box (only the alert and the `SAVE_AGAIN` button).
-- **Decision**: FIXED (66f0ee6)
+- **Decision**: FIXED (66f0ee6) — verified r2
 
 ### F3 — Second atlas instrument picker in increment 4 (cross-increment duplication)
 - **Severity**: OBSERVATION
@@ -71,7 +71,7 @@ check. `Staff` stays imported from `src/spike-nuty/Staff.tsx` inside the lazy me
 - **Location**: src/graj/InstrumentPicker.tsx:16-31 (A3); `feat/wyglad-atlas-do-wyboru/4:src/dograj/atlas/InstrumentPick.tsx` (A4)
 - **Detail**: Within this increment there is exactly one picker, shared by Graj and the melody check (good). The parallel A4 branch carries a near-identical `InstrumentPick` (ScreenHeader + Lead + `ChoiceGrid onPick` mapped by label). Increments 2-5 are file-disjoint and stacked on 1 only, so neither can import the other's before merge; the natural home for a shared picker is `src/atlas/` (increment 1). Also `InstrumentPicker`'s `children` prop is never used.
 - **Fix**: orchestrator decision outside A3: either promote the picker to `src/atlas/` (increment 1) and have A3/A4 import it, or let A4 import `src/graj/InstrumentPicker.tsx` once A3 is below it; drop the unused `children` prop then.
-- **Decision**: ACCEPT — not fixable inside A3's owned files (area rule); flagged for the orchestrator / A4 review.
+- **Decision**: ACCEPT — not fixable inside A3's owned files (area rule); flagged for the orchestrator / A4 review. Resolved by the orchestrator's O1 (shared picker promoted to `src/atlas/` in increment 1; A3 now imports it, verified r2).
 
 ### F4 — Fake-mic WAV helper copied into the atlas spec and the screens file
 - **Severity**: OBSERVATION
@@ -103,3 +103,27 @@ check. `Staff` stays imported from `src/spike-nuty/Staff.tsx` inside the lazy me
 ## Notes for the caller
 - F3 needs an orchestrator decision before A4 is approved (user rule: one instrument picker).
 - Manual 11.3 stays pending (screenshot comparison by the separate worker; 320 px by hand).
+
+### O1 — Local atlas instrument picker duplicates the shared one (orchestrator, `orchestrator-r1-inc-3.md`)
+- **Severity**: WARNING
+- **Impact**: LOW
+- **Dimension**: Architecture
+- **Location**: src/graj/InstrumentPicker.tsx (deleted), src/graj/GrajScreen.atlas.tsx:111-119, src/melodia/MelodyCheckScreen.atlas.tsx:56-64
+- **Detail**: Graj and the melody check used a local atlas picker while `src/atlas/InstrumentPicker.tsx` (increment 1) is the shared one.
+- **Fix**: use the shared picker, map the label back to `InstrumentChoice`, delete the local file.
+- **Decision**: FIXED (66f0ee6; local picker deleted in b370bd3) — verified r2
+
+## Round 2
+Re-review of fix commits b370bd3 and 66f0ee6 (evidence `reviews/fix-r1-inc-3.md`).
+- F1: `GrajAtlasView` takes `sectionRef`, attached to the ended and playing `<section>`; the container passes `screenRef` (`GrajScreen.tsx:186`), whose effect (`GrajScreen.tsx:156`) now scrolls in atlas too. Test `scrolls the ended view into view, like the poster` asserts `scrollIntoView({block:'start'})`; red-first recorded in the evidence.
+- F2: one precomputed `endMessage` (null on `save-failed`) goes to `<Notice live>`, which then renders the unstyled live region (`src/atlas/Notice.tsx:17`). Test asserts the alert, the unstyled status region and the `SAVE_AGAIN` button; red-first recorded.
+- O1: both views import `InstrumentPicker` from the `src/atlas/index.ts` barrel (exported at line 13), `onChoose(label)` mapped back to the `InstrumentChoice`; `src/graj/InstrumentPicker.tsx` is deleted and no import of it remains in `src/` or `e2e/`. Roles, names and test ids unchanged (atlas tests and e2e green).
+- Poster JSX unchanged: the diff of `GrajScreen.tsx`, `MelodyCheckScreen.tsx`, `SnapshotCard.tsx` against the base has 0 removed lines; no `className`/`style` in the three atlas views.
+- Regression sweep: no ACCEPT/DISMISS finding touched; the fix stayed in A3-owned files (plus `fix-r1-inc-3.md`).
+
+| Command | Result |
+|---|---|
+| `corepack pnpm exec vitest run src/graj src/melodia` | PASS: 227/227 |
+| `corepack pnpm typecheck` | PASS (`tsc -b`, no errors) |
+| `VITE_VAPID_PUBLIC_KEY=test corepack pnpm build` | PASS (exit 0) |
+| full vitest suite, lint, e2e (atlas/graj/melodia specs) | not re-run; from `fix-r1-inc-3.md`: 1324/1324 (baseline 1319, no new failures), lint clean, e2e 9/9 |
