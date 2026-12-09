@@ -41,7 +41,7 @@ Manual rows: 3.4 is covered by `e2e/design-smoke.spec.ts` (mode + computed `--ac
 - **Location**: src/start/StartShell.tsx:58-59; src/index.css:83-91; src/ui/Button.tsx:8-9
 - **Detail**: `--accent`, `--btn-bg`, `--btn-fg`, `--outline-color` are defined only under `[data-mode]` (the `AppFrame` root). The shell renders `<UpdateBanner />` as a sibling of `AppFrame`, outside that root. Phase 15 rebuilds it as a `Panel` with an "Odśwież" `Button`; there a primary Button resolves `bg-(--btn-bg)` to nothing (transparent, inherited text) and outline borders lose their colour. Area 5 may not edit the shell or `index.css`, so it would have to stop.
 - **Fix**: Give the status bar the mode tokens: render it inside the `data-mode` root (e.g. an `AppFrame` `status?: ReactNode` slot the shell fills with `<UpdateBanner />`, documented in the README), and add a test that a `Button` in that slot resolves the token background.
-- **Decision**: FIX — one unambiguous fix; a gap that would block area 5.
+- **Decision**: FIXED (7f00fc5) — one unambiguous fix; a gap that would block area 5.
 
 ### F2 — WeekStrip and Calendar cannot carry the per-day accessible names the journal tests pin
 - **Severity**: WARNING
@@ -50,7 +50,7 @@ Manual rows: 3.4 is covered by `e2e/design-smoke.spec.ts` (mode + computed `--ac
 - **Location**: src/ui/WeekStrip.tsx:3-10,36; src/ui/Calendar.tsx:1-5,18-24
 - **Detail**: Today each day `<li>` carries a spoken label (`src/practice/WeekView.tsx:58` `dayLabel(full, music, isToday)`; `src/month/MonthCard.tsx:142` `monthDayLabel(...)`), pinned by `WeekView.test.tsx:34` and `MonthCard.test.tsx:47-56` (`listitem` names such as "14 października: Dzień z muzyką (dziś)", the list found by its name). `WeekStripDay`/`CalendarDay` have no per-day name; the glyph is `aria-hidden`, so the played state reaches no screen reader; `Calendar` puts `label` on a wrapping `role=group`, not on the `<ul>`, and has no `today`. Area 2 would either regress accessibility and its tests or stop.
 - **Fix**: Add an optional `name` per day (aria-label on the `<li>`) to `WeekStripDay` and `CalendarDay`, `today?` on `CalendarDay` (`aria-current="date"`), and put `Calendar`'s `label` on the `<ul>` (the list); test each.
-- **Decision**: FIX
+- **Decision**: FIXED (7f00fc5)
 
 ### F3 — WeekStrip: a played day with an action gets conflicting utilities
 - **Severity**: WARNING
@@ -59,7 +59,7 @@ Manual rows: 3.4 is covered by `e2e/design-smoke.spec.ts` (mode + computed `--ac
 - **Location**: src/ui/WeekStrip.tsx:42
 - **Detail**: The action button's class list holds both `bg-transparent` and `bg-played`, and `text-inherit` and `text-ink`; which wins depends on the generated CSS order, so the played tint (and dark text on the milk/pine frame) may not render on a "log a past day" button.
 - **Fix**: Build the class string conditionally (tint and ink when played, transparent and inherit otherwise); assert the played button keeps its tint class only.
-- **Decision**: FIX
+- **Decision**: FIXED (7f00fc5)
 
 ### F4 — ChoiceGrid radio mode is not keyboard-operable
 - **Severity**: WARNING
@@ -68,7 +68,7 @@ Manual rows: 3.4 is covered by `e2e/design-smoke.spec.ts` (mode + computed `--ac
 - **Location**: src/ui/ChoiceGrid.tsx:53-61
 - **Detail**: Radio mode uses a roving tabindex (unchecked tiles `tabIndex=-1`) but has no arrow-key handler, unlike `ChoiceGroup.tsx:26-36`. A keyboard user reaches only the checked (or first) tile and can never choose another instrument (profile, melody pick).
 - **Fix**: Share the ChoiceGroup arrow-key handler (one helper in `src/ui`) and use it in ChoiceGrid radio mode; add a keyboard test.
-- **Decision**: FIX
+- **Decision**: FIXED (7f00fc5)
 
 ### F5 — No primitive for the atlas `.notes` line (chord tones)
 - **Severity**: WARNING
@@ -77,7 +77,7 @@ Manual rows: 3.4 is covered by `e2e/design-smoke.spec.ts` (mode + computed `--ac
 - **Location**: src/ui/index.ts (absent); atlas `grajek-ekrany.html` `.notes{font-size:28px;font-weight:720;letter-spacing:.05em}`, `hints()` on `#play`, `#answer`
 - **Detail**: Phase 9's `HintNotes.tsx` must show the chord tones in the atlas `.notes` style and keep the `hint-tones`/`hint-extras` test ids (`src/graj/GrajScreen.tsx`, `GrajScreen.test.tsx`). No `src/ui` component renders that style and `Lead` takes no test id; under the plan's rule area 3 would have to stop.
 - **Fix**: Add a `Notes` component (big tone line; renders a list of items or children, `aria-label`/`data-testid` passthrough), export it, add its row to the catalogue in `src/ui/README.md` (the living copy), and test it.
-- **Decision**: FIX
+- **Decision**: FIXED (7f00fc5)
 
 ### F6 — HeroLink drops the `aria-label` its type accepts
 - **Severity**: WARNING
@@ -86,7 +86,7 @@ Manual rows: 3.4 is covered by `e2e/design-smoke.spec.ts` (mode + computed `--ac
 - **Location**: src/ui/HeroLink.tsx:12,23,29
 - **Detail**: `aria-label` is in the prop type but never applied to the `<a>` or `<button>`; a caller passing it is silently ignored.
 - **Fix**: Pass `aria-label` to both render branches (and test it), or remove it from the type.
-- **Decision**: FIX
+- **Decision**: FIXED (7f00fc5)
 
 ### F7 — README overstates passthrough; several components cannot carry test ids
 - **Severity**: WARNING
@@ -95,7 +95,7 @@ Manual rows: 3.4 is covered by `e2e/design-smoke.spec.ts` (mode + computed `--ac
 - **Location**: src/ui/README.md:15; src/ui/BeatBar.tsx:1-7; src/ui/Row.tsx:4; src/ui/Notice.tsx:3-11
 - **Detail**: README line 15 says `aria-*`, `role`, `id` and `data-testid` pass through on Art, Panel, BeatBar, RowList and Notice. Only Art and Panel take the full `Passthrough`; BeatBar takes only `data-testid`, RowList only `aria-label`/`data-testid`, Notice only `id`/`data-testid`. Areas read the README as the contract.
 - **Fix**: Make BeatBar, RowList and Notice accept `Passthrough` (Notice keeping its `role` union), so the README line is true; test one passthrough each.
-- **Decision**: FIX — widening is the option that matches the stated contract and avoids area blocks.
+- **Decision**: FIXED (7f00fc5) — widening is the option that matches the stated contract and avoids area blocks.
 
 ### F8 — Released alone, increment 1 makes the journal hard to read
 - **Severity**: WARNING
