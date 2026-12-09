@@ -516,8 +516,8 @@ stylesheet.
 
 ### Phase 8: A2 — atlas e2e and screenshots
 #### Automated
-- [x] 8.1 `E2E_PORT=4174 corepack pnpm exec playwright test e2e/atlas/start-journal.spec.ts` passes, and the existing journal, start and report specs pass on 4174
-- [x] 8.2 `corepack pnpm exec playwright test -c playwright.screens.config.ts e2e/screens/start-journal.screens.ts` writes the shots outside git
+- [x] 8.1 `E2E_PORT=4174 corepack pnpm exec playwright test e2e/atlas/start-journal.spec.ts` passes, and the existing journal, start and report specs pass on 4174 — 0e298a8
+- [x] 8.2 `corepack pnpm exec playwright test -c playwright.screens.config.ts e2e/screens/start-journal.screens.ts` writes the shots outside git — 0e298a8
 #### Manual
 - [ ] 8.3 Screenshots compared side by side with the atlas references; PR check items (design-system.md) recorded
 
