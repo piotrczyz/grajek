@@ -11,6 +11,7 @@ export { Field, Select, TextArea, TextInput } from './Field.tsx';
 export { HeroLink } from './HeroLink.tsx';
 export { Lead } from './Lead.tsx';
 export { MODE_LABEL, type Mode } from './mode.ts';
+export { Notes } from './Notes.tsx';
 export { Notice } from './Notice.tsx';
 export { Panel } from './Panel.tsx';
 export { Row, RowList } from './Row.tsx';

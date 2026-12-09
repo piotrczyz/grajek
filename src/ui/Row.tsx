@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
+import type { Passthrough } from './types.ts';
 
 /** A list of label/value rows; renders a description list. */
-export function RowList({ children, ...rest }: { children: ReactNode; 'aria-label'?: string; 'data-testid'?: string }) {
+export function RowList({ children, ...rest }: Passthrough & { children: ReactNode }) {
   return (
     <dl {...rest} className="m-0">
       {children}

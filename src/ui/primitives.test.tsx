@@ -1,6 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { ActionList, Art, Button, Field, Lead, LinkButton, MODE_LABEL, Notice, Panel, Row, RowList, ScreenHeader, Select, TextArea, TextInput } from './index.ts';
+import { ActionList, Art, BeatBar, Button, Field, Lead, LinkButton, MODE_LABEL, Notice, Panel, Row, RowList, ScreenHeader, Select, TextArea, TextInput } from './index.ts';
 
 describe('ScreenHeader', () => {
   it('renders the title as the heading and keeps the kicker out of the text content', () => {
@@ -172,5 +172,26 @@ describe('Field and the controls', () => {
 describe('MODE_LABEL', () => {
   it('names the four modes', () => {
     expect(Object.keys(MODE_LABEL).sort()).toEqual(['along', 'journal', 'play', 'together']);
+  });
+});
+
+describe('Passthrough on BeatBar, RowList and Notice', () => {
+  it('lets aria-*, id and data-testid reach the element', () => {
+    render(
+      <>
+        <BeatBar current={1} label="Takt" id="bar" data-testid="beat" aria-describedby="x" />
+        <RowList id="rows" data-testid="rows" aria-label="Wiersze">
+          <Row label="a" value="b" />
+        </RowList>
+        <Notice id="n" aria-live="polite" data-testid="notice">
+          Hej
+        </Notice>
+      </>,
+    );
+    expect(screen.getByTestId('beat')).toHaveAttribute('id', 'bar');
+    expect(screen.getByTestId('beat')).toHaveAttribute('aria-describedby', 'x');
+    expect(screen.getByTestId('rows')).toHaveAttribute('id', 'rows');
+    expect(screen.getByTestId('notice')).toHaveAttribute('aria-live', 'polite');
+    expect(screen.getByTestId('notice')).toHaveAttribute('id', 'n');
   });
 });

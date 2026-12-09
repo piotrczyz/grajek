@@ -1,9 +1,10 @@
-interface BeatBarProps {
+import type { Passthrough } from './types.ts';
+
+interface BeatBarProps extends Omit<Passthrough, 'role'> {
   beats?: number;
   /** 1-based index of the beat that sounds now, or null. */
   current: number | null;
   label: string;
-  'data-testid'?: string;
 }
 
 /** One segment per beat of the bar; the current one is dark. */

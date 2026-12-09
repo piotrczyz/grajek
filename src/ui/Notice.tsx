@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react';
+import type { Passthrough } from './types.ts';
 
-interface NoticeProps {
+interface NoticeProps extends Omit<Passthrough, 'role'> {
   tone?: 'info' | 'warn';
   role?: 'status' | 'alert';
   /** Keep an empty live region in the DOM, so a message added later is announced. */
   live?: boolean;
   children?: ReactNode;
-  id?: string;
-  'data-testid'?: string;
 }
 
 const TONE = { info: 'bg-notice text-notice-ink', warn: 'bg-notice text-notice-ink border-l-4 border-focus' };

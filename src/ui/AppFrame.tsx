@@ -8,6 +8,8 @@ interface AppFrameProps {
   home?: { label: string; onClick: () => void };
   /** Default kicker for ScreenHeader (the shell passes the route's). */
   kicker?: string;
+  /** Mode-themed strip below the card (the shell puts the update bar here), so its buttons resolve the mode tokens. */
+  status?: ReactNode;
   children: ReactNode;
 }
 
@@ -16,7 +18,7 @@ interface AppFrameProps {
  * mode accent (`data-mode`, read through `var(--accent)`) and the safe-area padding.
  * Renders the app's one `<main>` landmark.
  */
-export function AppFrame({ mode, home, kicker, children }: AppFrameProps) {
+export function AppFrame({ mode, home, kicker, status, children }: AppFrameProps) {
   return (
     <div data-mode={mode} className="ui-frame-root">
       <main className="ui-frame">
@@ -38,6 +40,7 @@ export function AppFrame({ mode, home, kicker, children }: AppFrameProps) {
         </div>
         <KickerContext.Provider value={kicker}>{children}</KickerContext.Provider>
       </main>
+      {status}
     </div>
   );
 }

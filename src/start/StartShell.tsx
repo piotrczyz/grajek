@@ -35,28 +35,24 @@ export function StartShell({ practiceStore }: StartShellProps) {
   const home = route === 'start' ? undefined : { label: HOME, onClick: () => navigate('start') };
 
   return (
-    <>
-      <AppFrame mode={routeMode(route)} kicker={routeKicker(route)} home={home}>
-        {route === 'graj' ? (
-          <GrajScreen onBack={() => navigate('start')} onCheckMelody={() => navigate('melodia')} />
-        ) : route === 'melodia' ? (
-          <Suspense fallback={null}>
-            <LazyMelodyCheckScreen onBack={() => navigate('graj')} />
-          </Suspense>
-        ) : route === 'dograj' ? (
-          <DograjScreen onBack={() => navigate('start')} />
-        ) : route === 'razem' ? (
-          <TogetherScreen key={hash} onBack={() => navigate('start')} initialCode={parseRoomHash(hash)} />
-        ) : route === 'dziennik' ? (
-          <App practiceStore={practiceStore} section={journalSection(hash)} />
-        ) : route === 'tydzien' ? (
-          <WeeklyReportCard />
-        ) : (
-          <StartScreen onNavigate={navigate} />
-        )}
-      </AppFrame>
-      {/* One update bar for every route, outside the frame. */}
-      <UpdateBanner />
-    </>
+    <AppFrame mode={routeMode(route)} kicker={routeKicker(route)} home={home} status={<UpdateBanner />}>
+      {route === 'graj' ? (
+        <GrajScreen onBack={() => navigate('start')} onCheckMelody={() => navigate('melodia')} />
+      ) : route === 'melodia' ? (
+        <Suspense fallback={null}>
+          <LazyMelodyCheckScreen onBack={() => navigate('graj')} />
+        </Suspense>
+      ) : route === 'dograj' ? (
+        <DograjScreen onBack={() => navigate('start')} />
+      ) : route === 'razem' ? (
+        <TogetherScreen key={hash} onBack={() => navigate('start')} initialCode={parseRoomHash(hash)} />
+      ) : route === 'dziennik' ? (
+        <App practiceStore={practiceStore} section={journalSection(hash)} />
+      ) : route === 'tydzien' ? (
+        <WeeklyReportCard />
+      ) : (
+        <StartScreen onNavigate={navigate} />
+      )}
+    </AppFrame>
   );
 }

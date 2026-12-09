@@ -1,4 +1,5 @@
-import { useId, type ReactNode } from 'react';
+import { useId, type KeyboardEvent, type ReactNode } from 'react';
+import { moveRadioChoice } from './radioKeys.ts';
 
 export interface ChoiceGridItem {
   id: string;
@@ -40,6 +41,12 @@ export function ChoiceGrid(props: ChoiceGridProps) {
     );
   }
   const { value, onChange } = props;
+  const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
+    moveRadioChoice(event, index, items.length, (target) => {
+      const next = items[target];
+      if (next) onChange(next.id);
+    });
+  };
   return (
     <div className="my-3">
       {label ? (
@@ -59,6 +66,7 @@ export function ChoiceGrid(props: ChoiceGridProps) {
               aria-checked={checked}
               tabIndex={tabbable ? 0 : -1}
               onClick={() => onChange(item.id)}
+              onKeyDown={(event) => onKeyDown(event, index)}
               className={`${TILE} ${
                 checked ? 'border-transparent bg-(--accent) text-ink' : 'border-(--outline-color) bg-transparent text-inherit'
               }`}

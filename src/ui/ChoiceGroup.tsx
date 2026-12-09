@@ -1,4 +1,5 @@
 import { useId, type KeyboardEvent } from 'react';
+import { moveRadioChoice } from './radioKeys.ts';
 
 export interface ChoiceOption {
   value: string;
@@ -24,15 +25,10 @@ export function ChoiceGroup({ label, options, value, onChange, columns = 2, labe
   const checkedIndex = options.findIndex((o) => o.value === value);
 
   const onKeyDown = (event: KeyboardEvent<HTMLButtonElement>, index: number) => {
-    const step =
-      event.key === 'ArrowRight' || event.key === 'ArrowDown' ? 1 : event.key === 'ArrowLeft' || event.key === 'ArrowUp' ? -1 : 0;
-    if (step === 0) return;
-    event.preventDefault();
-    const next = options[(index + step + options.length) % options.length];
-    if (!next) return;
-    onChange(next.value);
-    const radios = event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[role=radio]');
-    radios?.[(index + step + options.length) % options.length]?.focus();
+    moveRadioChoice(event, index, options.length, (target) => {
+      const next = options[target];
+      if (next) onChange(next.value);
+    });
   };
 
   return (

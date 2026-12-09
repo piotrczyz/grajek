@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
-import { BeatBar, Calendar, ChoiceGrid, ChoiceGroup, Disclosure, HeroLink, Stepper, Tile, TileGrid, ToggleGroup, Waveform, WeekStrip } from './index.ts';
+import { AppFrame, BeatBar, Button, Calendar, ChoiceGrid, ChoiceGroup, Disclosure, HeroLink, Notes, Stepper, Tile, TileGrid, ToggleGroup, Waveform, WeekStrip } from './index.ts';
 
 describe('Stepper', () => {
   it('keeps the group role, the button names and the value test id', () => {
@@ -68,6 +68,45 @@ describe('ChoiceGrid', () => {
     expect(screen.getByRole('radio', { name: 'Gitara' })).toHaveAttribute('aria-checked', 'true');
     fireEvent.click(screen.getByRole('radio', { name: /Flet/ }));
     expect(onChange).toHaveBeenCalledWith('flet');
+  });
+});
+
+describe('ChoiceGrid keyboard', () => {
+  it('moves the choice with arrow keys in radio mode', () => {
+    const onChange = vi.fn();
+    render(<ChoiceGrid label="Instrument" items={[{ id: 'a', label: 'A' }, { id: 'b', label: 'B' }]} value="a" onChange={onChange} />);
+    fireEvent.keyDown(screen.getByRole('radio', { name: 'A' }), { key: 'ArrowRight' });
+    expect(onChange).toHaveBeenLastCalledWith('b');
+    fireEvent.keyDown(screen.getByRole('radio', { name: 'A' }), { key: 'ArrowLeft' });
+    expect(onChange).toHaveBeenLastCalledWith('b');
+  });
+});
+
+describe('Notes and HeroLink label', () => {
+  it('renders items as one line and passes a test id', () => {
+    render(<Notes items={['C', 'E', 'G']} data-testid="hint-tones" aria-label="Dźwięki" />);
+    expect(screen.getByTestId('hint-tones')).toHaveTextContent('C E G');
+    expect(screen.getByTestId('hint-tones')).toHaveAttribute('aria-label', 'Dźwięki');
+  });
+
+  it('applies aria-label to both render branches', () => {
+    const { rerender } = render(<HeroLink title="Graj" caption="x" href="#graj" aria-label="Przejdź do grania" />);
+    expect(screen.getByRole('link', { name: 'Przejdź do grania' })).toBeInTheDocument();
+    rerender(<HeroLink title="Graj" caption="x" onClick={vi.fn()} aria-label="Zacznij grać" />);
+    expect(screen.getByRole('button', { name: 'Zacznij grać' })).toBeInTheDocument();
+  });
+});
+
+describe('AppFrame status slot', () => {
+  it('renders the status inside the mode root so a Button resolves the mode tokens', () => {
+    const { container } = render(
+      <AppFrame mode="along" status={<Button>Odśwież</Button>}>
+        x
+      </AppFrame>,
+    );
+    const root = container.querySelector('[data-mode="along"]');
+    expect(root).toContainElement(screen.getByRole('button', { name: 'Odśwież' }));
+    expect(screen.getByRole('button', { name: 'Odśwież' }).className).toContain('bg-(--btn-bg)');
   });
 });
 
@@ -161,6 +200,20 @@ describe('WeekStrip', () => {
     expect(items[1]).toHaveAttribute('aria-current', 'date');
   });
 
+  it('names each day and keeps the played tint on an action day only', () => {
+    render(
+      <WeekStrip
+        label="Tydzień"
+        days={[{ key: '1', label: 'Pn', played: true, name: '1 grudnia: Dzień z muzyką', action: { name: 'Zapisz', onClick: vi.fn() } }]}
+      />,
+    );
+    expect(screen.getByRole('listitem', { name: '1 grudnia: Dzień z muzyką' })).toBeInTheDocument();
+    const cls = screen.getByRole('button', { name: 'Zapisz' }).className;
+    expect(cls).toContain('bg-played');
+    expect(cls).not.toContain('bg-transparent');
+    expect(cls).not.toContain('text-inherit');
+  });
+
   it('turns a day with an action into a button', () => {
     render(<WeekStrip days={days} label="Tydzień" />);
     fireEvent.click(screen.getByRole('button', { name: 'Zapisz środę' }));
@@ -177,16 +230,18 @@ describe('Calendar', () => {
         offset={1}
         days={[
           { key: '1', label: '1', played: false },
-          { key: '2', label: '2', played: true },
+          { key: '2', label: '2', played: true, name: '2 grudnia: Dzień z muzyką (dziś)', today: true },
         ]}
       />,
     );
-    const group = screen.getByRole('group', { name: 'Grudzień 2026' });
+    const group = screen.getByRole('list', { name: 'Grudzień 2026' });
     const items = within(group).getAllByRole('listitem');
     expect(items).toHaveLength(2);
     expect(items[1]).toHaveAttribute('data-played', 'true');
     expect(items[1]?.className).toContain('underline');
     expect(items[0]).toHaveAttribute('data-played', 'false');
+    expect(items[1]).toHaveAttribute('aria-label', '2 grudnia: Dzień z muzyką (dziś)');
+    expect(items[1]).toHaveAttribute('aria-current', 'date');
   });
 });
 

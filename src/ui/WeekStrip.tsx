@@ -5,6 +5,8 @@ export interface WeekStripDay {
   label: string;
   played: boolean;
   today?: boolean;
+  /** Spoken name of the day (aria-label of the `<li>`), e.g. "14 października: Dzień z muzyką (dziś)". */
+  name?: string;
   /** Makes the day a button (for example "log a past day"); `name` is its accessible name. */
   action?: { name: string; onClick: () => void };
 }
@@ -33,13 +35,13 @@ export function WeekStrip({ days, label }: WeekStripProps) {
         const tone = day.played ? 'bg-played font-bold text-ink' : '';
         const today = day.today ? 'outline-2 -outline-offset-2 outline-current' : '';
         return (
-          <li key={day.key} data-played={day.played ? 'true' : 'false'} aria-current={day.today ? 'date' : undefined} className="flex-1">
+          <li key={day.key} data-played={day.played ? 'true' : 'false'} aria-label={day.name} aria-current={day.today ? 'date' : undefined} className="flex-1">
             {day.action ? (
               <button
                 type="button"
                 aria-label={day.action.name}
                 onClick={day.action.onClick}
-                className={`${CELL} ${tone} ${today} min-h-[47px] border-0 bg-transparent text-inherit ${day.played ? 'bg-played text-ink' : ''}`}
+                className={`${CELL} ${tone} ${today} min-h-[47px] border-0 ${day.played ? 'bg-played text-ink' : 'bg-transparent text-inherit'}`}
               >
                 {content}
               </button>
