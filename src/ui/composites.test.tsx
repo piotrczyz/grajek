@@ -83,10 +83,12 @@ describe('ChoiceGrid keyboard', () => {
 });
 
 describe('Notes and HeroLink label', () => {
-  it('renders items as one line and passes a test id', () => {
+  it('renders one list item per note and passes a test id and label to the list', () => {
     render(<Notes items={['C', 'E', 'G']} data-testid="hint-tones" aria-label="Dźwięki" />);
-    expect(screen.getByTestId('hint-tones')).toHaveTextContent('C E G');
-    expect(screen.getByTestId('hint-tones')).toHaveAttribute('aria-label', 'Dźwięki');
+    const list = screen.getByTestId('hint-tones');
+    expect(list.tagName).toBe('UL');
+    expect(list).toHaveAttribute('aria-label', 'Dźwięki');
+    expect(within(list).getAllByRole('listitem').map((li) => li.textContent)).toEqual(['C', 'E', 'G']);
   });
 
   it('applies aria-label to both render branches', () => {
