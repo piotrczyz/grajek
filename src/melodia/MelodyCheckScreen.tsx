@@ -54,9 +54,9 @@ interface Recording {
 }
 
 const bigButton =
-  'min-h-14 rounded-2xl border-2 border-white/40 bg-white/10 px-5 text-xl font-semibold disabled:opacity-40';
+  'min-h-14 rounded-2xl border-2 border-poster-line bg-poster-surface px-5 text-xl font-semibold disabled:opacity-40';
 const primaryButton =
-  'min-h-14 rounded-2xl bg-amber-300 px-6 text-2xl font-extrabold text-blue-950 disabled:opacity-40';
+  'poster-action';
 
 function Cue({ prepLeft, beat }: { prepLeft: number | null; beat: Beat | null }) {
   let label: string;
@@ -98,6 +98,7 @@ export default function MelodyCheckScreen({ onBack, profileStore: injectedProfil
   const [beat, setBeat] = useState<Beat | null>(null);
   const [recording, setRecording] = useState<Recording | null>(null);
   const sessionRef = useRef<Session | null>(null);
+  const contentRef = useRef<HTMLElement>(null);
   const ctxRef = useRef<AudioContext | null>(null);
 
   const melody = CHECK_MELODIES.find((m) => m.id === melodyId) ?? CHECK_MELODIES[0];
@@ -105,6 +106,10 @@ export default function MelodyCheckScreen({ onBack, profileStore: injectedProfil
   const busy = phase === 'starting' || phase === 'recording';
 
   useUnsavedWork(busy);
+
+  useEffect(() => {
+    if (phase === 'done') contentRef.current?.scrollIntoView?.({ block: 'start' });
+  }, [phase]);
 
   useEffect(() => {
     let active = true;
@@ -254,7 +259,7 @@ export default function MelodyCheckScreen({ onBack, profileStore: injectedProfil
               key={choice.label}
               type="button"
               onClick={() => setInstrument(choice)}
-              className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl bg-amber-300 px-3 text-xl font-extrabold text-blue-950"
+              className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl bg-poster-yellow px-3 text-xl font-extrabold text-poster-on-paper"
             >
               <span aria-hidden="true" className="text-4xl">
                 {choice.icon}
@@ -273,13 +278,22 @@ export default function MelodyCheckScreen({ onBack, profileStore: injectedProfil
   const showResult = phase === 'done' && description !== null;
 
   return (
-    <section aria-labelledby="melodia-title" className="flex w-full max-w-md flex-col items-center gap-4">
-      <h1 id="melodia-title" className="text-3xl font-extrabold">
-        {copy.TITLE}
-      </h1>
+    <section ref={contentRef} aria-labelledby="melodia-title" className="flex w-full max-w-md flex-col items-center gap-4">
+      <header className="poster-screen-header">
+        <button type="button" className="poster-back" aria-label={copy.BACK} onClick={back}>←</button>
+        <h1 id="melodia-title" className="text-3xl">{copy.TITLE}</h1>
+      </header>
+
+      {(busy || showResult) && (
+        <div className="poster-panel flex w-full items-center justify-between gap-2">
+          <span>{copy.MELODY_LABEL}</span>
+          <strong>{melody.title}</strong>
+        </div>
+      )}
 
       {!busy && !showResult && (
-        <div role="radiogroup" aria-label={copy.MELODY_LABEL} className="grid w-full grid-cols-1 gap-2">
+        <div role="radiogroup" aria-label={copy.MELODY_LABEL} className="poster-panel grid w-full gap-2">
+          <p className="font-bold">{copy.MELODY_LABEL}</p>
           {CHECK_MELODIES.map((m) => {
             const selected = m.id === melodyId;
             return (
@@ -290,7 +304,7 @@ export default function MelodyCheckScreen({ onBack, profileStore: injectedProfil
                 aria-checked={selected}
                 onClick={() => setMelodyId(m.id)}
                 className={`min-h-14 rounded-2xl border-2 px-3 text-xl font-semibold ${
-                  selected ? 'border-amber-300 bg-amber-300 text-blue-950' : 'border-white/40 bg-white/10'
+                  selected ? 'border-poster-highlight bg-poster-yellow text-poster-on-paper' : 'border-poster-line bg-poster-surface'
                 }`}
               >
                 {m.title}
@@ -300,9 +314,8 @@ export default function MelodyCheckScreen({ onBack, profileStore: injectedProfil
         </div>
       )}
 
-      {/* White card: the dark app background would hide the black staff. */}
-      <section aria-label={copy.STAFF_HEADING} className="w-full rounded-2xl bg-white p-2 text-slate-900">
-        <h2 className="sr-only">{copy.STAFF_HEADING}</h2>
+      <section aria-label={copy.STAFF_HEADING} className="poster-panel w-full text-left">
+        <h2 className="mb-2 text-xl">{copy.STAFF_HEADING}</h2>
         <Staff bars={bars} />
       </section>
 
@@ -319,7 +332,7 @@ export default function MelodyCheckScreen({ onBack, profileStore: injectedProfil
       )}
 
       {showResult && (
-        <section aria-label={copy.RESULT_HEADING} className="flex w-full flex-col gap-3 text-left">
+        <section aria-label={copy.RESULT_HEADING} className="poster-panel melody-result flex w-full flex-col gap-3 text-left">
           <h2 className="text-2xl font-extrabold">{copy.RESULT_HEADING}</h2>
           {description.kind === 'not-recognized' ? (
             <div role="status" className="flex flex-col gap-1 text-xl">
@@ -362,7 +375,7 @@ export default function MelodyCheckScreen({ onBack, profileStore: injectedProfil
         </section>
       )}
 
-      <div className="flex w-full flex-col items-center gap-3">
+      <div className="flex w-full flex-col gap-3">
         {busy ? (
           <button type="button" className={primaryButton} onClick={() => stop('stopped')}>
             {copy.STOP_BUTTON}
@@ -383,9 +396,6 @@ export default function MelodyCheckScreen({ onBack, profileStore: injectedProfil
             </button>
           )
         )}
-        <button type="button" className={bigButton} onClick={back}>
-          {copy.BACK}
-        </button>
       </div>
     </section>
   );

@@ -82,9 +82,9 @@ interface DograjScreenProps {
 }
 
 const bigButton =
-  'min-h-14 rounded-2xl border-2 border-white/40 bg-white/10 px-5 text-xl font-semibold disabled:opacity-40';
+  'min-h-14 rounded-2xl border-2 border-poster-line bg-poster-surface px-5 text-xl font-semibold disabled:opacity-40';
 const primaryButton =
-  'min-h-14 rounded-2xl bg-amber-300 px-6 text-2xl font-extrabold text-blue-950 disabled:opacity-40';
+  'poster-action';
 
 type BaseKind = TakeBase['kind'];
 
@@ -416,7 +416,7 @@ export function DograjScreen({
               key={choice.label}
               type="button"
               onClick={() => setInstrument(choice)}
-              className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl bg-amber-300 px-3 text-xl font-extrabold text-blue-950"
+              className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl bg-poster-yellow px-3 text-xl font-extrabold text-poster-on-paper"
             >
               <span aria-hidden="true" className="text-4xl">
                 {choice.icon}
@@ -445,79 +445,105 @@ export function DograjScreen({
 
   return (
     <section aria-labelledby="dograj-title" className="flex w-full max-w-sm flex-col items-center gap-4">
-      <h1 id="dograj-title" className="text-2xl font-extrabold">
-        {TITLE}: {baseKind === 'track' && selectedTrack ? selectedTrack.title : DEFAULT_PIECE.title}
-      </h1>
+      <header className="poster-screen-header">
+        {!running && (
+          <button type="button" className="poster-back" aria-label={BACK} onClick={() => { again(); onBack(); }}>←</button>
+        )}
+        <h1 id="dograj-title" className="text-3xl">
+          {TITLE}{baseKind === 'track' && selectedTrack ? `: ${selectedTrack.title}` : ''}
+        </h1>
+      </header>
 
       {showControls && (
         <>
-          <div role="radiogroup" aria-label={BASE_CHOICE} className="grid w-full grid-cols-2 gap-2">
-            {(
-              [
-                ['backing', BASE_BACKING],
-                ['track', BASE_TRACK],
-              ] as const
-            ).map(([kind, label]) => {
-              const selected = baseKind === kind;
-              return (
-                <button
-                  key={kind}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  disabled={locked}
-                  onClick={() => setBaseKind(kind)}
-                  className={`min-h-14 rounded-2xl border-2 px-2 text-xl font-semibold disabled:opacity-40 ${
-                    selected ? 'border-amber-300 bg-amber-300 text-blue-950' : 'border-white/40 bg-white/10'
-                  }`}
-                >
-                  {label}
-                </button>
-              );
-            })}
+          <div className="dograj-source w-full">
+            <p className="mb-2 font-bold">{BASE_CHOICE}</p>
+            <div role="radiogroup" aria-label={BASE_CHOICE} className="grid w-full grid-cols-2 gap-2">
+              {(
+                [
+                  ['backing', BASE_BACKING],
+                  ['track', BASE_TRACK],
+                ] as const
+              ).map(([kind, label]) => {
+                const selected = baseKind === kind;
+                return (
+                  <button
+                    key={kind}
+                    type="button"
+                    role="radio"
+                    aria-checked={selected}
+                    disabled={locked}
+                    onClick={() => setBaseKind(kind)}
+                    className={`min-h-14 rounded-2xl border-2 px-2 text-xl font-semibold disabled:opacity-40 ${
+                      selected ? 'border-poster-highlight bg-poster-yellow text-poster-on-paper' : 'border-poster-line bg-poster-surface'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+          <div className="poster-panel dograj-tracks">
+            <div>
+              <strong>{baseKind === 'backing' ? 'Podkład' : BASE_TRACK}</strong>
+              <span>{baseKind === 'backing'
+                ? `${findStyle(setup.styleId).label} · ${tempoLabel(setup.bpm)} · ${keyName(setup.key)}`
+                : selectedTrack?.title ?? 'Wybierz nagranie'}</span>
+              <i aria-hidden="true" className="dograj-track-wave" />
+            </div>
+            <div>
+              <strong>Ty · {instrument.name}</strong>
+              <span>{view?.phase === 'recording' ? 'Trwa nagrywanie' : 'Ścieżka instrumentu'}</span>
+              <i
+                aria-hidden="true"
+                className="dograj-track-input"
+                data-recording={view?.phase === 'recording'}
+              />
+            </div>
           </div>
           {baseKind === 'backing' && (
             <>
-          <div role="radiogroup" aria-label={STYLE_LABEL} className="grid w-full grid-cols-3 gap-2">
-            {STYLES.map((style) => {
-              const selected = setup.styleId === style.id;
-              return (
-                <button
-                  key={style.id}
-                  type="button"
-                  role="radio"
-                  aria-checked={selected}
-                  disabled={locked}
-                  onClick={() => setSetup({ ...setup, styleId: style.id })}
-                  className={`min-h-14 rounded-2xl border-2 px-2 text-xl font-semibold disabled:opacity-40 ${
-                    selected ? 'border-amber-300 bg-amber-300 text-blue-950' : 'border-white/40 bg-white/10'
-                  }`}
-                >
-                  {style.label}
-                </button>
-              );
-            })}
-          </div>
-          <Stepper
-            label={TEMPO_LABEL}
-            value={tempoLabel(setup.bpm)}
-            downLabel={SLOWER}
-            upLabel={FASTER}
-            onDown={() => setSetup({ ...setup, bpm: clampBpm(setup.bpm - BPM_STEP) })}
-            onUp={() => setSetup({ ...setup, bpm: clampBpm(setup.bpm + BPM_STEP) })}
-            downDisabled={locked || setup.bpm <= MIN_BPM}
-            upDisabled={locked || setup.bpm >= MAX_BPM}
-          />
-          <Stepper
-            label={KEY_LABEL}
-            value={keyName(setup.key)}
-            downLabel={KEY_DOWN}
-            upLabel={KEY_UP}
-            onDown={() => setSetup({ ...setup, key: clampKey(setup.key - 1) })}
-            onUp={() => setSetup({ ...setup, key: clampKey(setup.key + 1) })}
-            downDisabled={locked || setup.key <= MIN_KEY}
-            upDisabled={locked || setup.key >= MAX_KEY}
-          />
+              <div role="radiogroup" aria-label={STYLE_LABEL} className="grid w-full grid-cols-3 gap-2">
+                {STYLES.map((style) => {
+                  const selected = setup.styleId === style.id;
+                  return (
+                    <button
+                      key={style.id}
+                      type="button"
+                      role="radio"
+                      aria-checked={selected}
+                      disabled={locked}
+                      onClick={() => setSetup({ ...setup, styleId: style.id })}
+                      className={`min-h-14 rounded-2xl border-2 px-2 text-xl font-semibold disabled:opacity-40 ${
+                        selected ? 'border-poster-highlight bg-poster-yellow text-poster-on-paper' : 'border-poster-line bg-poster-surface'
+                      }`}
+                    >
+                      {style.label}
+                    </button>
+                  );
+                })}
+              </div>
+              <Stepper
+                label={TEMPO_LABEL}
+                value={tempoLabel(setup.bpm)}
+                downLabel={SLOWER}
+                upLabel={FASTER}
+                onDown={() => setSetup({ ...setup, bpm: clampBpm(setup.bpm - BPM_STEP) })}
+                onUp={() => setSetup({ ...setup, bpm: clampBpm(setup.bpm + BPM_STEP) })}
+                downDisabled={locked || setup.bpm <= MIN_BPM}
+                upDisabled={locked || setup.bpm >= MAX_BPM}
+              />
+              <Stepper
+                label={KEY_LABEL}
+                value={keyName(setup.key)}
+                downLabel={KEY_DOWN}
+                upLabel={KEY_UP}
+                onDown={() => setSetup({ ...setup, key: clampKey(setup.key - 1) })}
+                onUp={() => setSetup({ ...setup, key: clampKey(setup.key + 1) })}
+                downDisabled={locked || setup.key <= MIN_KEY}
+                upDisabled={locked || setup.key >= MAX_KEY}
+              />
             </>
           )}
           {baseKind === 'track' && (
@@ -540,7 +566,7 @@ export function DograjScreen({
                           disabled={locked}
                           onClick={() => setTrackId(item.id)}
                           className={`min-h-14 flex-1 rounded-2xl border-2 px-3 text-left text-lg font-semibold disabled:opacity-40 ${
-                            selected ? 'border-amber-300 bg-amber-300 text-blue-950' : 'border-white/40 bg-white/10'
+                            selected ? 'border-poster-highlight bg-poster-yellow text-poster-on-paper' : 'border-poster-line bg-poster-surface'
                           }`}
                         >
                           {item.title} · {takeLength(item.durationMs)}
@@ -597,8 +623,7 @@ export function DograjScreen({
               )}
             </section>
           )}
-          {!running && <p className="text-lg">{HEADPHONES_TIP}</p>}
-        </>
+            </>
       )}
 
       {running && view && (
@@ -666,11 +691,12 @@ export function DograjScreen({
           type="button"
           onClick={record}
           disabled={baseKind === 'track' && !selectedTrack}
-          className={primaryButton}
+          className="dograj-record"
         >
           {RECORD}
         </button>
       )}
+      {!running && !finished && <p className="dograj-headphones">{HEADPHONES_TIP}</p>}
 
       {playFailed && (
         <p role="alert" className="text-xl">
@@ -686,7 +712,7 @@ export function DograjScreen({
           {takes.length === 0 && <p className="text-lg">{NO_TAKES}</p>}
           <ul className="flex flex-col gap-3">
             {takes.map((take) => (
-              <li key={take.id} className="flex flex-col gap-2 rounded-2xl border-2 border-white/30 p-3">
+              <li key={take.id} className="poster-panel dograj-take flex flex-col gap-2">
                 <p className="text-lg">
                   {take.base.kind === 'backing'
                     ? takeSummary(
@@ -732,18 +758,6 @@ export function DograjScreen({
         </section>
       )}
 
-      {!running && (
-        <button
-          type="button"
-          onClick={() => {
-            again();
-            onBack();
-          }}
-          className={bigButton}
-        >
-          {BACK}
-        </button>
-      )}
     </section>
   );
 }

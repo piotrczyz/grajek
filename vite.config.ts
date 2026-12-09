@@ -5,7 +5,7 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 // Matches the welcome screen background so the Android splash and iOS status bar blend in.
-const THEME_COLOR = '#1e3a8a';
+const THEME_COLOR = '#ECEBF3';
 
 // Build id sent with spike telemetry: the short commit SHA in CI, 'dev' locally.
 const APP_BUILD = process.env.GITHUB_SHA?.slice(0, 7) || 'dev';
@@ -52,7 +52,7 @@ export default defineConfig({
       },
       workbox: {
         // manifest.webmanifest is added to the precache by the plugin itself.
-        globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2}'],
         navigateFallback: 'index.html',
         cleanupOutdatedCaches: true,
         // A new version takes over at once instead of waiting for every tab to close.

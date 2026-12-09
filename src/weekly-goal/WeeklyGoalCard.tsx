@@ -50,8 +50,8 @@ export interface WeeklyGoalCardProps {
 }
 
 const primaryButton =
-  'min-h-14 rounded-2xl bg-amber-300 px-6 text-2xl font-extrabold text-blue-950 disabled:opacity-40';
-const secondaryButton = 'min-h-14 rounded-2xl border-2 border-white/40 bg-white/10 px-6 text-xl font-semibold';
+  'min-h-14 rounded-2xl bg-poster-yellow px-6 text-2xl font-extrabold text-poster-on-paper disabled:opacity-40';
+const secondaryButton = 'min-h-14 rounded-2xl border-2 border-poster-line bg-poster-surface px-6 text-xl font-semibold';
 
 /** Local noon of a `YYYY-MM-DD` day key, safely inside that day. */
 const dateOf = (key: string) => {
@@ -60,12 +60,12 @@ const dateOf = (key: string) => {
 };
 
 /** Both answers to the raise offer look and weigh the same: no nudge either way. */
-const offerButton = 'min-h-14 rounded-2xl border-2 border-white/40 bg-white/10 px-2 text-lg font-semibold';
+const offerButton = 'min-h-14 rounded-2xl border-2 border-poster-line bg-poster-surface px-2 text-lg font-semibold';
 
 const optionClass = (checked: boolean) =>
   [
     'flex min-h-14 flex-col items-center justify-center rounded-2xl border-2 px-1 py-2 font-extrabold',
-    checked ? 'border-amber-300 bg-amber-300 text-blue-950' : 'border-white/40 bg-white/10 text-white',
+    checked ? 'border-poster-highlight bg-poster-yellow text-poster-on-paper' : 'border-poster-line bg-poster-surface text-poster-ink',
   ].join(' ');
 
 /**
@@ -155,13 +155,13 @@ export function WeeklyGoalCard({ musicDayCount, now, practiceStore, store: injec
   return (
     <section
       aria-label={GOAL_LABEL}
-      className="flex w-full max-w-sm flex-col items-center gap-3 rounded-2xl bg-white/10 p-4"
+      className="flex w-full max-w-sm flex-col items-center gap-3 rounded-2xl bg-poster-surface p-4"
     >
       <p className="text-xl font-semibold">{GOAL_LABEL}</p>
       <div role="status" className="flex flex-col items-center gap-1">
         {reached ? (
           <>
-            <p className="rounded-2xl bg-amber-300 px-4 py-1 text-3xl font-extrabold text-blue-950">{REACHED}</p>
+            <p className="rounded-2xl bg-poster-yellow px-4 py-1 text-3xl font-extrabold text-poster-on-paper">{REACHED}</p>
             <p className="text-xl font-semibold">{reachedDays(musicDayCount)}</p>
           </>
         ) : (
@@ -172,7 +172,7 @@ export function WeeklyGoalCard({ musicDayCount, now, practiceStore, store: injec
         {CHANGE}
       </button>
       {offer && (
-        <div className="flex w-full flex-col gap-2 rounded-2xl border-2 border-white/20 p-3">
+        <div className="flex w-full flex-col gap-2 rounded-2xl border-2 border-poster-line p-3">
           <p className="text-lg font-semibold">{raiseOffer(goal.daysPerWeek + 1)}</p>
           <div className="grid grid-cols-2 gap-2">
             <button
@@ -226,7 +226,7 @@ function GoalChooser({ store, current, onSaved, onCancel }: GoalChooserProps) {
     <form
       onSubmit={handleSubmit}
       aria-labelledby={headingId}
-      className="flex w-full max-w-sm flex-col gap-4 rounded-2xl bg-white/10 p-4"
+      className="flex w-full max-w-sm flex-col gap-4 rounded-2xl bg-poster-surface p-4"
     >
       <h2 id={headingId} className="text-3xl font-extrabold">
         {SET_GOAL}
@@ -258,7 +258,7 @@ function GoalChooser({ store, current, onSaved, onCancel }: GoalChooserProps) {
       <p className="text-lg">{SPARE_DAY_NOTE}</p>
 
       {failed && (
-        <p role="alert" className="text-xl font-semibold text-amber-300">
+        <p role="alert" className="text-xl font-semibold text-poster-ink">
           {RETRY_MESSAGE}
         </p>
       )}

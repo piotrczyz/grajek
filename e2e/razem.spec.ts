@@ -71,7 +71,13 @@ test('two phones open the same room, both play, and neither uses the microphone 
   await expect(second.getByTestId('Tempo-value')).toHaveText('105 BPM');
   await expect(second.getByRole('radio')).toHaveCount(0);
 
-  // After the load nothing else goes over the network.
+  // The initial load includes installing the offline assets and loading fonts.
+  await Promise.all([first, second].map((page) => page.evaluate(async () => {
+    await navigator.serviceWorker.ready;
+    await document.fonts.ready;
+  })));
+
+  // Playing together does not require network requests.
   const requests: string[] = [];
   for (const page of [first, second]) page.on('request', (request) => requests.push(request.url()));
 

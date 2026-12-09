@@ -26,9 +26,10 @@ interface AppProps {
   practiceStore?: PracticeStore;
   /** When given, a "Strona główna" button above the practice log leads back to the start screen. */
   onHome?: () => void;
+  onProfileCreated?: () => void;
 }
 
-export function App({ store: injected, practiceStore: injectedPractice, onHome }: AppProps = {}) {
+export function App({ store: injected, practiceStore: injectedPractice, onHome, onProfileCreated }: AppProps = {}) {
   const [store] = useState(() => injected ?? createIndexedDbProfileStore());
   const [practiceStore] = useState(() => injectedPractice ?? createIndexedDbPracticeStore());
   const [practiceTimeStore] = useState(() => withReminderSync(createIndexedDbPracticeTimeStore()));
@@ -52,37 +53,33 @@ export function App({ store: injected, practiceStore: injectedPractice, onHome }
 
   return (
     <>
-      <main
-        className="flex h-full flex-col items-center overflow-y-auto px-6 text-center"
-        style={{
-          paddingTop: 'max(1.5rem, env(safe-area-inset-top))',
-          paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))',
-          paddingLeft: 'max(1.5rem, env(safe-area-inset-left))',
-          paddingRight: 'max(1.5rem, env(safe-area-inset-right))',
-        }}
-      >
+      <main className="poster-app poster-app--journal">
         {onHome && (
           <button
             type="button"
             onClick={onHome}
-            className="min-h-12 shrink-0 self-start rounded-2xl border-2 border-white/40 bg-white/10 px-4 text-lg font-semibold"
+            className="poster-back journal-back" aria-label={HOME}
           >
-            {HOME}
+            ←
           </button>
         )}
         {state.kind !== 'loading' && (
-          <div className="m-auto flex w-full flex-col items-center gap-6">
+          <div className="journal-layout">
             {state.kind === 'create' && (
               <CreateProfileScreen
                 store={store}
-                onCreated={(profile) => setState({ kind: 'profile', profile })}
+                continueToPlay={onProfileCreated !== undefined}
+                onCreated={(profile) => {
+                  setState({ kind: 'profile', profile });
+                  onProfileCreated?.();
+                }}
               />
             )}
             {state.kind === 'profile' && (
               <>
                 <ProfileScreen profile={state.profile} practiceStore={practiceStore} />
-                <PracticeTimeCard store={practiceTimeStore} />
                 <PlayedMinutesCard />
+                <PracticeTimeCard store={practiceTimeStore} />
                 <MonthCard />
                 <InstrumentsCard
                   instruments={state.profile.instruments}
@@ -111,7 +108,7 @@ export function App({ store: injected, practiceStore: injectedPractice, onHome }
                     setState({ kind: 'loading' });
                     setAttempt((n) => n + 1);
                   }}
-                  className="min-h-14 rounded-2xl bg-amber-300 px-6 text-2xl font-extrabold text-blue-950"
+                  className="min-h-14 rounded-2xl bg-poster-yellow px-6 text-2xl font-extrabold text-poster-on-paper"
                 >
                   Spróbuj jeszcze raz
                 </button>

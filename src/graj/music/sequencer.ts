@@ -83,6 +83,18 @@ export function chordAt(config: SequenceConfig, step: number): ChordInfo {
   };
 }
 
+/** The next different chord in this progression, using the current key. */
+export function nextChordName(config: SequenceConfig, step: number, current: ChordInfo): string | undefined {
+  const end = step + progressionSteps(config.piece);
+  let position = step;
+  while (position < end) {
+    const { stepInBar, spanStartStep, spanBeats } = locate(config.piece, position);
+    position += spanStartStep + spanBeats * STEPS_PER_BEAT - stepInBar;
+    const chord = chordAt(config, position);
+    if (chord.name !== current.name) return chord.name;
+  }
+}
+
 /** Note events that start at this step (absolute step index; the progression loops). */
 export function stepEvents(config: SequenceConfig, step: number): NoteEvent[] {
   const { piece, style, key } = config;

@@ -70,13 +70,14 @@ test.beforeEach(async ({ page }) => {
   await expect(page.getByRole('button', { name: /^Graj/ })).toBeVisible();
 });
 
-test('the start screen shows the weekly report built from the sessions of the week before', async ({ page }) => {
+test('the report screen shows the weekly report built from the sessions of the week before', async ({ page }) => {
   await seed(page, [
     { id: 'a', day: '2026-12-01', playedMs: 15 * 60_000, instrument: 'Gitara', snapshot: SNAPSHOT },
     { id: 'b', day: '2026-12-03', playedMs: 10 * 60_000 },
     { id: 'c', day: '2026-11-25', playedMs: 5 * 60_000 },
   ]);
 
+  await page.getByRole('link', { name: 'Raport tygodnia' }).click();
   await expect(region(page)).toBeVisible();
   await expect(region(page)).toContainText('Napisane przez program na Twoim telefonie');
   await expect(region(page)).toContainText('30 listopada – 6 grudnia');
@@ -86,22 +87,25 @@ test('the start screen shows the weekly report built from the sessions of the we
   await expect(region(page)).toContainText('100 BPM');
   await expect(region(page)).toContainText('Co się zmieniło');
 
+  await page.getByRole('link', { name: 'Strona główna' }).click();
   await expect(page.getByRole('button', { name: /^Graj/ })).toBeEnabled();
   await page.getByRole('link', { name: 'Dziennik ćwiczeń' }).click();
   await expect(page).toHaveURL(/#dziennik$/);
 });
 
-test('with only an older week played the start screen shows the quiet sentence', async ({ page }) => {
+test('with only an older week played the report screen shows the quiet sentence', async ({ page }) => {
   await seed(page, [{ id: 'old', day: '2026-11-25', playedMs: 5 * 60_000 }]);
 
+  await page.getByRole('link', { name: 'Raport tygodnia' }).click();
   await expect(region(page)).toContainText('W zeszłym tygodniu nie było grania. Podkład czeka, kiedy zechcesz.');
   await expect(region(page)).not.toContainText('Zagrane');
-  await expect(page.getByRole('link', { name: 'Dziennik ćwiczeń' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Strona główna' })).toBeVisible();
 });
 
-test('with no sessions no report is shown and the entries stay', async ({ page }) => {
+test('with no sessions the report shows its empty state', async ({ page }) => {
   await page.reload();
   await expect(page.getByRole('button', { name: /^Graj/ })).toBeVisible();
   await expect(page.getByRole('link', { name: 'Dziennik ćwiczeń' })).toBeVisible();
-  await expect(region(page)).toHaveCount(0);
+  await page.getByRole('link', { name: 'Raport tygodnia' }).click();
+  await expect(region(page)).toContainText('Brak zapisanych minut do podsumowania.');
 });

@@ -49,6 +49,7 @@ export interface GrajState {
   phase: 'playing' | 'ended';
   /** Name of the chord sounding now (`null` before the first one). */
   chord: string | null;
+  nextChord?: string;
   /** Notes that fit the chord, written for the instrument (`null` before the first chord). */
   hint: ChordHint | null;
   /** An instrument is heard right now. */
@@ -179,7 +180,7 @@ export function startGraj(given: Pick<GrajDeps, 'instrument'> & Partial<GrajDeps
     emit();
   };
 
-  cleanups.push(engine.onChord((chord) => update({ chord: chord.name, hint: chordHint(chord, d.instrument) })));
+  cleanups.push(engine.onChord((chord) => update({ chord: chord.name, nextChord: chord.nextName, hint: chordHint(chord, d.instrument) })));
 
   cleanups.push(
     engine.onTurn((turn) => {

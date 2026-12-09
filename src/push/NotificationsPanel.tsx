@@ -102,7 +102,7 @@ export function NotificationsPanel() {
       {support === 'supported' && registered === false && (
         <button
           type="button"
-          className={`${BUTTON} bg-amber-300 text-blue-950`}
+          className={`${BUTTON} bg-poster-yellow text-poster-on-paper`}
           disabled={busy}
           onClick={onEnable}
         >
@@ -114,7 +114,7 @@ export function NotificationsPanel() {
           <ReminderDays />
           <button
             type="button"
-            className={`${BUTTON} bg-amber-300 text-blue-950`}
+            className={`${BUTTON} bg-poster-yellow text-poster-on-paper`}
             disabled={busy}
             onClick={onTest}
           >
@@ -122,7 +122,7 @@ export function NotificationsPanel() {
           </button>
           <button
             type="button"
-            className={`${BUTTON} border-2 border-amber-300 bg-transparent text-amber-100`}
+            className={`${BUTTON} border-2 border-poster-highlight bg-transparent text-poster-ink`}
             disabled={busy}
             onClick={onDisable}
           >

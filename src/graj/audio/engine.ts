@@ -12,8 +12,8 @@
  * 0.05` without awaiting `resume()`, so the first sound is gated only by the
  * browser. Time-critical code reads `ctx.currentTime`, never the wall clock.
  */
-import { createSequencer, type ChordInfo, type Settings, type StepResult } from '../music/sequencer.ts';
-import type { Piece } from '../repertoire/index.ts';
+import { createSequencer, nextChordName, type ChordInfo, type Settings, type StepResult } from '../music/sequencer.ts';
+import { DEFAULT_PIECE, findStyle, type Piece } from '../repertoire/index.ts';
 import { createBackingOutput, playEvent, type BackingContext } from './voices.ts';
 
 const TICK_MS = 25;
@@ -24,6 +24,7 @@ const MAX_LAG_S = 0.5;
 const STOP_RAMP_S = 0.04;
 
 export type Turn = StepResult['turn'];
+type ChordUpdate = ChordInfo & { nextName?: string };
 
 export interface EngineDeps {
   /** Runs `fn` about every `ms`; returns the cancel function. */
@@ -71,7 +72,7 @@ export interface BackingEngine {
   /** Calls `cb` with the game turn whenever it changes (and now, once started). Returns the unsubscribe function. */
   onTurn(cb: (turn: Turn) => void): () => void;
   /** Calls `cb` with the chord whenever it changes (and now, once started). Returns the unsubscribe function. */
-  onChord(cb: (chord: ChordInfo) => void): () => void;
+  onChord(cb: (chord: ChordUpdate) => void): () => void;
   /** Calls `cb` once, when the context clock has reached the first scheduled sound. */
   onSounding(cb: () => void): void;
   /** The settings that will apply once pending changes are adopted. */
@@ -86,7 +87,7 @@ export function createBackingEngine(
 ): BackingEngine {
   const d: EngineDeps = { ...defaultDeps, ...deps };
   const sequencer = createSequencer(initial, options.piece, undefined, options.startStep ?? 0);
-  const chordListeners = new Set<(chord: ChordInfo) => void>();
+  const chordListeners = new Set<(chord: ChordUpdate) => void>();
   const turnListeners = new Set<(turn: Turn) => void>();
   let lastTurn: Turn = null;
   let turnStale = false;
@@ -97,7 +98,8 @@ export function createBackingEngine(
   let stopped = false;
   let nextTime = 0;
   let firstSoundTime: number | null = null;
-  let lastChord: ChordInfo | null = null;
+  let lastChord: ChordUpdate | null = null;
+  const piece = options.piece ?? DEFAULT_PIECE;
 
   const tick = () => {
     if (stopped || !output) return;
@@ -118,8 +120,10 @@ export function createBackingEngine(
         playEvent(ctx, output.input, event, nextTime + event.offsetBeats * secondsPerBeat, secondsPerBeat);
       }
       if (!lastChord || lastChord.name !== step.chord.name) {
-        lastChord = step.chord;
-        for (const cb of [...chordListeners]) cb(step.chord);
+        const config = { piece, style: findStyle(step.settings.styleId), key: step.settings.key };
+        const chord = { ...step.chord, nextName: nextChordName(config, step.step, step.chord) };
+        lastChord = chord;
+        for (const cb of [...chordListeners]) cb(chord);
       }
       if (turnStale || step.turn !== lastTurn) {
         turnStale = false;

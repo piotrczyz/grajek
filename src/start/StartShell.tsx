@@ -7,6 +7,7 @@ import type { PracticeStore } from '../practice/index.ts';
 import { UpdateBanner } from '../pwa/index.ts';
 import { parseRoomHash, TogetherScreen } from '../together/index.ts';
 import { parseRoute, routeHash, type Route } from './route.ts';
+import { WeeklyReportCard } from '../weekly-report/index.ts';
 import { StartScreen } from './StartScreen.tsx';
 
 interface StartShellProps {
@@ -29,39 +30,40 @@ export function StartShell({ practiceStore }: StartShellProps) {
     window.location.hash = routeHash(next);
   }, []);
 
-  if (route === 'dziennik') {
-    return <App practiceStore={practiceStore} onHome={() => navigate('start')} />;
+  if (route === 'dziennik' || route === 'profil') {
+    return (
+      <App
+        key={route}
+        practiceStore={practiceStore}
+        onHome={() => navigate('start')}
+        onProfileCreated={route === 'profil' ? () => navigate('graj') : undefined}
+      />
+    );
   }
 
   return (
     <>
-      <main
-        className="flex h-full flex-col items-center overflow-y-auto px-6 text-center"
-        style={{
-          paddingTop: 'max(1.5rem, env(safe-area-inset-top))',
-          paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))',
-          paddingLeft: 'max(1.5rem, env(safe-area-inset-left))',
-          paddingRight: 'max(1.5rem, env(safe-area-inset-right))',
-        }}
-      >
+      <main key={route} className={`poster-app poster-app--${route}`}>
         {route === 'graj' ? (
-          <div className="m-auto flex w-full flex-col items-center">
+          <div className="poster-route">
             <GrajScreen onBack={() => navigate('start')} onCheckMelody={() => navigate('melodia')} />
           </div>
         ) : route === 'melodia' ? (
-          <div className="m-auto flex w-full flex-col items-center">
+          <div className="poster-route">
             <Suspense fallback={null}>
               <LazyMelodyCheckScreen onBack={() => navigate('graj')} />
             </Suspense>
           </div>
         ) : route === 'dograj' ? (
-          <div className="m-auto flex w-full flex-col items-center">
+          <div className="poster-route">
             <DograjScreen onBack={() => navigate('start')} />
           </div>
         ) : route === 'razem' ? (
-          <div className="m-auto flex w-full flex-col items-center">
+          <div className="poster-route">
             <TogetherScreen key={hash} onBack={() => navigate('start')} initialCode={parseRoomHash(hash)} />
           </div>
+        ) : route === 'raport' ? (
+          <WeeklyReportCard />
         ) : (
           <StartScreen onNavigate={navigate} />
         )}

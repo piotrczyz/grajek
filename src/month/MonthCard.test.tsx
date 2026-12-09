@@ -54,7 +54,7 @@ describe('MonthCard', () => {
   it('keeps empty days neutral: no music label and no red styling', async () => {
     const list = await openCard(fakeStore(['2026-10-14']));
     const empty = within(list).getByRole('listitem', { name: '2 października' });
-    expect(empty.className).toContain('bg-white/10');
+    expect(empty.className).toContain('bg-poster-surface');
     expect(empty.className).not.toMatch(/red/);
     expect(screen.queryByText(/opuści|przerw|nie grałeś/i)).not.toBeInTheDocument();
   });

@@ -46,7 +46,7 @@ type Message =
   | { kind: 'save-failed'; record: PlaySession };
 
 const primaryButton =
-  'min-h-14 rounded-2xl bg-amber-300 px-6 text-2xl font-extrabold text-blue-950 disabled:opacity-40';
+  'min-h-14 rounded-2xl bg-poster-yellow px-6 text-2xl font-extrabold text-poster-on-paper disabled:opacity-40';
 
 /** The "Zagrane minuty" card: weekly totals from the microphone and a start/stop control. */
 export function PlayedMinutesCard({
@@ -181,7 +181,7 @@ export function PlayedMinutesCard({
   return (
     <section
       aria-labelledby="played-minutes-title"
-      className="flex w-full max-w-sm flex-col items-center gap-3 rounded-2xl bg-white/10 p-4"
+      className="flex w-full max-w-sm flex-col items-center gap-3 rounded-2xl bg-poster-surface p-4"
     >
       <h2 id="played-minutes-title" className="text-2xl font-extrabold">
         {TITLE}
@@ -240,7 +240,7 @@ export function PlayedMinutesCard({
               persist(message.record);
               setMessage(null);
             }}
-            className="min-h-14 rounded-2xl border-2 border-white/40 bg-white/10 px-6 text-xl font-semibold"
+            className="min-h-14 rounded-2xl border-2 border-poster-line bg-poster-surface px-6 text-xl font-semibold"
           >
             {SAVE_AGAIN}
           </button>

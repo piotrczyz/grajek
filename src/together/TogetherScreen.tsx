@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { Stepper } from '../graj/Stepper.tsx';
 import { keyName, BPM_STEP, MAX_BPM, MAX_KEY, MIN_BPM, MIN_KEY } from '../graj/music/theory.ts';
 import { DEFAULT_PIECE, DEFAULT_STYLE_ID, STYLES, findStyle } from '../graj/repertoire/index.ts';
 import {
@@ -47,7 +48,12 @@ function defaultShare(): ShareAction {
   if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
     return { kind: 'share', run: (url) => navigator.share({ title: 'Grajek: Razem', url }) };
   }
-  return { kind: 'copy', run: (url) => navigator.clipboard.writeText(url) };
+  return {
+    kind: 'copy',
+    async run(url) {
+      await navigator.clipboard.writeText(url);
+    },
+  };
 }
 
 interface TogetherScreenProps {
@@ -59,49 +65,9 @@ interface TogetherScreenProps {
 }
 
 const bigButton =
-  'min-h-14 rounded-2xl border-2 border-white/40 bg-white/10 px-5 text-xl font-semibold disabled:opacity-40';
+  'min-h-14 rounded-2xl border-2 border-poster-line bg-poster-surface px-5 text-xl font-semibold disabled:opacity-40';
 const primaryButton =
-  'min-h-14 rounded-2xl bg-amber-300 px-6 text-2xl font-extrabold text-blue-950 disabled:opacity-40';
-const stepperButton =
-  'min-h-14 min-w-14 rounded-2xl border-2 border-white/40 bg-white/10 text-3xl font-extrabold disabled:opacity-40';
-
-function Stepper({
-  label,
-  value,
-  downLabel,
-  upLabel,
-  onDown,
-  onUp,
-  downDisabled,
-  upDisabled,
-}: {
-  label: string;
-  value: string;
-  downLabel: string;
-  upLabel: string;
-  onDown: () => void;
-  onUp: () => void;
-  downDisabled: boolean;
-  upDisabled: boolean;
-}) {
-  return (
-    <div role="group" aria-label={label} className="flex w-full items-center justify-between gap-3">
-      <button type="button" aria-label={downLabel} onClick={onDown} disabled={downDisabled} className={stepperButton}>
-        −
-      </button>
-      <div className="flex flex-col">
-        <span className="text-lg font-semibold">{label}</span>
-        <span data-testid={`${label}-value`} className="text-2xl font-extrabold">
-          {value}
-        </span>
-      </div>
-      <button type="button" aria-label={upLabel} onClick={onUp} disabled={upDisabled} className={stepperButton}>
-        +
-      </button>
-    </div>
-  );
-}
-
+  'poster-action';
 /** Settings shown as text: the room of someone else, or the room while it plays. */
 function ReadOnlySettings({ room }: { room: RoomSettings }) {
   return (
@@ -175,10 +141,10 @@ export function TogetherScreen({ onBack, initialCode = null, start = startTogeth
     setJoined(decoded);
   };
 
-  const onShare = () => {
+  const onShare = (action: ShareAction) => {
     setShareNote(null);
-    shareAction.run(roomUrl(code)).then(
-      () => setShareNote(shareAction.kind === 'copy' ? LINK_COPIED : null),
+    action.run(roomUrl(code)).then(
+      () => setShareNote(action.kind === 'copy' ? LINK_COPIED : null),
       (error: unknown) => {
         // Closing the share sheet is not an error.
         if (!(error instanceof DOMException && error.name === 'AbortError')) setShareNote(SHARE_FAILED);
@@ -187,9 +153,10 @@ export function TogetherScreen({ onBack, initialCode = null, start = startTogeth
   };
 
   const heading = (
-    <h1 id="together-title" className="text-4xl font-extrabold">
-      {TITLE}
-    </h1>
+    <header className="poster-screen-header">
+      <button type="button" className="poster-back" aria-label={BACK} onClick={onBack}>←</button>
+      <h1 id="together-title" className="text-4xl">{TITLE}</h1>
+    </header>
   );
 
   if (session && view) {
@@ -203,9 +170,6 @@ export function TogetherScreen({ onBack, initialCode = null, start = startTogeth
           </p>
           <button type="button" onClick={begin} className={primaryButton}>
             {REJOIN}
-          </button>
-          <button type="button" onClick={onBack} className={bigButton}>
-            {BACK}
           </button>
         </section>
       );
@@ -253,6 +217,25 @@ export function TogetherScreen({ onBack, initialCode = null, start = startTogeth
       {heading}
       <p className="text-lg">{INTRO}</p>
 
+      <div className="poster-panel room-panel">
+        <p className="font-bold">{CODE_LABEL}</p>
+        <span data-testid="room-code" className="room-code">
+          {code.split('').map((character, index) => <span key={index}>{character}</span>)}
+        </span>
+        <div className="room-actions">
+          <button type="button" onClick={() => onShare(shareAction)} className="poster-button">
+            {shareAction.kind === 'share' ? SHARE : COPY_LINK}
+          </button>
+          {shareAction.kind === 'share' && navigator.clipboard?.writeText && (
+            <button type="button" onClick={() => onShare({
+              kind: 'copy',
+              run: (url) => navigator.clipboard.writeText(url),
+            })} className="poster-button">{COPY_LINK}</button>
+          )}
+        </div>
+        {shareNote && <p role="status">{shareNote}</p>}
+      </div>
+
       {joined ? (
         <>
           <ReadOnlySettings room={joined} />
@@ -274,7 +257,7 @@ export function TogetherScreen({ onBack, initialCode = null, start = startTogeth
                   aria-checked={selected}
                   onClick={() => setStyle(option.id)}
                   className={`min-h-14 rounded-2xl border-2 px-2 text-xl font-semibold ${
-                    selected ? 'border-amber-300 bg-amber-300 text-blue-950' : 'border-white/40 bg-white/10'
+                    selected ? 'border-poster-highlight bg-poster-yellow text-poster-on-paper' : 'border-poster-line bg-poster-surface'
                   }`}
                 >
                   {option.label}
@@ -305,24 +288,13 @@ export function TogetherScreen({ onBack, initialCode = null, start = startTogeth
         </>
       )}
 
-      <div className="flex flex-col items-center gap-1">
-        <span className="text-lg font-semibold">{CODE_LABEL}</span>
-        <span data-testid="room-code" className="text-5xl font-extrabold tracking-widest">
-          {code}
-        </span>
-      </div>
-      <button type="button" onClick={onShare} className={bigButton}>
-        {shareAction.kind === 'share' ? SHARE : COPY_LINK}
-      </button>
-      {shareNote && <p role="status">{shareNote}</p>}
-
       <button type="button" onClick={begin} className={primaryButton}>
         {START}
       </button>
 
       {!joined && (
         <form
-          className="flex w-full flex-col items-center gap-2"
+          className="poster-panel flex w-full flex-col items-center gap-2"
           onSubmit={(event) => {
             event.preventDefault();
             onJoin();
@@ -340,7 +312,7 @@ export function TogetherScreen({ onBack, initialCode = null, start = startTogeth
               autoComplete="off"
               spellCheck={false}
               maxLength={12}
-              className="min-h-14 min-w-0 flex-1 rounded-2xl border-2 border-white/40 bg-white/10 px-4 text-center text-2xl font-extrabold uppercase tracking-widest"
+              className="min-h-14 min-w-0 flex-1 rounded-2xl border-2 border-poster-line bg-poster-surface px-4 text-center text-2xl font-extrabold uppercase tracking-widest"
             />
             <button type="submit" className={bigButton}>
               {JOIN}
@@ -354,9 +326,6 @@ export function TogetherScreen({ onBack, initialCode = null, start = startTogeth
         </p>
       )}
 
-      <button type="button" onClick={onBack} className={bigButton}>
-        {BACK}
-      </button>
     </section>
   );
 }

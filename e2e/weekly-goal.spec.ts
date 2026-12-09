@@ -12,7 +12,7 @@ test('the weekly goal shows progress after a log and survives an offline reload'
   await page.getByLabel('Jak masz na imię? Może być pseudonim.').fill('Ola');
   await page.getByRole('radio', { name: 'Gitara' }).click();
   await page.getByRole('button', { name: 'Gotowe' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Cześć, Ola!' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Dziennik' })).toBeVisible();
 
   await expect(page.getByRole('heading', { name: 'Ustal cel tygodnia' })).toBeVisible();
   await expect(page.getByRole('radio', { name: /^3 dni/ })).toHaveAttribute('aria-checked', 'true');
@@ -37,6 +37,6 @@ test('the weekly goal shows progress after a log and survives an offline reload'
 
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1, name: 'Cześć, Ola!' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Dziennik' })).toBeVisible();
   await expect(goalStatus(page)).toHaveText('1 z 4 dni');
 });

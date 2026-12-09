@@ -23,8 +23,8 @@ interface InstrumentsCardProps {
   statsStore?: StatsStore;
 }
 
-const toggleButton = 'min-h-14 w-full rounded-2xl border-2 border-white/40 bg-white/10 px-6 text-2xl font-extrabold';
-const primaryButton = 'min-h-14 rounded-2xl bg-amber-300 px-6 text-2xl font-extrabold text-blue-950';
+const toggleButton = 'min-h-14 w-full rounded-2xl border-2 border-poster-line bg-poster-surface px-6 text-2xl font-extrabold';
+const primaryButton = 'min-h-14 rounded-2xl bg-poster-yellow px-6 text-2xl font-extrabold text-poster-on-paper';
 
 /** "3 dni z muzyką · 45 min", or the neutral line before the first session. */
 function totalsLine({ musicDays, minutes }: PracticeTotals): string {
@@ -79,7 +79,7 @@ export function InstrumentsCard({ instruments, profileStore, onAdded, statsStore
         <div id={sectionId} className="flex w-full flex-col items-center gap-4">
           {state.kind === 'failed' && (
             <>
-              <p role="alert" className="text-xl font-semibold text-amber-300">
+              <p role="alert" className="text-xl font-semibold text-poster-ink">
                 {RETRY_MESSAGE}
               </p>
               <button type="button" onClick={retry} className={primaryButton}>
@@ -93,7 +93,7 @@ export function InstrumentsCard({ instruments, profileStore, onAdded, statsStore
                 {state.stats.perInstrument.map((row) => (
                   <li
                     key={row.instrument.id}
-                    className="flex items-center gap-3 rounded-2xl bg-white/10 px-4 py-3 text-left"
+                    className="flex items-center gap-3 rounded-2xl bg-poster-surface px-4 py-3 text-left"
                   >
                     <span aria-hidden="true" className="text-4xl">
                       {instrumentIcon(row.instrument.name)}

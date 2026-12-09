@@ -16,8 +16,8 @@ interface WeekViewProps {
 }
 
 /** Music days are filled amber with a note; empty days stay neutral, never red. */
-const MUSIC_DAY_CLASS = 'bg-amber-300 text-blue-950';
-const EMPTY_DAY_CLASS = 'bg-white/10 text-white';
+const MUSIC_DAY_CLASS = 'bg-poster-yellow text-poster-on-paper';
+const EMPTY_DAY_CLASS = 'bg-poster-surface text-poster-ink';
 
 /** Past days a session may still be logged for, relative to the `today` key. */
 function pastLoggableDays(today: string): Set<string> {
@@ -59,7 +59,7 @@ export function WeekView({ days, musicDays, today, onLogDay }: WeekViewProps) {
             className={[
               'flex aspect-[3/4] flex-col items-center justify-center gap-1 rounded-xl text-base font-bold',
               music ? MUSIC_DAY_CLASS : EMPTY_DAY_CLASS,
-              isToday ? 'ring-4 ring-white' : '',
+              isToday ? 'ring-4 ring-poster-highlight' : '',
             ].join(' ')}
           >
             {tappable ? (
@@ -67,7 +67,7 @@ export function WeekView({ days, musicDays, today, onLogDay }: WeekViewProps) {
                 type="button"
                 aria-label={logDayHint(full)}
                 onClick={() => onLogDay(day)}
-                className="flex h-full w-full flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-white/60"
+                className="flex h-full w-full flex-col items-center justify-center gap-1 rounded-xl border-2 border-dashed border-poster-line"
               >
                 {content}
               </button>

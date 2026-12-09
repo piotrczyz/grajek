@@ -22,7 +22,7 @@ const toggleClass = (pressed: boolean, size: string) =>
   [
     'min-h-14 rounded-2xl border-2 font-semibold transition active:scale-95',
     size,
-    pressed ? 'border-amber-300 bg-amber-300 text-blue-950' : 'border-white/40 bg-white/10 text-white',
+    pressed ? 'border-poster-highlight bg-poster-yellow text-poster-on-paper' : 'border-poster-line bg-poster-surface text-poster-ink',
   ].join(' ');
 
 /** "Codziennie" or "W wybrane dni" for the daily reminder (roadmap S-08). */

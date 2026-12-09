@@ -12,8 +12,8 @@ export interface BadgesCardProps {
 
 type Message = { kind: 'summary'; count: number } | { kind: 'announcement'; badges: EarnedBadge[] };
 
-const toggleButton = 'min-h-14 w-full rounded-2xl border-2 border-white/40 bg-white/10 px-6 text-2xl font-extrabold';
-const dismissButton = 'min-h-14 rounded-2xl bg-amber-300 px-8 text-2xl font-extrabold text-blue-950';
+const toggleButton = 'min-h-14 w-full rounded-2xl border-2 border-poster-line bg-poster-surface px-6 text-2xl font-extrabold';
+const dismissButton = 'min-h-14 rounded-2xl bg-poster-yellow px-8 text-2xl font-extrabold text-poster-on-paper';
 
 /**
  * Odznaki za wysiłek on the home screen: the announcement right after a save,
@@ -62,13 +62,13 @@ export function BadgesCard({ savedCount, store: injected, now: injectedNow }: Ba
       });
   }, [savedCount, store, now]);
 
-  if (failed) return null;
+  if (failed || (earned.length === 0 && !message)) return null;
 
   return (
     <section className="flex w-full max-w-sm flex-col items-center gap-4">
       <div role="status" className="flex w-full flex-col items-center gap-3 empty:hidden">
         {message?.kind === 'summary' && (
-          <p className="rounded-3xl border-2 border-amber-300 bg-white/10 px-5 py-4 text-2xl leading-snug font-bold">
+          <p className="rounded-3xl border-2 border-poster-highlight bg-poster-surface px-5 py-4 text-2xl leading-snug font-bold">
             {retroSummary(message.count)}
           </p>
         )}
@@ -105,8 +105,8 @@ export function BadgesCard({ savedCount, store: injected, now: injectedNow }: Ba
 
 function Announcement({ badges }: { badges: readonly EarnedBadge[] }) {
   return (
-    <div className="flex w-full flex-col items-center gap-3 rounded-3xl border-2 border-amber-300 bg-white/10 px-5 py-4">
-      <p className="text-3xl font-extrabold text-amber-300">{badges.length === 1 ? NEW_BADGE : NEW_BADGES}</p>
+    <div className="flex w-full flex-col items-center gap-3 rounded-3xl border-2 border-poster-highlight bg-poster-surface px-5 py-4">
+      <p className="text-3xl font-extrabold text-poster-ink">{badges.length === 1 ? NEW_BADGE : NEW_BADGES}</p>
       <ul className="flex w-full flex-col gap-4">
         {badges.map((badge) => {
           const definition = badgeById(badge.id);
@@ -130,7 +130,7 @@ function BadgeItem({ badge }: { badge: EarnedBadge }) {
   const definition = badgeById(badge.id);
   if (!definition) return null;
   return (
-    <li className="flex items-center gap-4 rounded-2xl bg-white/10 px-4 py-3 text-left">
+    <li className="flex items-center gap-4 rounded-2xl bg-poster-surface px-4 py-3 text-left">
       <span aria-hidden="true" className="text-5xl">
         {definition.icon}
       </span>

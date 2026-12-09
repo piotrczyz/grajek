@@ -18,7 +18,7 @@ test('returning to the foreground asks the browser for a new service worker', as
   });
 
   await page.goto('./#dziennik');
-  await expect(page.getByRole('heading', { level: 1, name: 'Grajek' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Na czym grasz?' })).toBeVisible();
   await page.evaluate(async () => {
     await navigator.serviceWorker.ready;
   });
@@ -44,5 +44,5 @@ test('returning to the foreground asks the browser for a new service worker', as
     .toBeGreaterThan(0);
 
   // Still the same app, nothing reloaded away from it.
-  await expect(page.getByRole('heading', { level: 1, name: 'Grajek' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Na czym grasz?' })).toBeVisible();
 });

@@ -6,7 +6,7 @@ test('a practice session logged offline in 3 taps survives an offline reload', a
   await page.getByLabel('Jak masz na imię? Może być pseudonim.').fill('Ola');
   await page.getByRole('radio', { name: 'Gitara' }).click();
   await page.getByRole('button', { name: 'Gotowe' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Cześć, Ola!' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Dziennik' })).toBeVisible();
 
   // Wait until the service worker is active, then make sure it controls this page.
   await page.evaluate(async () => {
@@ -34,7 +34,7 @@ test('a practice session logged offline in 3 taps survives an offline reload', a
   await expect(today).toHaveAccessibleName(/: Dzień z muzyką \(dziś\)$/);
 
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1, name: 'Cześć, Ola!' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Dziennik' })).toBeVisible();
   await expect(today).toHaveAccessibleName(/: Dzień z muzyką \(dziś\)$/);
   await expect(week.getByRole('listitem', { name: /Dzień z muzyką/ })).toHaveCount(1);
 });
