@@ -17,15 +17,15 @@
   --color-poster-highlight: var(--poster-highlight);
 }
 
-html { font-size: 18px; }
+html { font-size: 18px; background-color: var(--poster-paper); }
 html:has(.poster-app) { font-size: 16px; }
 html, body, #root { height: 100%; }
 
 body {
   margin: 0;
   overflow: hidden;
-  background-color: var(--color-brand);
-  color: #fff;
+  background-color: var(--poster-paper);
+  color: var(--poster-ink);
   font-family: var(--font-sans);
   -webkit-text-size-adjust: 100%;
 }
