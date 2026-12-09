@@ -35,7 +35,7 @@ Grajek becomes an app that maximizes the joy of playing an instrument: playing a
 | S-03 | zagraj-odpowiedz | A player can play the "play an answer" game: the app plays a short phrase and the player answers in their own way, with no right or wrong answer. | S-02 | FR-011, US-02 | done |
 | S-04 | migawka-po-graniu | Right after a session a player gets a snapshot computed by rules on the phone: minutes played, tempo, notes and scale used (for one-note-at-a-time... | S-01 | FR-006, US-05, ADR 0003, ADR 0005 | done |
 | S-05 | raport-tygodniowy | Once a week a player gets a short progress report built from their snapshots, clearly marked as written by a program, without any language model... | S-04 | FR-006, US-06, ADR 0005 | done |
-| S-06 | dograj-sie-do-podkladu | A player records their own track to the backing track and listens to the whole, for any instrument, with the recording kept on the phone. | S-01 | FR-004, US-03, ADR 0006 | proposed |
+| S-06 | dograj-sie-do-podkladu | A player records their own track to the backing track and listens to the whole, for any instrument, with the recording kept on the phone. | S-01 | FR-004, US-03, ADR 0006 | done |
 | S-07 | dograj-sie-do-cudzego-nagrania | A player can load a track recorded by a friend or a teacher, record their own track to it and listen to the whole | S-06 | FR-004, US-03, ADR 0006 | proposed |
 | S-08 | razem-w-jednym-pokoju | Several players in one room can start together and follow the same tempo and chords on their own phones | S-01 | FR-005, US-04, ADR 0006 | done |
 | S-09 | sprawdz-melodie | A player who wants to play a specific melody can check their playing against its notes | S-01 | FR-007, ADR 0003 | proposed |
@@ -164,7 +164,7 @@ Grajek becomes an app that maximizes the joy of playing an instrument: playing a
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Recording while the backing track plays can pick up the backing track from the speaker and overlap it (test T1).
-- **Status:** proposed
+- **Status:** done
 
 ### S-07: Dograj się do nagrania kolegi lub nauczyciela (stage 1)
 - **Outcome:** A player can load a track recorded by a friend or a teacher, record their own track to it and listen to the whole; the track is handed over by hand and no recording is sent to a server.
@@ -412,5 +412,6 @@ New, across slices:
 - S-03 zagraj-odpowiedz — archived 2026-12-08 (context/archive/2026-12-08-zagraj-odpowiedz/)
 - S-04 migawka-po-graniu — archived 2026-12-08 (context/archive/2026-12-07-migawka-po-graniu/)
 - S-05 raport-tygodniowy — archived 2026-12-08 (context/archive/2026-12-08-raport-tygodniowy/)
+- S-06 dograj-sie-do-podkladu — archived 2026-12-08 (context/archive/2026-12-08-dograj-sie-do-podkladu/)
 - S-08 razem-w-jednym-pokoju — archived 2026-12-08 (context/archive/2026-12-07-razem-w-jednym-pokoju/)
 

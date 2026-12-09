@@ -49,6 +49,7 @@ import { orderInstruments, type InstrumentChoice } from './instruments.ts';
 import { keyName, BPM_STEP, MAX_BPM, MAX_KEY, MIN_BPM, MIN_KEY } from './music/theory.ts';
 import { DEFAULT_PIECE, STYLES } from './repertoire/index.ts';
 import { startGraj, type GrajSession, type GrajState } from './session.ts';
+import { Stepper } from './Stepper.tsx';
 
 interface GrajScreenProps {
   onBack: () => void;
@@ -61,45 +62,6 @@ const bigButton =
   'min-h-14 rounded-2xl border-2 border-white/40 bg-white/10 px-5 text-xl font-semibold disabled:opacity-40';
 const primaryButton =
   'min-h-14 rounded-2xl bg-amber-300 px-6 text-2xl font-extrabold text-blue-950 disabled:opacity-40';
-const stepperButton =
-  'min-h-14 min-w-14 rounded-2xl border-2 border-white/40 bg-white/10 text-3xl font-extrabold disabled:opacity-40';
-
-function Stepper({
-  label,
-  value,
-  downLabel,
-  upLabel,
-  onDown,
-  onUp,
-  downDisabled,
-  upDisabled,
-}: {
-  label: string;
-  value: string;
-  downLabel: string;
-  upLabel: string;
-  onDown: () => void;
-  onUp: () => void;
-  downDisabled: boolean;
-  upDisabled: boolean;
-}) {
-  return (
-    <div role="group" aria-label={label} className="flex w-full items-center justify-between gap-3">
-      <button type="button" aria-label={downLabel} onClick={onDown} disabled={downDisabled} className={stepperButton}>
-        −
-      </button>
-      <div className="flex flex-col">
-        <span className="text-lg font-semibold">{label}</span>
-        <span data-testid={`${label}-value`} className="text-2xl font-extrabold">
-          {value}
-        </span>
-      </div>
-      <button type="button" aria-label={upLabel} onClick={onUp} disabled={upDisabled} className={stepperButton}>
-        +
-      </button>
-    </div>
-  );
-}
 
 function HintPanel({ hint, instrument }: { hint: ChordHint | null; instrument: string }) {
   if (!hint) return null;

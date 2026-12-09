@@ -88,7 +88,7 @@ test('the backing is playing within 12 s of page load under 4x CPU throttling, a
   const loadedAt = Date.now();
   await page.goto('./');
   await expect(page.getByRole('button', { name: /^Graj/ })).toBeEnabled();
-  await expect(page.getByRole('button', { name: /Dograj się/ })).toBeDisabled();
+  await expect(page.getByRole('button', { name: /Dograj się/ })).toBeEnabled();
   await expect(page.getByRole('button', { name: /Razem/ })).toBeEnabled();
   await expect(page.getByRole('link', { name: 'Dziennik ćwiczeń' })).toBeVisible();
 

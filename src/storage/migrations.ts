@@ -56,4 +56,14 @@ export const migrations: readonly Migration[] = [
     const sessions = db.createObjectStore('playSessions', { keyPath: 'id' });
     sessions.createIndex('byDay', 'day', { unique: false });
   },
+  // v7 "takes" (S-06 Dograj sie): `takes` holds one metadata row per recorded
+  // take (keyPath `id`, `byCreated` indexes `createdAt`); `takeAudio` holds the
+  // 16-bit PCM of the player's layer under the take id (out-of-line key), so
+  // listing takes never loads audio. Additive only: a rolled-back build opens
+  // the v7 database and ignores both stores.
+  (db) => {
+    const takes = db.createObjectStore('takes', { keyPath: 'id' });
+    takes.createIndex('byCreated', 'createdAt', { unique: false });
+    db.createObjectStore('takeAudio');
+  },
 ];

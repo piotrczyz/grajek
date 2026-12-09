@@ -7,10 +7,13 @@ only server part is an anonymous registry for push notifications (see
 [Notifications backend](#notifications-backend)).
 
 This repository currently holds the app skeleton: a Polish start screen
-(`src/start/`: Graj, Razem and Dograj się, the last one shown as "wkrótce", plus a link
+(`src/start/`: Graj, Dograj się and Razem, plus a link
 to the practice log), Graj (`src/graj/`: a backing track the app generates from chords
 with Web Audio, no files and no network, with style, tempo and key controls and the
-microphone minutes counter running alongside), Razem (`src/together/`, see
+microphone minutes counter running alongside), Dograj się (`src/dograj/`: pick an instrument and
+the backing settings, record your own track over the backing with a one-bar count-in, and
+listen to the whole; takes are stored only on the phone, in IndexedDB, and their minutes count
+like Graj minutes), Razem (`src/together/`, see
 [Together](#together-razem)), the practice log behind `#dziennik`, the
 on-device storage contract (`src/storage/`), the offline-capable static build and
 anonymous push registration with a test notification (`src/push/`, `functions/`).

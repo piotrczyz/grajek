@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { App } from '../App.tsx';
+import { DograjScreen } from '../dograj/DograjScreen.tsx';
 import { GrajScreen } from '../graj/GrajScreen.tsx';
 import type { PracticeStore } from '../practice/index.ts';
 import { UpdateBanner } from '../pwa/index.ts';
@@ -11,7 +12,7 @@ interface StartShellProps {
   practiceStore: PracticeStore;
 }
 
-/** The app shell: start screen, Graj, Together or the practice log, chosen by the URL hash (Back and reload keep working). */
+/** The app shell: start screen, Graj, Dograj się, Together or the practice log, chosen by the URL hash (Back and reload keep working). */
 export function StartShell({ practiceStore }: StartShellProps) {
   // The hash is the state: a new room link while Together is open reaches the screen too.
   const [hash, setHash] = useState(() => window.location.hash);
@@ -45,6 +46,10 @@ export function StartShell({ practiceStore }: StartShellProps) {
         {route === 'graj' ? (
           <div className="m-auto flex w-full flex-col items-center">
             <GrajScreen onBack={() => navigate('start')} />
+          </div>
+        ) : route === 'dograj' ? (
+          <div className="m-auto flex w-full flex-col items-center">
+            <DograjScreen onBack={() => navigate('start')} />
           </div>
         ) : route === 'razem' ? (
           <div className="m-auto flex w-full flex-col items-center">
