@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { weekDays, type Practice, type PracticeStore } from '../practice/index.ts';
 import { hasUnsavedWork } from '../pwa/index.ts';
@@ -76,7 +76,8 @@ describe('WeeklyGoalCard', () => {
 
     fireEvent.click(saveButton());
     expect(await screen.findByRole('status')).toHaveTextContent('0 z 4 dni');
-    expect(hasUnsavedWork()).toBe(false);
+    // The chooser's blocker is released by a passive effect cleanup, which may land just after the status.
+    await waitFor(() => expect(hasUnsavedWork()).toBe(false));
   });
 
   it('shows "3 z 4 dni" with 3 music days', async () => {
