@@ -30,6 +30,11 @@ since last time and one suggestion, stored as numbers in the session record; whe
 recognition is not sure enough it says so. Its thresholds are guesses in
 `src/snapshot/recognition.ts` until test T2.
 
+The start screen also shows a weekly report (`src/weekly-report/`), built by rules from the
+stored sessions of the Monday-to-Sunday week before and set against the week before that:
+minutes and days, tempo, instruments, notes, what changed and one suggestion; after a week
+without playing, one neutral sentence. Nothing is stored for it and nothing leaves the phone.
+
 ## Together (Razem)
 
 Several players in one room play to the same backing track on their own phones: the
