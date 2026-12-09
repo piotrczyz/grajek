@@ -1,9 +1,8 @@
 import type { ChangeEvent } from 'react';
-import { Button, Notice, ScreenHeader } from '../atlas/index.ts';
+import { Button, InstrumentPicker, Notice, ScreenHeader } from '../atlas/index.ts';
 import type { InstrumentChoice } from '../graj/instruments.ts';
 import { BaseChoice } from './atlas/BaseChoice.tsx';
 import { CountIn } from './atlas/CountIn.tsx';
-import { InstrumentPick } from './atlas/InstrumentPick.tsx';
 import { RecordSetup, type Setup } from './atlas/RecordSetup.tsx';
 import { Recording } from './atlas/Recording.tsx';
 import { ShareControl, type ShareState } from './atlas/ShareControl.tsx';
@@ -12,6 +11,7 @@ import { TakeView } from './atlas/TakeView.tsx';
 import { TrackImport } from './atlas/TrackImport.tsx';
 import {
   BACK,
+  CHOOSE_INSTRUMENT,
   COUNT_IN,
   HEADPHONES_TIP,
   micFailedMessage,
@@ -78,7 +78,24 @@ export function DograjScreenAtlas(props: DograjScreenAtlasProps) {
   const { instrument, view, running, finished, baseKind, baseTitle } = props;
 
   if (!instrument) {
-    return <InstrumentPick instruments={props.instruments} onPick={props.onPickInstrument} onBack={props.onBack} />;
+    return (
+      <section aria-labelledby="dograj-title">
+        <InstrumentPicker
+          titleId="dograj-title"
+          title={TITLE}
+          lead={CHOOSE_INSTRUMENT}
+          choices={props.instruments}
+          onChoose={(label) => {
+            const choice = props.instruments.find((item) => item.label === label);
+            if (choice) props.onPickInstrument(choice);
+          }}
+        >
+          <Button variant="outline" onClick={props.onBack}>
+            {BACK}
+          </Button>
+        </InstrumentPicker>
+      </section>
+    );
   }
 
   const showControls = !finished && !running;
