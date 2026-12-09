@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useDesign } from '../design-choice/index.ts';
 import { createIndexedDbProfileStore, type ProfileStore } from '../profile/index.ts';
 import {
   HEARD,
@@ -50,6 +51,7 @@ import { orderInstruments, type InstrumentChoice } from './instruments.ts';
 import { keyName, BPM_STEP, MAX_BPM, MAX_KEY, MIN_BPM, MIN_KEY } from './music/theory.ts';
 import { DEFAULT_PIECE, STYLES } from './repertoire/index.ts';
 import { startGraj, type GrajSession, type GrajState } from './session.ts';
+import { GrajAtlasView } from './GrajScreen.atlas.tsx';
 import { Stepper } from './Stepper.tsx';
 
 interface GrajScreenProps {
@@ -112,6 +114,7 @@ function HintPanel({ hint, instrument }: { hint: ChordHint | null; instrument: s
 
 /** Graj: choose an instrument, then play with the generated backing track while minutes are counted. */
 export function GrajScreen({ onBack, onCheckMelody, profileStore: injectedProfile, store, start = startGraj }: GrajScreenProps) {
+  const design = useDesign();
   const [profileStore] = useState(() => injectedProfile ?? createIndexedDbProfileStore());
   const [profileInstruments, setProfileInstruments] = useState<string[]>([]);
   const [session, setSession] = useState<GrajSession | null>(null);
@@ -168,6 +171,21 @@ export function GrajScreen({ onBack, onCheckMelody, profileStore: injectedProfil
     setSession(null);
     setView(null);
   };
+
+  if (design === 'atlas') {
+    return (
+      <GrajAtlasView
+        choices={orderInstruments(profileInstruments)}
+        session={session}
+        view={view}
+        instrument={instrument}
+        onChoose={onChoose}
+        onCheckMelody={onCheckMelody}
+        onBack={onBack}
+        onReset={reset}
+      />
+    );
+  }
 
   if (!session || !view) {
     return (

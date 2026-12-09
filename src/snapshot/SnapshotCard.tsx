@@ -1,7 +1,9 @@
 import { useEffect } from 'react';
+import { useDesign } from '../design-choice/index.ts';
 import { pitchClassName } from '../graj/music/theory.ts';
 import { LABEL_NOTES, snapshotRows } from './copy.ts';
 import { keepScreenOn } from './keepScreenOn.ts';
+import { SnapshotAtlasView } from './SnapshotCard.atlas.tsx';
 import type { Snapshot } from './types.ts';
 
 interface SnapshotCardProps {
@@ -11,8 +13,10 @@ interface SnapshotCardProps {
 
 /** A summary built from this session's measurements. */
 export function SnapshotCard({ snapshot, playedMs }: SnapshotCardProps) {
+  const design = useDesign();
   useEffect(() => keepScreenOn(), []);
   const { title, programNote, rows, suggestion } = snapshotRows(snapshot, playedMs);
+  if (design === 'atlas') return <SnapshotAtlasView rows={{ title, programNote, rows, suggestion }} />;
   const notes = snapshot.notes.status === 'described' ? snapshot.notes.pitchClasses.slice(0, 5) : [];
 
   return (
