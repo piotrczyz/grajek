@@ -116,6 +116,52 @@ describe('live controls', () => {
   });
 });
 
+describe('answer game turns', () => {
+  it('reports turns on change only and passes setGame to the sequencer', () => {
+    const { engine, run } = harness();
+    const turns: unknown[] = [];
+    engine.onTurn((turn) => turns.push(turn));
+    engine.start();
+    run(500);
+    // Game off: only the value given on subscribe once started would appear; nothing changes.
+    expect(turns.filter((turn) => turn !== null)).toEqual([]);
+    engine.setGame(true);
+    run(9000);
+    const seen = turns.filter((turn) => turn !== null);
+    expect(seen.slice(0, 4)).toEqual(['call', 'answer', 'call', 'answer']);
+    engine.setGame(false);
+    run(4000);
+    expect(turns[turns.length - 1]).toBeNull();
+  });
+
+  it('reports the turn again after the game is toggled off and on within one bar', () => {
+    const { engine, run } = harness();
+    const turns: unknown[] = [];
+    engine.onTurn((turn) => turns.push(turn));
+    engine.start();
+    engine.setGame(true);
+    // Advance until the answer bar has been scheduled.
+    for (let i = 0; i < 40 && turns[turns.length - 1] !== 'answer'; i++) run(250);
+    expect(turns[turns.length - 1]).toBe('answer');
+    // Inside that bar, toggling off and on is adopted only at the next bar line.
+    const before = turns.length;
+    engine.setGame(false);
+    engine.setGame(true);
+    run(400);
+    expect(turns.slice(before)).toContain('answer');
+  });
+
+  it('delivers the current turn to a late subscriber once started', () => {
+    const { engine, run } = harness();
+    engine.start();
+    engine.setGame(true);
+    run(300);
+    const cb = vi.fn();
+    engine.onTurn(cb);
+    expect(cb).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('chord callback and stop', () => {
   it('reports the chord following the progression', () => {
     const { engine, run } = harness();

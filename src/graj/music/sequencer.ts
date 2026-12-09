@@ -6,9 +6,10 @@
  */
 import { DEFAULT_PIECE, STEPS_PER_BEAT, findStyle } from '../repertoire/index.ts';
 import type { ChordQuality, Piece, Style } from '../repertoire/index.ts';
+import { phraseForBar } from '../answer/phrase.ts';
 import { bassNote, chordName, clampKey, clampTempo, voiceChord } from './theory.ts';
 
-export type Voice = 'pad' | 'bass' | 'comp' | 'kick' | 'hat';
+export type Voice = 'pad' | 'bass' | 'comp' | 'kick' | 'hat' | 'lead';
 
 export interface NoteEvent {
   voice: Voice;
@@ -32,6 +33,8 @@ export interface ChordInfo {
   degree: number;
   quality: ChordQuality;
   name: string;
+  /** The sounding key (0-11 semitones above C) the chord was built with. */
+  key: number;
 }
 
 export function stepsPerBar(piece: Piece): number {
@@ -76,6 +79,7 @@ export function chordAt(config: SequenceConfig, step: number): ChordInfo {
     degree: chord.degree,
     quality: chord.quality,
     name: chordName(chord.degree, chord.quality, config.key),
+    key: config.key,
   };
 }
 
@@ -170,6 +174,8 @@ export interface StepResult {
   barStart: boolean;
   settings: Settings;
   stepBeats: number;
+  /** Answer game: who is on turn in this bar; null when the game is off. */
+  turn: 'call' | 'answer' | null;
 }
 
 export interface Sequencer {
@@ -181,16 +187,27 @@ export interface Sequencer {
   setTempo(bpm: number): void;
   /** Applies from the next bar line. */
   setKey(key: number): void;
+  /** Applies from the next bar line. */
+  setGame(on: boolean): void;
   /** What will apply once the pending changes are adopted. */
   pending(): Settings;
   /** Continues from this step (callers pass bar lines, so `barStart` stays right). */
   seek(step: number): void;
 }
 
-export function createSequencer(initial: Settings, piece: Piece = DEFAULT_PIECE, startStep = 0): Sequencer {
+export function createSequencer(
+  initial: Settings,
+  piece: Piece = DEFAULT_PIECE,
+  random: () => number = Math.random,
+  startStep = 0,
+): Sequencer {
   let active: Settings = { styleId: findStyle(initial.styleId).id, bpm: clampTempo(initial.bpm), key: clampKey(initial.key) };
   let wanted: Settings = { ...active };
   let step = startStep;
+  let wantGame = false;
+  let turn: 'call' | 'answer' | null = null;
+  let phrase: Map<number, NoteEvent[]> | null = null;
+  let lastPhrase: Map<number, NoteEvent[]> | null = null;
 
   return {
     next() {
@@ -201,9 +218,26 @@ export function createSequencer(initial: Settings, piece: Piece = DEFAULT_PIECE,
         bpm: wanted.bpm,
       };
       const config: SequenceConfig = { piece, style: findStyle(active.styleId), key: active.key };
+      const stepInBar = step % stepsPerBar(piece);
+      if (barStart) {
+        if (!wantGame) {
+          turn = null;
+          phrase = null;
+        } else if (turn === 'call') {
+          turn = 'answer';
+          phrase = null;
+        } else {
+          turn = 'call';
+          phrase = phraseForBar(config, step, random, lastPhrase);
+          lastPhrase = phrase;
+        }
+      }
+      const events = stepEvents(config, step);
+      if (phrase) events.push(...(phrase.get(stepInBar) ?? []));
       const result: StepResult = {
         step,
-        events: stepEvents(config, step),
+        events,
+        turn,
         chord: chordAt(config, step),
         barStart,
         settings: { ...active },
@@ -220,6 +254,9 @@ export function createSequencer(initial: Settings, piece: Piece = DEFAULT_PIECE,
     },
     setKey(key) {
       wanted = { ...wanted, key: clampKey(key) };
+    },
+    setGame(on) {
+      wantGame = on;
     },
     pending: () => ({ ...wanted }),
     seek(to) {
