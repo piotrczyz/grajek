@@ -54,7 +54,7 @@ import { Stepper } from './Stepper.tsx';
 
 interface GrajScreenProps {
   onBack: () => void;
-  /** Opens the melody check; the button is shown on the instrument picker only when given. */
+  /** Opens the melody check; the button is shown on the instrument picker and while playing. */
   onCheckMelody?: () => void;
   profileStore?: ProfileStore;
   store?: PlaySessionStore;
@@ -62,14 +62,14 @@ interface GrajScreenProps {
 }
 
 const bigButton =
-  'min-h-14 rounded-2xl border-2 border-white/40 bg-white/10 px-5 text-xl font-semibold disabled:opacity-40';
+  'min-h-14 rounded-2xl border-2 border-poster-line bg-poster-surface px-5 text-xl font-semibold disabled:opacity-40';
 const primaryButton =
-  'min-h-14 rounded-2xl bg-amber-300 px-6 text-2xl font-extrabold text-blue-950 disabled:opacity-40';
+  'poster-action';
 
 function HintPanel({ hint, instrument }: { hint: ChordHint | null; instrument: string }) {
   if (!hint) return null;
   return (
-    <section aria-labelledby="hint-title" className="flex w-full flex-col gap-2 rounded-2xl border-2 border-white/40 p-3">
+    <section aria-labelledby="hint-title" className="poster-panel flex w-full flex-col gap-2 text-left">
       <h2 id="hint-title" className="text-lg font-extrabold">
         {HINT_HEADING}
       </h2>
@@ -81,7 +81,7 @@ function HintPanel({ hint, instrument }: { hint: ChordHint | null; instrument: s
             <span className="text-base font-semibold">{HINT_TONES_LABEL}</span>
             <ul data-testid="hint-tones" className="flex flex-wrap gap-2">
               {hint.tones.map((note) => (
-                <li key={note} className="min-w-12 rounded-xl bg-amber-300 px-3 py-1 text-center text-2xl font-extrabold text-blue-950">
+                <li key={note} className="min-w-12 rounded-xl bg-poster-yellow px-3 py-1 text-center text-xl font-extrabold text-poster-on-paper">
                   {note}
                 </li>
               ))}
@@ -91,7 +91,7 @@ function HintPanel({ hint, instrument }: { hint: ChordHint | null; instrument: s
             <span className="text-base font-semibold">{HINT_EXTRAS_LABEL}</span>
             <ul data-testid="hint-extras" className="flex flex-wrap gap-2">
               {hint.extras.map((note) => (
-                <li key={note} className="min-w-12 rounded-xl border-2 border-dashed border-amber-300 px-3 py-1 text-center text-2xl font-bold">
+                <li key={note} className="min-w-12 rounded-xl border-2 border-dashed border-poster-highlight px-3 py-1 text-center text-2xl font-bold">
                   {note}
                 </li>
               ))}
@@ -118,6 +118,8 @@ export function GrajScreen({ onBack, onCheckMelody, profileStore: injectedProfil
   const [view, setView] = useState<GrajState | null>(null);
   const [instrument, setInstrument] = useState('');
   const sessionRef = useRef<GrajSession | null>(null);
+  const screenRef = useRef<HTMLElement>(null);
+  const ended = view?.phase === 'ended';
 
   useUnsavedWork(view?.phase === 'playing');
 
@@ -146,6 +148,10 @@ export function GrajScreen({ onBack, onCheckMelody, profileStore: injectedProfil
     },
     [],
   );
+
+  useEffect(() => {
+    if (ended) screenRef.current?.scrollIntoView?.({ block: 'start' });
+  }, [ended]);
 
   const onChoose = (choice: InstrumentChoice) => {
     // Called inside the tap: the audio contexts need the gesture (iOS).
@@ -176,7 +182,7 @@ export function GrajScreen({ onBack, onCheckMelody, profileStore: injectedProfil
               key={choice.label}
               type="button"
               onClick={() => onChoose(choice)}
-              className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl bg-amber-300 px-3 text-xl font-extrabold text-blue-950"
+              className="flex min-h-24 flex-col items-center justify-center gap-1 rounded-2xl bg-poster-yellow px-3 text-xl font-extrabold text-poster-on-paper"
             >
               <span aria-hidden="true" className="text-4xl">
                 {choice.icon}
@@ -197,48 +203,43 @@ export function GrajScreen({ onBack, onCheckMelody, profileStore: injectedProfil
     );
   }
 
-  const ended = view.phase === 'ended';
   const { settings } = view;
   const micOff = view.mic === 'denied' || view.mic === 'unavailable' || view.mic === 'failed';
 
   return (
     <section
-      aria-labelledby="graj-title"
-      className={`flex w-full ${ended ? 'max-w-md' : 'max-w-sm'} flex-col items-center gap-4`}
+      ref={screenRef}
+      aria-labelledby={ended && view.snapshot ? undefined : 'graj-title'}
+      className={`flex w-full ${ended ? 'max-w-md graj-ended' : 'max-w-sm graj-playing'} flex-col items-center gap-4`}
     >
-      <h1 id="graj-title" className="text-2xl font-extrabold">
-        {TITLE}: {DEFAULT_PIECE.title}
-      </h1>
-      <p className="text-lg">{DEFAULT_PIECE.origin}</p>
+      {(!ended || !view.snapshot) && (
+        <header className="poster-screen-header">
+          <button type="button" className="poster-back" aria-label={BACK} onClick={() => { reset(); onBack(); }}>←</button>
+          <div>
+            <h1 id="graj-title" className="text-3xl">{TITLE}</h1>
+            <p className="text-sm text-poster-muted">{DEFAULT_PIECE.title} · {DEFAULT_PIECE.origin}</p>
+          </div>
+        </header>
+      )}
 
       {!ended && (
         <>
-          <div className="flex flex-col items-center">
-            <span className="text-lg font-semibold">{CHORD_LABEL}</span>
+          <div role="status" className="graj-listening">
+            {view.mic === 'pending' && <p className="text-sm">{OPENING_MIC}</p>}
+            {view.mic === 'listening' && (
+              <>
+                <p className="font-bold">{view.heard ? HEARD : WAITING}</p>
+                <p className="text-sm">{liveTimes(view.playedMs, view.elapsedMs)}</p>
+              </>
+            )}
+            {micOff && <p className="text-sm">{micOffMessage(view.mic as 'denied' | 'unavailable' | 'failed')}</p>}
+          </div>
+          <div className="graj-chord">
+            <span className="font-semibold">{CHORD_LABEL}</span>
             <span data-testid="chord" className="text-7xl font-extrabold">
               {view.chord ?? '…'}
             </span>
-          </div>
-
-          <div className="flex w-full flex-col items-center gap-2">
-            <button
-              type="button"
-              aria-pressed={view.game.on}
-              onClick={() => session.setGame(!view.game.on)}
-              className={`min-h-14 w-full rounded-2xl border-2 px-4 text-xl font-semibold ${
-                view.game.on ? 'border-amber-300 bg-amber-300 text-blue-950' : 'border-white/40 bg-white/10'
-              }`}
-            >
-              {view.game.on ? GAME_STOP : GAME_START}
-            </button>
-            {view.game.on && (
-              <>
-                <p role="status" data-testid="answer-turn" className="text-center text-3xl font-extrabold">
-                  {view.game.turn === 'answer' ? GAME_YOUR_TURN : GAME_LISTEN}
-                </p>
-                <p className="text-base">{GAME_NO_WRONG}</p>
-              </>
-            )}
+            {view.nextChord && <span className="graj-next">potem {view.nextChord}</span>}
           </div>
 
           <HintPanel hint={view.hint} instrument={instrument} />
@@ -254,7 +255,7 @@ export function GrajScreen({ onBack, onCheckMelody, profileStore: injectedProfil
                   aria-checked={selected}
                   onClick={() => session.setStyle(style.id)}
                   className={`min-h-14 rounded-2xl border-2 px-2 text-xl font-semibold ${
-                    selected ? 'border-amber-300 bg-amber-300 text-blue-950' : 'border-white/40 bg-white/10'
+                    selected ? 'border-poster-highlight bg-poster-yellow text-poster-on-paper' : 'border-poster-line bg-poster-surface'
                   }`}
                 >
                   {style.label}
@@ -263,41 +264,48 @@ export function GrajScreen({ onBack, onCheckMelody, profileStore: injectedProfil
             })}
           </div>
 
-          <Stepper
-            label={TEMPO_LABEL}
-            value={tempoLabel(settings.bpm)}
-            downLabel={SLOWER}
-            upLabel={FASTER}
-            onDown={() => session.setTempo(settings.bpm - BPM_STEP)}
-            onUp={() => session.setTempo(settings.bpm + BPM_STEP)}
-            downDisabled={settings.bpm <= MIN_BPM}
-            upDisabled={settings.bpm >= MAX_BPM}
-          />
-          <Stepper
-            label={KEY_LABEL}
-            value={keyName(settings.key)}
-            downLabel={KEY_DOWN}
-            upLabel={KEY_UP}
-            onDown={() => session.setKey(settings.key - 1)}
-            onUp={() => session.setKey(settings.key + 1)}
-            downDisabled={settings.key <= MIN_KEY}
-            upDisabled={settings.key >= MAX_KEY}
-          />
-
-          <div role="status" className="flex flex-col items-center gap-1">
-            {view.mic === 'pending' && <p className="text-xl">{OPENING_MIC}</p>}
-            {view.mic === 'listening' && (
-              <>
-                <p className="text-2xl font-extrabold">{view.heard ? HEARD : WAITING}</p>
-                <p className="text-xl">{liveTimes(view.playedMs, view.elapsedMs)}</p>
-              </>
-            )}
-            {micOff && <p className="text-xl">{micOffMessage(view.mic as 'denied' | 'unavailable' | 'failed')}</p>}
+          <div className="graj-settings">
+            <Stepper
+              label={TEMPO_LABEL}
+              value={tempoLabel(settings.bpm)}
+              downLabel={SLOWER}
+              upLabel={FASTER}
+              onDown={() => session.setTempo(settings.bpm - BPM_STEP)}
+              onUp={() => session.setTempo(settings.bpm + BPM_STEP)}
+              downDisabled={settings.bpm <= MIN_BPM}
+              upDisabled={settings.bpm >= MAX_BPM}
+            />
+            <Stepper
+              label={KEY_LABEL}
+              value={keyName(settings.key)}
+              downLabel={KEY_DOWN}
+              upLabel={KEY_UP}
+              onDown={() => session.setKey(settings.key - 1)}
+              onUp={() => session.setKey(settings.key + 1)}
+              downDisabled={settings.key <= MIN_KEY}
+              upDisabled={settings.key >= MAX_KEY}
+            />
           </div>
 
-          <button type="button" onClick={() => session.stop()} className={primaryButton}>
-            {STOP_LABEL}
-          </button>
+          <div className="graj-actions">
+            <button type="button" aria-pressed={view.game.on} onClick={() => session.setGame(!view.game.on)}>
+              {view.game.on ? GAME_STOP : GAME_START}
+            </button>
+            <button type="button" onClick={() => session.stop()}>
+              {STOP_LABEL}
+            </button>
+          </div>
+          {view.game.on && (
+            <>
+              <p role="status" data-testid="answer-turn" className="text-center text-3xl font-extrabold">
+                {view.game.turn === 'answer' ? GAME_YOUR_TURN : GAME_LISTEN}
+              </p>
+              <p className="text-base">{GAME_NO_WRONG}</p>
+            </>
+          )}
+          {onCheckMelody && (
+            <button type="button" onClick={onCheckMelody} className="graj-melody-link">{CHECK_MELODY}</button>
+          )}
         </>
       )}
 
@@ -322,23 +330,10 @@ export function GrajScreen({ onBack, onCheckMelody, profileStore: injectedProfil
           <button type="button" onClick={reset} className={primaryButton}>
             {AGAIN}
           </button>
-          <button type="button" onClick={onBack} className={bigButton}>
-            {BACK}
-          </button>
+          {view.snapshot && (
+            <button type="button" onClick={onBack} className={bigButton}>{BACK}</button>
+          )}
         </>
-      )}
-
-      {!ended && (
-        <button
-          type="button"
-          onClick={() => {
-            reset();
-            onBack();
-          }}
-          className={bigButton}
-        >
-          {BACK}
-        </button>
       )}
     </section>
   );

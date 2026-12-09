@@ -54,13 +54,12 @@ describe('SnapshotCard', () => {
     expect(within(card).queryByText('Skala')).not.toBeInTheDocument();
   });
 
-  it('is big, high-contrast and uncoloured: values 30 px, labels 20 px, white on the screen background', () => {
+  it('places each label with its value in the summary', () => {
     const card = renderCard(snapshot());
-    for (const dd of card.querySelectorAll('dd')) expect(dd.className).toContain('text-3xl');
-    for (const dt of card.querySelectorAll('dt')) expect(dt.className).toContain('text-xl');
-    expect(card.className).toContain('text-white');
-    expect(card.className).not.toMatch(/(red|green|blue|amber|yellow|orange|rose|emerald)-\d/);
-    expect(card.innerHTML).not.toMatch(/(red|green|amber|yellow|orange|rose|emerald)-\d/);
+    const playingTime = within(card).getByText('Zagrane');
+    expect(playingTime.tagName).toBe('DT');
+    expect(playingTime.nextElementSibling?.tagName).toBe('DD');
+    expect(playingTime.nextElementSibling).toHaveTextContent('4 minuty');
   });
 
   it('requests the screen wake lock while shown and releases it on unmount', async () => {

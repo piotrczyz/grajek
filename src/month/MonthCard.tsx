@@ -31,11 +31,11 @@ interface MonthCardProps {
 }
 
 /** Music days are filled amber with a note; empty days stay neutral, never red (as in WeekView). */
-const MUSIC_DAY_CLASS = 'bg-amber-300 text-blue-950';
-const EMPTY_DAY_CLASS = 'bg-white/10 text-white';
+const MUSIC_DAY_CLASS = 'bg-poster-yellow text-poster-on-paper';
+const EMPTY_DAY_CLASS = 'bg-poster-surface text-poster-ink';
 
-const toggleButton = 'min-h-14 w-full rounded-2xl border-2 border-white/40 bg-white/10 px-6 text-2xl font-extrabold';
-const retryButton = 'min-h-14 rounded-2xl bg-amber-300 px-6 text-2xl font-extrabold text-blue-950';
+const toggleButton = 'min-h-14 w-full rounded-2xl border-2 border-poster-line bg-poster-surface px-6 text-2xl font-extrabold';
+const retryButton = 'min-h-14 rounded-2xl bg-poster-yellow px-6 text-2xl font-extrabold text-poster-on-paper';
 
 /** The current month and the lifetime total, behind one toggle; read fresh at every opening. */
 export function MonthCard({ store: injected, now: injectedNow }: MonthCardProps = {}) {
@@ -91,7 +91,7 @@ export function MonthCard({ store: injected, now: injectedNow }: MonthCardProps 
         <div id={sectionId} className="flex w-full flex-col items-center gap-4">
           {state.kind === 'failed' && (
             <>
-              <p role="alert" className="text-xl font-semibold text-amber-300">
+              <p role="alert" className="text-xl font-semibold text-poster-ink">
                 {RETRY_MESSAGE}
               </p>
               <button type="button" onClick={retry} className={retryButton}>
@@ -124,7 +124,7 @@ function MonthView({ at, musicDays, lifetime }: MonthViewProps) {
       <h2 className="text-2xl font-bold">{`${MONTH_NAMES[at.getMonth()]} ${at.getFullYear()}`}</h2>
       <p className="text-xl font-semibold">{monthCounter(count)}</p>
       <div className="flex w-full flex-col gap-1">
-        <div aria-hidden="true" className="grid grid-cols-7 gap-1 text-sm font-semibold text-white/70">
+        <div aria-hidden="true" className="grid grid-cols-7 gap-1 text-sm font-semibold text-poster-muted">
           {WEEKDAY_LABELS.map(({ short }) => (
             <span key={short}>{short}</span>
           ))}
@@ -143,7 +143,7 @@ function MonthView({ at, musicDays, lifetime }: MonthViewProps) {
                 className={[
                   'flex aspect-square flex-col items-center justify-center rounded-lg text-sm leading-tight font-bold',
                   music ? MUSIC_DAY_CLASS : EMPTY_DAY_CLASS,
-                  isToday ? 'ring-4 ring-white' : '',
+                  isToday ? 'ring-4 ring-poster-highlight' : '',
                 ].join(' ')}
               >
                 <span aria-hidden="true">{index + 1}</span>

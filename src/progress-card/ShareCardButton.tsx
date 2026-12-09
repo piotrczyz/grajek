@@ -51,11 +51,11 @@ export function ShareCardButton({
         onClick={onClick}
         disabled={busy}
         aria-busy={busy}
-        className="min-h-16 w-full max-w-sm rounded-3xl border-4 border-amber-300 px-6 text-3xl font-extrabold text-amber-300 disabled:opacity-60"
+        className="min-h-16 w-full max-w-sm rounded-3xl border-4 border-poster-highlight px-6 text-3xl font-extrabold text-poster-ink disabled:opacity-60"
       >
         {SHARE_BUTTON}
       </button>
-      <p role="status" className="min-h-8 text-2xl font-bold text-amber-300">
+      <p role="status" className="min-h-8 text-2xl font-bold text-poster-ink">
         {message}
       </p>
     </>

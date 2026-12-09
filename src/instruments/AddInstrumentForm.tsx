@@ -27,7 +27,7 @@ interface AddInstrumentFormProps {
 const choiceClass = (selected: boolean) =>
   [
     'flex min-h-14 items-center justify-center gap-2 rounded-2xl border-2 px-3 py-2 text-lg font-semibold',
-    selected ? 'border-amber-300 bg-amber-300 text-blue-950' : 'border-white/40 bg-white/10 text-white',
+    selected ? 'border-poster-highlight bg-poster-yellow text-poster-on-paper' : 'border-poster-line bg-poster-surface text-poster-ink',
   ].join(' ');
 
 const sameName = (a: string, b: string) => a.trim().toLocaleLowerCase('pl') === b.trim().toLocaleLowerCase('pl');
@@ -100,13 +100,13 @@ export function AddInstrumentForm({ instruments, profileStore, onAdded, onCancel
             maxLength={NAME_MAX_LENGTH}
             autoComplete="off"
             autoFocus
-            className="min-h-14 rounded-2xl border-2 border-white/40 bg-white px-4 text-xl text-blue-950"
+            className="min-h-14 rounded-2xl border-2 border-poster-line bg-white px-4 text-xl text-poster-on-paper"
           />
         </div>
       )}
 
       {failed && (
-        <p role="alert" className="text-xl font-semibold text-amber-300">
+        <p role="alert" className="text-xl font-semibold text-poster-ink">
           {RETRY_MESSAGE}
         </p>
       )}
@@ -114,7 +114,7 @@ export function AddInstrumentForm({ instruments, profileStore, onAdded, onCancel
       <button
         type="submit"
         disabled={!valid || saving}
-        className="min-h-14 rounded-2xl bg-amber-300 px-6 text-2xl font-extrabold text-blue-950 disabled:opacity-40"
+        className="min-h-14 rounded-2xl bg-poster-yellow px-6 text-2xl font-extrabold text-poster-on-paper disabled:opacity-40"
       >
         {ADD_CONFIRM_BUTTON}
       </button>

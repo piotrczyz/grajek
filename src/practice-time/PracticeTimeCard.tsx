@@ -38,14 +38,14 @@ interface PracticeTimeCardProps {
 }
 
 const primaryButton =
-  'min-h-14 rounded-2xl bg-amber-300 px-6 text-2xl font-extrabold text-blue-950 disabled:opacity-40';
-const secondaryButton = 'min-h-14 rounded-2xl border-2 border-white/40 bg-white/10 px-6 text-xl font-semibold';
-const inputClass = 'min-h-14 w-full rounded-2xl border-2 border-white/40 bg-white px-4 text-xl text-blue-950';
+  'min-h-14 rounded-2xl bg-poster-yellow px-6 text-2xl font-extrabold text-poster-on-paper disabled:opacity-40';
+const secondaryButton = 'min-h-14 rounded-2xl border-2 border-poster-line bg-poster-surface px-6 text-xl font-semibold';
+const inputClass = 'min-h-14 w-full rounded-2xl border-2 border-poster-line bg-white px-4 text-xl text-poster-on-paper';
 
 const dayToggleClass = (pressed: boolean) =>
   [
     'min-h-14 rounded-2xl border-2 text-lg font-semibold',
-    pressed ? 'border-amber-300 bg-amber-300 text-blue-950' : 'border-white/40 bg-white/10 text-white',
+    pressed ? 'border-poster-highlight bg-poster-yellow text-poster-on-paper' : 'border-poster-line bg-poster-surface text-poster-ink',
   ].join(' ');
 
 export function PracticeTimeCard({ store: injected }: PracticeTimeCardProps = {}) {
@@ -96,7 +96,7 @@ export function PracticeTimeCard({ store: injected }: PracticeTimeCardProps = {}
 
   const today = slotFor(practiceTime, new Date());
   return (
-    <section className="flex w-full max-w-sm flex-col items-center gap-3 rounded-2xl bg-white/10 p-4">
+    <section className="flex w-full max-w-sm flex-col items-center gap-3 rounded-2xl bg-poster-surface p-4">
       <p className="text-2xl font-semibold break-words">{`${TODAY} ${today.time} · ${today.place}`}</p>
       <button type="button" onClick={edit} className={secondaryButton}>
         {CHANGE}
@@ -223,7 +223,7 @@ function PracticeTimeEditor({ store, initial, onSaved, onCancel }: PracticeTimeE
       ))}
 
       {failed && (
-        <p role="alert" className="text-xl font-semibold text-amber-300">
+        <p role="alert" className="text-xl font-semibold text-poster-ink">
           {RETRY_MESSAGE}
         </p>
       )}
@@ -250,7 +250,7 @@ function DayOverrideFields({ day, slot, onChange }: DayOverrideFieldsProps) {
   const timeId = useId();
   const placeId = useId();
   return (
-    <fieldset className="flex flex-col gap-2 rounded-2xl border-2 border-white/20 p-3">
+    <fieldset className="flex flex-col gap-2 rounded-2xl border-2 border-poster-line p-3">
       <legend className="px-1 text-lg font-semibold capitalize">{DAY_LABELS[day].full}</legend>
       <label htmlFor={timeId} className="sr-only">
         {dayTimeLabel(day)}

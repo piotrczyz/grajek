@@ -178,7 +178,7 @@ describe('chord callback and stop', () => {
     run(200);
     const cb = vi.fn();
     engine.onChord(cb);
-    expect(cb).toHaveBeenCalledWith(expect.objectContaining({ name: 'C' }));
+    expect(cb).toHaveBeenCalledWith(expect.objectContaining({ name: 'C', nextName: 'G7' }));
   });
 
   it('stop() is idempotent, clears the timer and schedules nothing afterwards', () => {

@@ -24,13 +24,13 @@ describe('WeekView', () => {
     const items = screen.getAllByRole('listitem');
 
     expect(items[0]).toHaveAccessibleName('Poniedziałek: Dzień z muzyką');
-    expect(items[0]).toHaveClass('bg-amber-300');
+    expect(items[0]).toHaveClass('bg-poster-yellow');
     expect(items[2]).toHaveAccessibleName('Środa: Dzień z muzyką (dziś)');
-    expect(items[2]).toHaveClass('bg-amber-300');
+    expect(items[2]).toHaveClass('bg-poster-yellow');
 
     for (const index of [1, 3, 4, 5, 6]) {
       const item = items[index];
-      expect(item).not.toHaveClass('bg-amber-300');
+      expect(item).not.toHaveClass('bg-poster-yellow');
       expect(item.getAttribute('aria-label')).not.toContain('Dzień z muzyką');
       expect(item.className).not.toMatch(/red/);
       expect(item.textContent).not.toContain('♪');
@@ -56,7 +56,7 @@ describe('WeekView', () => {
       ]);
       for (const button of buttons) {
         expect(button.className).not.toMatch(/red/);
-        expect(button.closest('li')).not.toHaveClass('bg-amber-300');
+        expect(button.closest('li')).not.toHaveClass('bg-poster-yellow');
       }
     });
 

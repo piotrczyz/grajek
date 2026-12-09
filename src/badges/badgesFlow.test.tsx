@@ -22,7 +22,7 @@ async function renderHome(wrap = false) {
   }
   const app = <App />;
   const view = render(wrap ? <StrictMode>{app}</StrictMode> : app);
-  await screen.findByRole('heading', { level: 1, name: 'Cześć, Ola!' });
+  await screen.findByRole('heading', { level: 1, name: 'Dziennik' });
   return view;
 }
 

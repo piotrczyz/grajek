@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 import { createIndexedDbPlaySessionStore, type PlaySessionStore } from '../played-minutes/index.ts';
+import { weekDays } from '../practice/week.ts';
+import { WeekStaff } from '../start/WeekStaff.tsx';
 import { buildWeeklyReport, reportWeeks, weekStartKey } from './buildWeeklyReport.ts';
-import { weeklyReportRows } from './copy.ts';
+import { TITLE, weeklyReportRows } from './copy.ts';
 import type { WeeklyReport } from './types.ts';
 
 interface WeeklyReportCardProps {
@@ -9,59 +11,65 @@ interface WeeklyReportCardProps {
   now?: () => Date;
 }
 
-/**
- * The weekly report under the start screen entries: what was played in the
- * Monday-to-Sunday week before this one, set against the week before that.
- * White on the dark blue of the screen, labels at 20 px and values at 24 px;
- * text only, nothing is coloured to mean something and nothing grades the
- * playing. Nothing is shown while loading, when the read fails, or when there
- * is no report. The store is read once, on mount.
- */
+type ReportState =
+  | { kind: 'loading' | 'failed' }
+  | { kind: 'ready'; report: WeeklyReport | null; days: string[]; playedDays: ReadonlySet<string> };
+
 export function WeeklyReportCard({ store: injectedStore, now: injectedNow }: WeeklyReportCardProps = {}) {
   const [store] = useState(() => injectedStore ?? createIndexedDbPlaySessionStore());
   const [now] = useState(() => injectedNow ?? (() => new Date()));
-  const [report, setReport] = useState<WeeklyReport | null>(null);
+  const [state, setState] = useState<ReportState>({ kind: 'loading' });
 
   useEffect(() => {
     let cancelled = false;
     const { week, before } = reportWeeks(now());
     Promise.all([store.weekSessions(week), store.weekSessions(before)]).then(
       ([weekSessions, beforeSessions]) => {
-        if (!cancelled) setReport(buildWeeklyReport(weekSessions, beforeSessions, weekStartKey(week)));
+        if (cancelled) return;
+        setState({
+          kind: 'ready',
+          report: buildWeeklyReport(weekSessions, beforeSessions, weekStartKey(week)),
+          days: weekDays(week),
+          playedDays: new Set(weekSessions.map((session) => session.day)),
+        });
       },
-      () => {
-        // The start screen stays as it is; no report is better than a broken one.
-      },
+      () => { if (!cancelled) setState({ kind: 'failed' }); },
     );
-    return () => {
-      cancelled = true;
-    };
+    return () => { cancelled = true; };
   }, [store, now]);
 
-  if (!report) return null;
-  const { title, dates, programNote, quiet, rows, suggestion } = weeklyReportRows(report);
-  const list = suggestion ? [...rows, { label: suggestion.label, value: suggestion.text }] : rows;
+  const report = state.kind === 'ready' && state.report ? weeklyReportRows(state.report) : null;
 
   return (
-    <section
-      role="region"
-      aria-label={title}
-      className="flex w-full flex-col gap-3 rounded-2xl border-2 border-white/40 bg-white/10 p-4 text-left text-white"
-    >
-      <h2 className="text-3xl font-extrabold">{title}</h2>
-      <p className="text-xl font-semibold">{dates}</p>
-      <p className="text-xl">{programNote}</p>
-      {quiet ? <p className="text-2xl font-bold">{quiet}</p> : null}
-      {list.length > 0 ? (
-        <dl className="flex flex-col gap-3">
-          {list.map((row) => (
-            <div key={row.label} className="flex flex-col">
-              <dt className="text-xl font-semibold">{row.label}</dt>
-              <dd className="text-2xl font-bold">{row.value}</dd>
-            </div>
-          ))}
-        </dl>
-      ) : null}
+    <section aria-labelledby="report-title" className="poster-report">
+      <header className="poster-screen-header">
+        <a href="#" className="poster-back" aria-label="Strona główna">←</a>
+        <h1 id="report-title">{TITLE}</h1>
+      </header>
+      {state.kind === 'loading' && <p role="status">Wczytuję raport…</p>}
+      {state.kind === 'failed' && <p role="alert">Nie udało się wczytać raportu tygodnia.</p>}
+      {state.kind === 'ready' && !report && <p className="poster-panel">Brak zapisanych minut do podsumowania.</p>}
+      {state.kind === 'ready' && report && (
+        <>
+          <p className="poster-program-note">{report.dates} · {report.programNote}</p>
+          {report.quiet && <p className="poster-panel">{report.quiet}</p>}
+          <dl className="poster-summary">
+            {report.rows.map((row, index) => (
+              <div key={row.label} className={index === 0 ? 'poster-panel poster-summary-feature' : 'poster-panel'}>
+                <dt>{row.label}</dt>
+                <dd>{row.value}</dd>
+                {index === 0 && <dd><WeekStaff days={state.days} musicDays={state.playedDays} /></dd>}
+              </div>
+            ))}
+            {report.suggestion && (
+              <div className="poster-panel poster-summary-suggestion">
+                <dt>{report.suggestion.label}</dt>
+                <dd>{report.suggestion.text}</dd>
+              </div>
+            )}
+          </dl>
+        </>
+      )}
     </section>
   );
 }

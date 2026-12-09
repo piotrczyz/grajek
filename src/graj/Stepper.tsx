@@ -1,6 +1,6 @@
-/** A labelled minus/plus control, shared by the Graj and Dograj screens. */
+/** A labelled minus/plus control, shared by the backing track screens. */
 const stepperButton =
-  'min-h-14 min-w-14 rounded-2xl border-2 border-white/40 bg-white/10 text-3xl font-extrabold disabled:opacity-40';
+  'min-h-11 min-w-11 rounded-xl border-2 border-poster-line bg-poster-surface text-2xl font-extrabold disabled:opacity-40';
 
 export function Stepper({
   label,
@@ -22,7 +22,7 @@ export function Stepper({
   upDisabled: boolean;
 }) {
   return (
-    <div role="group" aria-label={label} className="flex w-full items-center justify-between gap-3">
+    <div role="group" aria-label={label} className="poster-stepper">
       <button type="button" aria-label={downLabel} onClick={onDown} disabled={downDisabled} className={stepperButton}>
         −
       </button>

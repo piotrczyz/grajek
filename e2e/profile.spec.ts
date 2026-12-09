@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 const expectProfile = async (page: Page) => {
-  await expect(page.getByRole('heading', { level: 1, name: 'Cześć, Ola!' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Dziennik' })).toBeVisible();
   await expect(page.getByText('Gitara')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Gotowe' })).toHaveCount(0);
 };

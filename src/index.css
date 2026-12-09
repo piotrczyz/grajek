@@ -1,26 +1,31 @@
 @import 'tailwindcss';
+@import './design/fonts.css';
+@import './design/poster.css';
 
 @theme {
-  --font-sans:
-    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  --font-sans: 'Instrument Sans', system-ui, sans-serif;
   --color-brand: #1e3a8a;
+  --color-poster-yellow: #ffc531;
 }
 
-html {
-  font-size: 18px;
+@theme inline {
+  --color-poster-ink: var(--poster-text);
+  --color-poster-on-paper: #16141f;
+  --color-poster-surface: var(--poster-surface);
+  --color-poster-line: var(--poster-line);
+  --color-poster-muted: var(--poster-muted);
+  --color-poster-highlight: var(--poster-highlight);
 }
 
-html,
-body,
-#root {
-  height: 100%;
-}
+html { font-size: 18px; }
+html:has(.poster-app) { font-size: 16px; }
+html, body, #root { height: 100%; }
 
 body {
   margin: 0;
   overflow: hidden;
   background-color: var(--color-brand);
-  color: #ffffff;
+  color: #fff;
   font-family: var(--font-sans);
   -webkit-text-size-adjust: 100%;
 }

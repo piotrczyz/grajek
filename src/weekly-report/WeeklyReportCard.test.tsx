@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { PlaySession, PlaySessionStore } from '../played-minutes/playSessionStore.ts';
 import { PROGRAM_NOTE } from '../snapshot/copy.ts';
@@ -46,7 +46,8 @@ describe('WeeklyReportCard', () => {
       [BEFORE]: [play('2026-11-24', { playedMs: 60_000, totalMs: 100_000 })],
     });
     render(<WeeklyReportCard store={store} now={NOW} />);
-    const region = await screen.findByRole('region', { name: 'Raport tygodnia' });
+    await screen.findByText(PROGRAM_NOTE, { exact: false });
+    const region = screen.getByRole('region', { name: 'Raport tygodnia' });
     expect(region).toHaveTextContent('30 listopada – 6 grudnia');
     expect(region).toHaveTextContent(PROGRAM_NOTE);
     expect(region).toHaveTextContent('Zagrane');
@@ -59,33 +60,29 @@ describe('WeeklyReportCard', () => {
 
   it('shows one neutral sentence for a quiet week', async () => {
     render(<WeeklyReportCard store={fakeStore({ [BEFORE]: [play('2026-11-24')] })} now={NOW} />);
-    const region = await screen.findByRole('region', { name: 'Raport tygodnia' });
+    await screen.findByText(PROGRAM_NOTE, { exact: false });
+    const region = screen.getByRole('region', { name: 'Raport tygodnia' });
     expect(region).toHaveTextContent('W zeszłym tygodniu nie było grania. Podkład czeka, kiedy zechcesz.');
     expect(region).toHaveTextContent(PROGRAM_NOTE);
     expect(screen.queryByText('Zagrane')).not.toBeInTheDocument();
   });
 
-  it('shows nothing when there is no report', async () => {
-    const store = fakeStore({});
-    const { container } = render(<WeeklyReportCard store={store} now={NOW} />);
-    await waitFor(() => expect(store.weekSessions).toHaveBeenCalledTimes(2));
-    await Promise.resolve();
-    expect(container).toBeEmptyDOMElement();
+  it('explains when there is no report', async () => {
+    render(<WeeklyReportCard store={fakeStore({})} now={NOW} />);
+    expect(await screen.findByText('Brak zapisanych minut do podsumowania.')).toBeInTheDocument();
   });
 
-  it('shows nothing when the read fails', async () => {
+  it('shows a message when the read fails', async () => {
     const store = fakeStore({});
     store.weekSessions.mockRejectedValue(new Error('no db'));
-    const { container } = render(<WeeklyReportCard store={store} now={NOW} />);
-    await waitFor(() => expect(store.weekSessions).toHaveBeenCalled());
-    await Promise.resolve();
-    expect(container).toBeEmptyDOMElement();
+    render(<WeeklyReportCard store={store} now={NOW} />);
+    expect(await screen.findByRole('alert')).toHaveTextContent('Nie udało się wczytać raportu tygodnia.');
   });
 
-  it('shows nothing while loading', () => {
+  it('shows a status while loading', () => {
     const store = fakeStore({});
     store.weekSessions.mockReturnValue(new Promise(() => {}));
-    const { container } = render(<WeeklyReportCard store={store} now={NOW} />);
-    expect(container).toBeEmptyDOMElement();
+    render(<WeeklyReportCard store={store} now={NOW} />);
+    expect(screen.getByRole('status')).toHaveTextContent('Wczytuję raport');
   });
 });

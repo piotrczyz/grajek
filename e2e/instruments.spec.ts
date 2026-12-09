@@ -9,7 +9,7 @@ test('a second instrument is added, chosen when logging and remembered after an 
   await page.getByLabel('Jak masz na imię? Może być pseudonim.').fill('Ola');
   await page.getByRole('radio', { name: 'Gitara' }).click();
   await page.getByRole('button', { name: 'Gotowe' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Cześć, Ola!' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Dziennik' })).toBeVisible();
 
   // Wait until the service worker is active, then make sure it controls this page.
   await page.evaluate(async () => {
@@ -50,7 +50,7 @@ test('a second instrument is added, chosen when logging and remembered after an 
   await expect(page.getByText('Super! Zapisane.')).toBeVisible();
 
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1, name: 'Cześć, Ola!' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Dziennik' })).toBeVisible();
 
   await page.getByRole('button', { name: 'Zagrałem!' }).click();
   await expect(choice.getByRole('radio', { name: 'Pianino' })).toHaveAttribute('aria-checked', 'true');

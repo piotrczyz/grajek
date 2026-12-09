@@ -13,7 +13,7 @@ test('a session logged for a past day by tapping it in the week survives an offl
   await page.getByLabel('Jak masz na imię? Może być pseudonim.').fill('Ola');
   await page.getByRole('radio', { name: 'Gitara' }).click();
   await page.getByRole('button', { name: 'Gotowe' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Cześć, Ola!' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Dziennik' })).toBeVisible();
 
   // Wait until the service worker is active, then make sure it controls this page.
   await page.evaluate(async () => {
@@ -39,7 +39,7 @@ test('a session logged for a past day by tapping it in the week survives an offl
   await expect(monday).toHaveAccessibleName('Poniedziałek: Dzień z muzyką');
 
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1, name: 'Cześć, Ola!' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Dziennik' })).toBeVisible();
   await expect(monday).toHaveAccessibleName('Poniedziałek: Dzień z muzyką');
   await expect(week.getByRole('listitem', { name: /Dzień z muzyką/ })).toHaveCount(1);
 });

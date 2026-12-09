@@ -4,7 +4,7 @@ import { expect, test, type Page } from '@playwright/test';
 const WEDNESDAY = new Date(2026, 9, 14, 10, 0);
 
 const expectTodaysOverride = async (page: Page) => {
-  await expect(page.getByRole('heading', { level: 1, name: 'Cześć, Ola!' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Dziennik' })).toBeVisible();
   await expect(page.getByText('Dziś: 15:00 · Szkoła')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Zmień' })).toBeVisible();
 };

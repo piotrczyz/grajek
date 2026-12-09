@@ -21,9 +21,9 @@ async function renderFirstLaunch(store: ProfileStore = storeOn(uniqueName())) {
 }
 
 describe('first launch', () => {
-  it('shows the Grajek heading, the greeting and the create form', async () => {
+  it('shows the instrument heading, the greeting and the create form', async () => {
     await renderFirstLaunch();
-    expect(screen.getByRole('heading', { level: 1, name: 'Grajek' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Na czym grasz?' })).toBeInTheDocument();
     expect(screen.getByText(GREETING)).toBeInTheDocument();
     expect(GREETING).toBe('Cześć! Tu zapiszesz swoje ćwiczenia na instrumencie.');
     expect(screen.getByRole('radiogroup', { name: 'Na czym grasz?' })).toBeInTheDocument();
@@ -54,9 +54,9 @@ describe('first launch', () => {
     fireEvent.click(doneButton());
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Cześć, Ola!' }),
+      await screen.findByRole('heading', { level: 1, name: 'Dziennik' }),
     ).toBeInTheDocument();
-    expect(screen.getByText('Gitara')).toBeInTheDocument();
+    expect(screen.getByText('Ola ·', { exact: false })).toHaveTextContent('Gitara');
     expect(screen.queryByRole('button', { name: 'Gotowe' })).not.toBeInTheDocument();
   });
 
@@ -69,7 +69,7 @@ describe('first launch', () => {
     fireEvent.click(screen.getByRole('radio', { name: 'Gitara' }));
     fireEvent.click(doneButton());
 
-    expect(await screen.findByRole('heading', { level: 1, name: 'Cześć, Ola!' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { level: 1, name: 'Dziennik' })).toBeInTheDocument();
     await waitFor(() => expect(hasUnsavedWork()).toBe(false));
   });
 
@@ -83,7 +83,7 @@ describe('first launch', () => {
     fireEvent.click(doneButton());
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Cześć, Kuba!' }),
+      await screen.findByRole('heading', { level: 1, name: 'Dziennik' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Akordeon')).toBeInTheDocument();
     await expect(store.load()).resolves.toMatchObject({
@@ -117,13 +117,13 @@ describe('returning student', () => {
     render(<App store={storeOn(name)} />);
 
     expect(
-      await screen.findByRole('heading', { level: 1, name: 'Cześć, Zosia!' }),
+      await screen.findByRole('heading', { level: 1, name: 'Dziennik' }),
     ).toBeInTheDocument();
     expect(screen.getByText('Skrzypce')).toBeInTheDocument();
     expect(screen.queryByLabelText('Jak masz na imię? Może być pseudonim.')).not.toBeInTheDocument();
   });
 
-  it('shows the played minutes card right after the practice time card', async () => {
+  it('shows the played minutes card before the practice time card', async () => {
     const name = uniqueName();
     await storeOn(name).create({ name: 'Zosia', instrumentName: 'Skrzypce' });
 
@@ -133,7 +133,7 @@ describe('returning student', () => {
     expect(screen.getByRole('button', { name: 'Zacznij grać' })).toBeInTheDocument();
     const practiceTime = screen.getByRole('button', { name: 'Ustal porę ćwiczeń' });
     expect(
-      practiceTime.compareDocumentPosition(card) & Node.DOCUMENT_POSITION_FOLLOWING,
+      card.compareDocumentPosition(practiceTime) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
 
@@ -172,7 +172,7 @@ describe('logging a practice session', () => {
     const profile = await storeOn(name).create({ name: 'Ola', instrumentName: 'Gitara' });
     const practiceStore = practiceOn(name);
     render(<App store={storeOn(name)} practiceStore={practiceStore} />);
-    await screen.findByRole('heading', { level: 1, name: 'Cześć, Ola!' });
+    await screen.findByRole('heading', { level: 1, name: 'Dziennik' });
     return { profile, practiceStore, name };
   }
 
@@ -209,7 +209,7 @@ describe('logging a practice session', () => {
     const practiceStore = practiceOn(name);
     const lastPractice = vi.spyOn(practiceStore, 'lastPractice');
     render(<App store={storeOn(name)} practiceStore={practiceStore} />);
-    await screen.findByRole('heading', { level: 1, name: 'Cześć, Ola!' });
+    await screen.findByRole('heading', { level: 1, name: 'Dziennik' });
     await waitFor(() => expect(lastPractice).toHaveBeenCalled());
     await act(async () => {
       await lastPractice.mock.results[0].value;
@@ -251,7 +251,7 @@ describe('current-week view on the home screen', () => {
     const name = uniqueName();
     await storeOn(name).create({ name: 'Ola', instrumentName: 'Gitara' });
     render(<App store={storeOn(name)} practiceStore={practiceOn(name)} />);
-    await screen.findByRole('heading', { level: 1, name: 'Cześć, Ola!' });
+    await screen.findByRole('heading', { level: 1, name: 'Dziennik' });
 
     const today = () => screen.getByRole('listitem', { name: /\(dziś\)$/ });
     expect(today()).not.toHaveAccessibleName(/Dzień z muzyką/);
@@ -278,7 +278,7 @@ describe('current-week view on the home screen', () => {
       const name = uniqueName();
       await storeOn(name).create({ name: 'Ola', instrumentName: 'Gitara' });
       render(<App store={storeOn(name)} practiceStore={practiceOn(name)} />);
-      await screen.findByRole('heading', { level: 1, name: 'Cześć, Ola!' });
+      await screen.findByRole('heading', { level: 1, name: 'Dziennik' });
 
       vi.setSystemTime(new Date(2026, 9, 12, 0, 1)); // Monday, no visibilitychange
       fireEvent.click(screen.getByRole('button', { name: 'Zagrałem!' }));
@@ -309,7 +309,7 @@ describe('several instruments on the home screen', () => {
     const practiceStore = practiceOn(name);
     const lastPractice = vi.spyOn(practiceStore, 'lastPractice');
     render(<App store={storeOn(name)} practiceStore={practiceStore} />);
-    await screen.findByRole('heading', { level: 1, name: 'Cześć, Ola!' });
+    await screen.findByRole('heading', { level: 1, name: 'Dziennik' });
     await waitFor(() => expect(lastPractice).toHaveBeenCalled());
     await act(async () => {
       await lastPractice.mock.results[0].value;
@@ -323,7 +323,7 @@ describe('several instruments on the home screen', () => {
     await practiceOn(name).add({ instrumentId: piano.id, durationMinutes: 20 });
 
     render(<App store={storeOn(name)} practiceStore={practiceOn(name)} />);
-    await screen.findByRole('heading', { level: 1, name: 'Cześć, Ola!' });
+    await screen.findByRole('heading', { level: 1, name: 'Dziennik' });
 
     const week = () =>
       within(screen.getByRole('list', { name: 'Ten tydzień' }))
@@ -381,7 +381,7 @@ describe('notifications panel', () => {
   it('hides the notifications panel where push cannot work (jsdom, no VAPID key)', async () => {
     vi.stubEnv('VITE_VAPID_PUBLIC_KEY', '');
     await renderFirstLaunch();
-    expect(screen.getByRole('heading', { level: 1, name: 'Grajek' })).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 1, name: 'Na czym grasz?' })).toBeInTheDocument();
     expect(screen.queryByRole('heading', { name: 'Powiadomienia' })).not.toBeInTheDocument();
   });
 
@@ -409,7 +409,7 @@ describe('weekly goal on the home screen', () => {
     const name = uniqueName();
     await storeOn(name).create({ name: 'Ola', instrumentName: 'Gitara' });
     render(<App store={storeOn(name)} practiceStore={practiceOn(name)} />);
-    await screen.findByRole('heading', { level: 1, name: 'Cześć, Ola!' });
+    await screen.findByRole('heading', { level: 1, name: 'Dziennik' });
 
     fireEvent.click(await screen.findByRole('radio', { name: /^1 dzień/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Ustaw cel' }));
@@ -447,7 +447,7 @@ describe('logging a practice session for a past day', () => {
     await storeOn(name).create({ name: 'Ola', instrumentName: 'Gitara' });
     const practiceStore = practiceOn(name);
     render(<App store={storeOn(name)} practiceStore={practiceStore} />);
-    await screen.findByRole('heading', { level: 1, name: 'Cześć, Ola!' });
+    await screen.findByRole('heading', { level: 1, name: 'Dziennik' });
     return practiceStore;
   }
 

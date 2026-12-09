@@ -3,8 +3,6 @@ import { act, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createIndexedDbPracticeStore } from '../practice/index.ts';
 import { openDb } from '../storage/index.ts';
-import type { PlaySessionStore } from '../played-minutes/index.ts';
-import { StartScreen } from './StartScreen.tsx';
 import { StartShell } from './StartShell.tsx';
 
 vi.mock('../graj/GrajScreen.tsx', () => ({
@@ -208,33 +206,15 @@ describe('routing', () => {
 });
 
 describe('start screen weekly report', () => {
-  it('shows the report card below the entries and the log link, which stay in place', async () => {
-    const store: PlaySessionStore = {
-      save: vi.fn(),
-      weekTotals: vi.fn(),
-      previousSnapshotSession: vi.fn(),
-      weekSessions: vi.fn((when: Date) =>
-        Promise.resolve(
-          when.getDate() === 2 // Wednesday 2026-12-02, inside the report week
-            ? [
-                {
-                  id: 'a',
-                  startedAt: '2026-12-02T10:00:00.000Z',
-                  endedAt: '2026-12-02T10:20:00.000Z',
-                  day: '2026-12-02',
-                  playedMs: 600_000,
-                  totalMs: 700_000,
-                },
-              ]
-            : [],
-        ),
-      ),
-    };
-    render(<StartScreen onNavigate={vi.fn()} reportStore={store} now={() => new Date(2026, 11, 9, 12, 0)} />);
-    const region = await screen.findByRole('region', { name: 'Raport tygodnia' });
-    expect(region).toHaveTextContent('10 minut w 1 dniu');
-    const link = screen.getByRole('link', { name: 'Dziennik ćwiczeń' });
-    expect(screen.getByRole('button', { name: /^Graj/ })).toBeEnabled();
-    expect(link.compareDocumentPosition(region) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  it('links to a dedicated report and returns to the start screen', async () => {
+    render(<StartShell practiceStore={practiceStore()} />);
+    const link = screen.getByRole('link', { name: 'Raport tygodnia' });
+    expect(link).toHaveAttribute('href', '#raport');
+    goTo('#raport');
+    expect(screen.getByRole('heading', { name: 'Raport tygodnia' })).toBeInTheDocument();
+    expect(await screen.findByText('Brak zapisanych minut do podsumowania.')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Strona główna' })).toHaveAttribute('href', '#');
+    goTo('');
+    expect(screen.getByRole('heading', { name: 'Grajek' })).toBeInTheDocument();
   });
 });

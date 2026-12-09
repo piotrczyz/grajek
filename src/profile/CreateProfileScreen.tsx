@@ -8,18 +8,11 @@ const OTHER = 'Inny';
 
 interface CreateProfileScreenProps {
   store: ProfileStore;
+  continueToPlay?: boolean;
   onCreated(profile: Profile): void;
 }
 
-const choiceClass = (selected: boolean) =>
-  [
-    'flex min-h-14 items-center justify-center gap-2 rounded-2xl border-2 px-3 py-2 text-lg font-semibold',
-    selected
-      ? 'border-amber-300 bg-amber-300 text-blue-950'
-      : 'border-white/40 bg-white/10 text-white',
-  ].join(' ');
-
-export function CreateProfileScreen({ store, onCreated }: CreateProfileScreenProps) {
+export function CreateProfileScreen({ store, onCreated, continueToPlay = false }: CreateProfileScreenProps) {
   const nameId = useId();
   const otherId = useId();
   const groupLabelId = useId();
@@ -48,14 +41,14 @@ export function CreateProfileScreen({ store, onCreated }: CreateProfileScreenPro
   }
 
   return (
-    <>
-      <svg aria-hidden="true" viewBox="0 0 64 64" className="h-20 w-20 text-amber-300" fill="currentColor">
-        <path d="M44 6v34.5A9 9 0 1 1 38 32V16L24 19v25.5A9 9 0 1 1 18 36V12z" />
-      </svg>
-      <h1 className="text-6xl font-extrabold tracking-tight">Grajek</h1>
-      <p className="max-w-xs text-2xl leading-snug font-medium">{GREETING}</p>
+    <section className="profile-setup" aria-labelledby={groupLabelId}>
+      <header className="profile-setup-header">
+        <p className="poster-wordmark">Grajek</p>
+        <h1 id={groupLabelId}>Na czym grasz?</h1>
+        <p>{GREETING}</p>
+      </header>
 
-      <form onSubmit={handleSubmit} className="flex w-full max-w-sm flex-col gap-5">
+      <form onSubmit={handleSubmit}>
         <div className="flex flex-col gap-2">
           <label htmlFor={nameId} className="text-xl font-semibold">
             Jak masz na imię? Może być pseudonim.
@@ -67,15 +60,12 @@ export function CreateProfileScreen({ store, onCreated }: CreateProfileScreenPro
             onChange={(event) => setName(event.target.value)}
             maxLength={NAME_MAX_LENGTH}
             autoComplete="off"
-            className="min-h-14 rounded-2xl border-2 border-white/40 bg-white px-4 text-xl text-blue-950"
+            className="min-h-14 rounded-2xl border-2 border-poster-line bg-white px-4 text-xl text-poster-on-paper"
           />
         </div>
 
         <div className="flex flex-col gap-2">
-          <p id={groupLabelId} className="text-xl font-semibold">
-            Na czym grasz?
-          </p>
-          <div role="radiogroup" aria-labelledby={groupLabelId} className="grid grid-cols-2 gap-3">
+          <div role="radiogroup" aria-labelledby={groupLabelId} className="profile-options">
             {[...INSTRUMENT_PRESETS, { label: OTHER, icon: OTHER_INSTRUMENT_ICON }].map((preset) => {
               const selected = choice === preset.label;
               return (
@@ -85,11 +75,9 @@ export function CreateProfileScreen({ store, onCreated }: CreateProfileScreenPro
                   role="radio"
                   aria-checked={selected}
                   onClick={() => setChoice(preset.label)}
-                  className={choiceClass(selected)}
+                  className={preset.label === OTHER ? 'profile-other' : undefined}
                 >
-                  <span aria-hidden="true" className="text-2xl">
-                    {preset.icon}
-                  </span>
+                  {preset.label !== OTHER && <span aria-hidden="true" className="profile-instrument-shape" />}
                   <span>{preset.label}</span>
                 </button>
               );
@@ -108,14 +96,14 @@ export function CreateProfileScreen({ store, onCreated }: CreateProfileScreenPro
                 maxLength={NAME_MAX_LENGTH}
                 autoComplete="off"
                 autoFocus
-                className="min-h-14 rounded-2xl border-2 border-white/40 bg-white px-4 text-xl text-blue-950"
+                className="min-h-14 rounded-2xl border-2 border-poster-line bg-white px-4 text-xl text-poster-on-paper"
               />
             </div>
           )}
         </div>
 
         {failed && (
-          <p role="alert" className="text-xl font-semibold text-amber-300">
+          <p role="alert" className="text-xl font-semibold text-poster-ink">
             {RETRY_MESSAGE}
           </p>
         )}
@@ -123,11 +111,11 @@ export function CreateProfileScreen({ store, onCreated }: CreateProfileScreenPro
         <button
           type="submit"
           disabled={!valid || saving}
-          className="min-h-14 rounded-2xl bg-amber-300 px-6 text-2xl font-extrabold text-blue-950 disabled:opacity-40"
+          className="poster-action"
         >
-          Gotowe
+          {continueToPlay ? 'Graj' : 'Gotowe'}
         </button>
       </form>
-    </>
+    </section>
   );
 }

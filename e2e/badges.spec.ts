@@ -10,7 +10,7 @@ test('the first badges are announced after a save and stay in the collection off
   await page.getByLabel('Jak masz na imię? Może być pseudonim.').fill('Ola');
   await page.getByRole('radio', { name: 'Gitara' }).click();
   await page.getByRole('button', { name: 'Gotowe' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Cześć, Ola!' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Dziennik' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Moje odznaki' })).toHaveCount(0);
 
   await page.getByRole('button', { name: 'Zagrałem!' }).click();
@@ -36,7 +36,7 @@ test('the first badges are announced after a save and stay in the collection off
 
   await context.setOffline(true);
   await page.reload();
-  await expect(page.getByRole('heading', { level: 1, name: 'Cześć, Ola!' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Dziennik' })).toBeVisible();
 
   const toggle = page.getByRole('button', { name: 'Moje odznaki' });
   await expect(toggle).toBeVisible();

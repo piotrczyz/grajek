@@ -12,7 +12,7 @@ async function logPracticeOffline(page: Page, setOffline: (offline: boolean) => 
   await page.getByLabel('Jak masz na imię? Może być pseudonim.').fill('Ola');
   await page.getByRole('radio', { name: 'Gitara' }).click();
   await page.getByRole('button', { name: 'Gotowe' }).click();
-  await expect(page.getByRole('heading', { level: 1, name: 'Cześć, Ola!' })).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Dziennik' })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Pokaż rodzinie' })).toHaveCount(0);
 
   // Wait until the service worker controls the page so the app keeps working offline.

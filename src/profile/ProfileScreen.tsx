@@ -7,7 +7,6 @@ import { dayKey, weekDays } from '../practice/week.ts';
 import { WeekView } from '../practice/WeekView.tsx';
 import { ShareCardButton } from '../progress-card/index.ts';
 import { WeeklyGoalCard } from '../weekly-goal/WeeklyGoalCard.tsx';
-import { instrumentIcon } from './instruments.ts';
 import type { Profile } from './profileStore.ts';
 
 interface ProfileScreenProps {
@@ -84,13 +83,10 @@ export function ProfileScreen({ profile, practiceStore }: ProfileScreenProps) {
 
   return (
     <>
-      <h1 className="text-5xl font-extrabold tracking-tight break-words">Cześć, {profile.name}!</h1>
-      <p className="flex flex-col items-center gap-2 text-3xl font-semibold">
-        <span aria-hidden="true" className="text-8xl">
-          {instrumentIcon(instrument.name)}
-        </span>
-        <span>{instrument.name}</span>
-      </p>
+      <header className="journal-header">
+        <h1>Dziennik</h1>
+        <p className="poster-profile-pill"><span>{profile.name} · <span>{instrument.name}</span></span></p>
+      </header>
       {logging ? (
         <LogPractice
           store={practiceStore}
@@ -116,24 +112,24 @@ export function ProfileScreen({ profile, practiceStore }: ProfileScreenProps) {
           <button
             type="button"
             onClick={() => openPanel()}
-            className="min-h-20 w-full max-w-sm rounded-3xl bg-amber-300 px-6 text-4xl font-extrabold text-blue-950"
+            className="poster-action"
           >
             {LOG_BUTTON}
           </button>
-          <p role="status" className="min-h-8 text-2xl font-bold text-amber-300">
+          <p role="status" className="empty:hidden text-lg font-bold">
             {savedMessage}
           </p>
         </>
       )}
-      <BadgesCard savedCount={savedCount} />
+      <WeeklyGoalCard musicDayCount={musicDays.size} now={now} practiceStore={practiceStore} />
       <WeekView
         days={weekDays(now)}
         musicDays={musicDays}
         today={dayKey(now)}
         onLogDay={logging ? undefined : openPanel}
       />
+      <BadgesCard savedCount={savedCount} />
       <ShareCardButton days={weekDays(now)} musicDays={musicDays} instrumentName={instrument.name} />
-      <WeeklyGoalCard musicDayCount={musicDays.size} now={now} practiceStore={practiceStore} />
     </>
   );
 }

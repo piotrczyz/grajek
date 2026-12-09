@@ -43,7 +43,7 @@ interface LogPracticeProps {
 const chipClass = (selected: boolean, size = 'text-xl') =>
   [
     `flex min-h-14 items-center justify-center rounded-2xl border-2 px-2 ${size} font-bold`,
-    selected ? 'border-amber-300 bg-amber-300 text-blue-950' : 'border-white/40 bg-white/10 text-white',
+    selected ? 'border-poster-highlight bg-poster-yellow text-poster-on-paper' : 'border-poster-line bg-poster-surface text-poster-ink',
   ].join(' ');
 
 /**
@@ -197,7 +197,7 @@ export function LogPractice({
               onChange={(event) => setNote(event.target.value)}
               maxLength={NOTE_MAX_LENGTH}
               autoComplete="off"
-              className="min-h-14 rounded-2xl border-2 border-white/40 bg-white px-4 text-xl text-blue-950"
+              className="min-h-14 rounded-2xl border-2 border-poster-line bg-white px-4 text-xl text-poster-on-paper"
             />
           </div>
           <div className="flex flex-col gap-2">
@@ -223,7 +223,7 @@ export function LogPractice({
       )}
 
       {failed && (
-        <p role="alert" className="text-xl font-semibold text-amber-300">
+        <p role="alert" className="text-xl font-semibold text-poster-ink">
           {SAVE_FAILED_MESSAGE}
         </p>
       )}
@@ -232,7 +232,7 @@ export function LogPractice({
         type="button"
         onClick={save}
         disabled={saving}
-        className="min-h-14 rounded-2xl bg-amber-300 px-6 text-2xl font-extrabold text-blue-950 disabled:opacity-40"
+        className="min-h-14 rounded-2xl bg-poster-yellow px-6 text-2xl font-extrabold text-poster-on-paper disabled:opacity-40"
       >
         {SAVE_BUTTON}
       </button>
