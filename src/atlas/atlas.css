@@ -1,0 +1,161 @@
+/*
+ * The atlas look (alternative to the poster look). Everything here is prefixed or scoped:
+ * tokens are --color-atlas-* / --radius-atlas-* / --font-atlas-*, mode variables are --atlas-*,
+ * element rules start with html[data-design="atlas"] and component classes are atlas-*.
+ * While the poster look is active (data-design="poster" or absent) no rule here matches.
+ */
+@theme static {
+  --font-atlas-sans:
+    system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, 'Noto Sans', sans-serif;
+  --font-atlas-mono: ui-monospace, Menlo, 'SFMono-Regular', Consolas, monospace;
+
+  --color-atlas-ink: #172e29;
+  --color-atlas-pine: #10352e;
+  --color-atlas-lime: #d2ed96;
+  --color-atlas-clay: #ffbf98;
+  --color-atlas-sky: #bcd8ef;
+  --color-atlas-milk: #fffaf0;
+  --color-atlas-paper: #f0ede5;
+  --color-atlas-line: #c4c6b8;
+  --color-atlas-notice: #f9dfad;
+  --color-atlas-notice-ink: #352e20;
+  --color-atlas-played: #cbe3b0;
+  --color-atlas-focus: #e28345;
+  --color-atlas-journal-accent: #d9e8c5;
+  --color-atlas-outline: #869c8f;
+  --color-atlas-field-line: #8b9b8e;
+  --color-atlas-pulse: #749571;
+  --color-atlas-rings: #305741;
+  --color-atlas-logo-mark: #64864e;
+
+  --radius-atlas-card: 30px;
+  --radius-atlas-art: 18px;
+  --radius-atlas-tile: 15px;
+  --radius-atlas-button: 12px;
+  --radius-atlas-field: 10px;
+}
+
+html[data-design="atlas"] {
+  font-size: 16px;
+}
+
+html[data-design="atlas"] body {
+  overflow: hidden;
+  background-color: var(--color-atlas-paper);
+  color: var(--color-atlas-ink);
+  font-family: var(--font-atlas-sans);
+  line-height: 1.45;
+}
+
+html[data-design="atlas"] button,
+html[data-design="atlas"] input,
+html[data-design="atlas"] select,
+html[data-design="atlas"] textarea {
+  font: inherit;
+}
+
+html[data-design="atlas"] button,
+html[data-design="atlas"] select {
+  cursor: pointer;
+}
+
+html[data-design="atlas"] button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+html[data-design="atlas"] :focus-visible {
+  outline: 3px solid var(--color-atlas-focus);
+  outline-offset: 3px;
+}
+
+/*
+ * Mode theme. DesignFrame sets data-atlas-mode on the atlas <main>; every src/atlas component reads
+ * these variables, so a view never picks colours itself. The full set is redefined per frame
+ * element so the derived button colours follow the mode.
+ */
+html[data-design="atlas"],
+html[data-design="atlas"] [data-atlas-mode] {
+  --atlas-accent: var(--color-atlas-lime);
+  --atlas-frame-bg: var(--color-atlas-pine);
+  --atlas-frame-fg: var(--color-atlas-milk);
+  --atlas-btn-bg: var(--atlas-accent);
+  --atlas-btn-fg: var(--color-atlas-ink);
+  --atlas-outline: var(--color-atlas-outline);
+}
+
+html[data-design="atlas"] [data-atlas-mode='along'] {
+  --atlas-accent: var(--color-atlas-clay);
+  --atlas-btn-bg: var(--atlas-accent);
+}
+
+html[data-design="atlas"] [data-atlas-mode='together'] {
+  --atlas-accent: var(--color-atlas-sky);
+  --atlas-btn-bg: var(--atlas-accent);
+}
+
+html[data-design="atlas"] [data-atlas-mode='journal'] {
+  --atlas-accent: var(--color-atlas-journal-accent);
+  --atlas-frame-bg: var(--color-atlas-milk);
+  --atlas-frame-fg: var(--color-atlas-ink);
+  --atlas-btn-bg: var(--color-atlas-pine);
+  --atlas-btn-fg: #ffffff;
+}
+
+@layer components {
+  /* The phone card (the one <main>): full screen below 700 px, a centred card from 700 px up. */
+  .atlas-frame {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100%;
+    overflow-y: auto;
+    background: var(--atlas-frame-bg);
+    color: var(--atlas-frame-fg);
+    padding-top: max(22px, env(safe-area-inset-top));
+    padding-bottom: max(22px, env(safe-area-inset-bottom));
+    padding-left: max(22px, env(safe-area-inset-left));
+    padding-right: max(22px, env(safe-area-inset-right));
+  }
+
+  @media (min-width: 700px) {
+    .atlas-frame {
+      max-width: 500px;
+      height: auto;
+      max-height: calc(100% - 48px);
+      min-height: min(580px, calc(100% - 48px));
+      margin: 24px auto;
+      border-radius: var(--radius-atlas-card);
+      padding: 25px;
+      box-shadow: 0 15px 40px #17372b19;
+    }
+  }
+
+  /* The route wrapper of the shell: in atlas its children are the frame's flex children. */
+  .atlas-route {
+    display: contents;
+  }
+
+  /* The kicker is generated content so it adds no DOM text for queries to match. */
+  .atlas-kicker::before {
+    content: attr(data-kicker);
+  }
+
+  .atlas-rings::after {
+    content: '';
+    position: absolute;
+    right: -65px;
+    top: -59px;
+    width: 180px;
+    height: 180px;
+    border-radius: 50%;
+    background: repeating-radial-gradient(circle, var(--color-atlas-rings) 0 2px, transparent 3px 9px);
+    pointer-events: none;
+  }
+
+  .atlas-staff-lines {
+    background: repeating-linear-gradient(to bottom, transparent 0 8px, var(--color-atlas-rings) 8px 9px) center / 100% 45px
+      no-repeat;
+  }
+}

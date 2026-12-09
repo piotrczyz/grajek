@@ -468,16 +468,16 @@ stylesheet.
 
 ### Phase 1: Design preference, provider and gate
 #### Automated
-- [x] 1.1 `corepack pnpm test -- src/design-choice` passes (parse, store, provider: default poster, unknown value poster, switching updates consumers and `html[data-design]`, failed save keeps the choice, gate renders nothing until load settles)
-- [x] 1.2 `corepack pnpm typecheck` and `corepack pnpm lint` pass
+- [x] 1.1 `corepack pnpm test -- src/design-choice` passes (parse, store, provider: default poster, unknown value poster, switching updates consumers and `html[data-design]`, failed save keeps the choice, gate renders nothing until load settles) — 4830d90
+- [x] 1.2 `corepack pnpm typecheck` and `corepack pnpm lint` pass — 4830d90
 #### Manual
 - [ ] 1.3 On a fresh device profile the app opens in poster with no visible delay
 
 ### Phase 2: Atlas shared set, scoped
 #### Automated
-- [ ] 2.1 `corepack pnpm test -- src/atlas` passes
-- [ ] 2.2 `grep -rnE "^\s*(html|body|:focus-visible|button|\[data-mode)" src/atlas/atlas.css` finds no unscoped element rule (every element rule starts with `html[data-design="atlas"]`)
-- [ ] 2.3 Full `corepack pnpm test`, `typecheck`, `lint` pass (poster tests untouched)
+- [x] 2.1 `corepack pnpm test -- src/atlas` passes
+- [x] 2.2 `grep -rnE "^\s*(html|body|:focus-visible|button|\[data-mode)" src/atlas/atlas.css` finds no unscoped element rule (every element rule starts with `html[data-design="atlas"]`)
+- [x] 2.3 Full `corepack pnpm test`, `typecheck`, `lint` pass (poster tests untouched)
 #### Manual
 - [ ] 2.4 Each atlas component matches its atlas pages in a throwaway story (or the screenshot of Phase 4)
 
