@@ -101,7 +101,7 @@ describe('createSequencer', () => {
   it('starting at a bar line gives the same events and chords as a default one after that many steps', () => {
     const settings = { styleId: 'pop', bpm: 100, key: 0 };
     const reference = run(createSequencer(settings), 8 * 3 + 8);
-    const started = run(createSequencer(settings, DEFAULT_PIECE, 8 * 3), 8);
+    const started = run(createSequencer(settings, DEFAULT_PIECE, undefined, 8 * 3), 8);
     expect(started.map((r) => r.step)).toEqual(reference.slice(24).map((r) => r.step));
     expect(started.map((r) => r.chord.name)).toEqual(reference.slice(24).map((r) => r.chord.name));
     expect(started.map((r) => r.events)).toEqual(reference.slice(24).map((r) => r.events));
