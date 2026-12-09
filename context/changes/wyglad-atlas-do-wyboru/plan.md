@@ -553,7 +553,7 @@ stylesheet.
 
 ### Phase 15: A5 — atlas e2e and screenshots
 #### Automated
-- [x] 15.1 `E2E_PORT=4177 corepack pnpm exec playwright test e2e/atlas/together-app.spec.ts e2e/razem.spec.ts e2e/update.spec.ts` passes
-- [x] 15.2 The screens run writes its shots outside git
+- [x] 15.1 `E2E_PORT=4177 corepack pnpm exec playwright test e2e/atlas/together-app.spec.ts e2e/razem.spec.ts e2e/update.spec.ts` passes — 931f669
+- [x] 15.2 The screens run writes its shots outside git — 931f669
 #### Manual
 - [ ] 15.3 Screenshots compared with the atlas; PR check items recorded
