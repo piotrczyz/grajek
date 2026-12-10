@@ -358,12 +358,12 @@ export default function SpikeScreen() {
 
   return (
     // White page: the app's brand background would hide the black staff.
-    <div className="h-full overflow-y-auto bg-white text-slate-900">
+    <div className="note-spike h-full overflow-y-auto bg-white text-slate-900">
     <main
       className="mx-auto flex max-w-xl flex-col gap-4 px-4 text-left"
       style={{
-        paddingTop: 'max(1rem, env(safe-area-inset-top))',
-        paddingBottom: 'max(1rem, env(safe-area-inset-bottom))',
+        paddingTop: '1rem',
+        paddingBottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))',
       }}
     >
       <h1 className="text-2xl font-bold">{copy.TITLE}</h1>
