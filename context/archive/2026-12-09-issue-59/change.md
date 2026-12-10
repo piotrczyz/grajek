@@ -1,8 +1,9 @@
 ---
 id: issue-59
 title: Separate top gradient from headers and fix bottom spacing
-status: implemented
+status: archived
 created: 2026-12-09
+archived_at: 2026-12-10T15:10:34Z
 ---
 
 # Separate top gradient from headers and fix bottom spacing
