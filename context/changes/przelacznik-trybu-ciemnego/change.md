@@ -1,7 +1,7 @@
 ---
 change_id: przelacznik-trybu-ciemnego
 title: Add a dark mode toggle to the site header
-status: planned
+status: implementing
 created: 2026-12-11
 updated: 2026-12-11
 archived_at: null

@@ -188,8 +188,8 @@ The inline script is a few lines and blocks nothing; no new network requests, no
 
 ### Phase 1: Theme module
 #### Automated
-- [ ] 1.1 `pnpm vitest run src/theme` passes: stored value wins over system; invalid stored value ignored; no stored value follows system and reacts to a system change; a stored pick ignores later system changes; `setTheme` persists and sets `data-theme`, `color-scheme` and the theme-color meta; blocked `localStorage` and missing `matchMedia` do not throw.
-- [ ] 1.2 `pnpm typecheck && pnpm lint` passes.
+- [x] 1.1 `pnpm vitest run src/theme` passes: stored value wins over system; invalid stored value ignored; no stored value follows system and reacts to a system change; a stored pick ignores later system changes; `setTheme` persists and sets `data-theme`, `color-scheme` and the theme-color meta; blocked `localStorage` and missing `matchMedia` do not throw.
+- [x] 1.2 `pnpm typecheck && pnpm lint` passes.
 #### Manual
 - [ ] 1.3 None.
 
