@@ -1,3 +1,9 @@
+/*
+ * Colour literals outside token definitions are deliberate constants, identical in both themes:
+ * text and strokes on brand fills (white on blue, #7d651e staff on yellow, #000 offset shadows)
+ * and the route rules of Graj, Dograj and Razem, which keep their own mode identity.
+ * Everything else goes through the role tokens below.
+ */
 :root {
   --poster-paper: #ecebf3;
   /* Ink on brand fills (red, blue, yellow) in both themes; the themed text colour is --poster-text. */
@@ -107,10 +113,10 @@
 .poster-action {
   min-height: 58px;
   padding-inline: 16px;
-  border: 3px solid var(--poster-ink);
+  border: 3px solid var(--poster-edge);
   background: var(--poster-red);
   color: var(--poster-ink);
-  box-shadow: 0 5px var(--poster-ink);
+  box-shadow: 0 5px var(--poster-edge);
   font: 800 1.55rem/1.1 var(--poster-display);
 }
 
@@ -160,11 +166,11 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  border: 2px solid var(--poster-ink);
+  border: 2px solid var(--poster-line);
   border-radius: 24px;
   min-height: 44px;
   padding: 5px 12px;
-  background: #fff;
+  background: var(--poster-surface);
   font-size: .9rem;
   font-weight: 650;
   overflow-wrap: anywhere;
@@ -192,13 +198,13 @@
   position: relative;
   display: block;
   height: 75px;
-  background: repeating-linear-gradient(to bottom, #d5d3e0 0 2px, transparent 2px 14px) 0 11px / 100% 58px no-repeat;
+  background: repeating-linear-gradient(to bottom, var(--poster-staff) 0 2px, transparent 2px 14px) 0 11px / 100% 58px no-repeat;
 }
 .week-staff-track i { position: absolute; left: 50%; translate: -50%; }
 .week-staff-note, .week-staff-today { width: min(65%, 24px); height: 16px; border-radius: 50%; rotate: -18deg; }
-.week-staff-note { background: var(--poster-ink); }
-.week-staff-today { border: 2px dashed #bd371e; background: #fff; }
-.week-staff-rest { width: 14px; height: 6px; border-radius: 2px; background: #8a86a0; }
+.week-staff-note { background: var(--poster-text); }
+.week-staff-today { border: 2px dashed var(--poster-highlight); background: var(--poster-surface); }
+.week-staff-rest { width: 14px; height: 6px; border-radius: 2px; background: var(--poster-subtle); }
 
 .start-stage {
   display: grid;
@@ -226,13 +232,14 @@
   rotate: -14deg;
 }
 .start-stage-bars { position: absolute; display: flex; align-items: end; gap: 5px; right: 0; bottom: 0; z-index: -1; }
-.start-stage-bars i { width: clamp(8px, 3.5vw, 16px); height: 34px; border-radius: 4px; background: var(--poster-ink); }
+.start-stage-bars i { width: clamp(8px, 3.5vw, 16px); height: 34px; border-radius: 4px; background: var(--poster-line); }
 .start-stage-bars i:nth-child(2) { height: 54px; }
 .start-stage-bars i:nth-child(3) { height: 76px; }
 
 .start-play, .start-tile {
-  border: 3px solid var(--poster-ink);
-  box-shadow: 0 6px var(--poster-ink);
+  border: 3px solid var(--poster-edge);
+  box-shadow: 0 6px var(--poster-edge);
+  color: var(--poster-ink);
 }
 .start-play {
   display: flex;
@@ -244,7 +251,7 @@
   gap: 5px;
   border-radius: 50%;
   background: var(--poster-red);
-  box-shadow: 0 9px var(--poster-ink);
+  box-shadow: 0 9px var(--poster-edge);
 }
 .start-play svg { width: 38px; height: 38px; }
 .start-play strong {
@@ -278,10 +285,10 @@
 .poster-summary dt { font-weight: 750; margin-bottom: 4px; }
 .poster-summary dd { font-weight: 600; }
 .poster-summary-feature dd:first-of-type { font: 800 1.9rem/1.05 var(--poster-display); }
-.poster-summary-feature { background: var(--poster-yellow); color: var(--poster-ink); border-color: var(--poster-ink); }
+.poster-summary-feature { background: var(--poster-yellow); color: var(--poster-ink); border-color: var(--poster-edge); }
 .poster-summary-feature .week-staff-track { background-image: repeating-linear-gradient(to bottom, #7d651e 0 1px, transparent 1px 14px); }
 .poster-summary-feature .week-staff li { color: var(--poster-ink); }
-.poster-summary-suggestion { background: var(--poster-blue); color: #fff; border-color: var(--poster-ink); }
+.poster-summary-suggestion { background: var(--poster-blue); color: #fff; border-color: var(--poster-edge); }
 .snapshot-notes { display: flex; flex-wrap: wrap; gap: 5px; margin-block: 4px 8px; }
 .snapshot-notes span { min-width: 33px; border: 2px solid; border-radius: 8px; padding: 2px 4px; text-align: center; }
 
@@ -309,16 +316,16 @@
   align-items: center;
   gap: 8px;
   min-height: 54px;
-  border: 2px solid var(--poster-ink);
+  border: 2px solid var(--poster-line);
   border-radius: 16px;
-  background: #fff;
+  background: var(--poster-surface);
   padding: 6px 9px;
   font-weight: 750;
   font-size: clamp(.85rem, 4vw, 1.05rem);
 }
-.profile-options button[aria-checked='true'] { background: var(--poster-blue); color: #fff; box-shadow: 0 4px var(--poster-ink); }
+.profile-options button[aria-checked='true'] { background: var(--poster-blue); color: #fff; border-color: var(--poster-edge); box-shadow: 0 4px var(--poster-edge); }
 .profile-options .profile-other { grid-column: 1 / -1; justify-content: center; border-style: dashed; }
-.profile-instrument-shape { width: 19px; height: 19px; flex: 0 0 auto; border-radius: 4px; background: var(--poster-ink); }
+.profile-instrument-shape { width: 19px; height: 19px; flex: 0 0 auto; border-radius: 4px; background: var(--poster-text); }
 .profile-options button:nth-child(2n) .profile-instrument-shape { background: var(--poster-red); border-radius: 50% 50% 50% 0; }
 .profile-options button:nth-child(3n) .profile-instrument-shape { background: var(--poster-yellow); border-radius: 50%; }
 
@@ -408,7 +415,7 @@
   background: repeating-linear-gradient(90deg, var(--poster-yellow) 0 6px, transparent 6px 10px);
   clip-path: polygon(0 42%, 8% 12%, 16% 28%, 23% 4%, 31% 32%, 43% 8%, 54% 26%, 64% 0, 74% 31%, 84% 10%, 92% 30%, 100% 5%, 100% 95%, 92% 70%, 84% 90%, 74% 69%, 64% 100%, 54% 74%, 43% 92%, 31% 68%, 23% 96%, 16% 72%, 8% 88%, 0 58%);
 }
-.dograj-track-input { border: 2px dashed #8a86a0; border-radius: 8px; }
+.dograj-track-input { border: 2px dashed var(--poster-subtle); border-radius: 8px; }
 .dograj-take { color: var(--poster-ink); }
 .poster-route > section > .dograj-record {
   width: auto;

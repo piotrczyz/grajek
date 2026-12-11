@@ -195,14 +195,14 @@ The inline script is a few lines and blocks nothing; no new network requests, no
 
 ### Phase 2: Dark token set
 #### Automated
-- [x] 2.1 `pnpm build` passes.
-- [x] 2.2 `pnpm test` passes (no regression).
+- [x] 2.1 `pnpm build` passes. — 3229142
+- [x] 2.2 `pnpm test` passes (no regression). — 3229142
 #### Manual
 - [ ] 2.3 With `data-theme="dark"` set by hand in devtools, the start screen shows ink paper, `#2A2738` panels, visible borders and shadows; with it removed nothing differs from before the change.
 
 ### Phase 3: Convert hard-coded colours in CSS
 #### Automated
-- [ ] 3.1 `pnpm build && pnpm test` passes.
+- [x] 3.1 `pnpm build && pnpm test` passes.
 - [ ] 3.2 `pnpm exec playwright test e2e/theme-dark.spec.ts` passes: with `data-theme='dark'` forced on `<html>` before load, the start, `#dziennik` (with a created profile), `#profil` and `#raport` screens have no visible text node with contrast below 4.5:1 against its effective background (computed styles, ancestors walked past transparent backgrounds).
 #### Manual
 - [ ] 3.3 Start screen at 390 px in dark (forced) shows staff lines, week notes, today marker and rest notes visibly, not lost in the paper.
