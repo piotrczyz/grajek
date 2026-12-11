@@ -43,7 +43,7 @@ Two increments, stacked: (1) theme foundation — module, dark tokens, token con
 ## Increments
 | # | Name | Phases | Depends on | User-visible | Status | PR |
 |---|---|---|---|---|---|---|
-| 1 | Theme foundation: module, dark tokens, token conversion | 1-4 | — | yes | pending | — |
+| 1 | Theme foundation: module, dark tokens, token conversion | 1-4 | — | yes | in-progress | — |
 | 2 | Header toggle, system default, no-flash, persistence | 5-6 | 1 | yes | pending | — |
 
 ## Critical Implementation Details
