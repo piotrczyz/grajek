@@ -32,7 +32,7 @@ colors:
   poster-dark-surface: "#2A2738"
   poster-dark-muted: "#C9C5DA"
   poster-dark-staff: "#3F3B54"
-  poster-red: "#FF4B2B"
+  poster-red: "#FF1F1F"
   on-poster-red: "#16141F"
   poster-blue: "#2B4BFF"
   on-poster-blue: "#FFFFFF"

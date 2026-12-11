@@ -43,9 +43,9 @@ The accent is one CSS custom property; the highlight tone is a related hardcoded
 
 ### Phase 1: Bright red main accent
 #### Automated
-- [ ] 1.1 `grep -q -- '--poster-red: #ff1f1f;' src/design/poster.css` exits 0
-- [ ] 1.2 `! grep -rqiE 'ff4b2b|bd371e' src context/foundation/design-system.md` exits 0
-- [ ] 1.3 `pnpm lint && pnpm typecheck` exits 0
-- [ ] 1.4 `pnpm test` exits 0
+- [x] 1.1 `grep -q -- '--poster-red: #ff1f1f;' src/design/poster.css` exits 0
+- [x] 1.2 `! grep -rqiE 'ff4b2b|bd371e' src context/foundation/design-system.md` exits 0
+- [x] 1.3 `pnpm lint && pnpm typecheck` exits 0
+- [x] 1.4 `pnpm test` exits 0
 #### Manual
 - [ ] 1.5 At 390px the "Graj" button, the "Zagrałem!" button and the start circle show bright red with readable ink text
