@@ -12,8 +12,8 @@
   --poster-surface: #fff;
   --poster-line: var(--poster-ink);
   --poster-muted: #55516a;
-  --poster-highlight: #bd371e;
-  --poster-red: #ff4b2b;
+  --poster-highlight: #c40000;
+  --poster-red: #ff1f1f;
   --poster-blue: #2b4bff;
   --poster-yellow: #ffc531;
   --poster-display: 'Bricolage Grotesque', var(--font-sans);
@@ -174,7 +174,7 @@
 .week-staff-track i { position: absolute; left: 50%; translate: -50%; }
 .week-staff-note, .week-staff-today { width: min(65%, 24px); height: 16px; border-radius: 50%; rotate: -18deg; }
 .week-staff-note { background: var(--poster-ink); }
-.week-staff-today { border: 2px dashed #bd371e; background: #fff; }
+.week-staff-today { border: 2px dashed #c40000; background: #fff; }
 .week-staff-rest { width: 14px; height: 6px; border-radius: 2px; background: #8a86a0; }
 
 .start-stage {
@@ -309,7 +309,7 @@
   --poster-surface: #fff;
   --poster-line: #16141f;
   --poster-muted: #55516a;
-  --poster-highlight: #bd371e;
+  --poster-highlight: #c40000;
   color-scheme: light;
 }
 
