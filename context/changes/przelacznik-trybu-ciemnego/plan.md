@@ -44,7 +44,7 @@ Two increments, stacked: (1) theme foundation — module, dark tokens, token con
 | # | Name | Phases | Depends on | User-visible | Status | PR |
 |---|---|---|---|---|---|---|
 | 1 | Theme foundation: module, dark tokens, token conversion | 1-4 | — | yes | done | — |
-| 2 | Header toggle, system default, no-flash, persistence | 5-6 | 1 | yes | pending | — |
+| 2 | Header toggle, system default, no-flash, persistence | 5-6 | 1 | yes | in-progress | — |
 
 ## Critical Implementation Details
 - **Rule shared by script and module.** Effective theme = stored value if it is exactly `light` or `dark`, else `matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'`. Guard every `localStorage` and `matchMedia` call (blocked storage, jsdom).
