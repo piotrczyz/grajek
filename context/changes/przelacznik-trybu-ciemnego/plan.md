@@ -209,8 +209,8 @@ The inline script is a few lines and blocks nothing; no new network requests, no
 
 ### Phase 4: Convert hard-coded colours in components
 #### Automated
-- [x] 4.1 `grep -rnE "\b(bg-white|text-slate-[0-9]+|text-blue-[0-9]+|bg-blue-[0-9]+|bg-red-[0-9]+|border-red-[0-9]+|bg-amber-[0-9]+)\b" src --include=*.tsx --exclude=*.test.tsx` returns nothing.
-- [x] 4.2 `pnpm test && pnpm lint && pnpm typecheck && pnpm build` passes.
+- [x] 4.1 `grep -rnE "\b(bg-white|text-slate-[0-9]+|text-blue-[0-9]+|bg-blue-[0-9]+|bg-red-[0-9]+|border-red-[0-9]+|bg-amber-[0-9]+)\b" src --include=*.tsx --exclude=*.test.tsx` returns nothing. — dd8f19f
+- [x] 4.2 `pnpm test && pnpm lint && pnpm typecheck && pnpm build` passes. — dd8f19f
 - [ ] 4.3 `pnpm exec playwright test e2e/theme-dark.spec.ts` still passes.
 #### Manual
 - [ ] 4.4 Dziennik, profil and the update bar viewed in forced dark at 390 px and 320 px: readable, visible focus ring, no white boxes.
