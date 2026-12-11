@@ -18,7 +18,7 @@ Out of scope: PWA icons (`public/icon.svg` and the generated PNGs), blue/yellow 
 ## Increments
 | # | Name | Phases | Depends on | User-visible | Status | PR |
 |---|---|---|---|---|---|---|
-| 1 | Bright red main accent | 1 | — | yes | in-progress | — |
+| 1 | Bright red main accent | 1 | — | yes | done | — |
 
 ## Phase 1: Bright red main accent
 ### Overview
