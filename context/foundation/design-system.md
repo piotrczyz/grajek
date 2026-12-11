@@ -21,6 +21,24 @@ Paleta opiera się na chłodnym papierze (`poster-paper`), głębokim atramencie
 - **Żółcień (`poster-yellow`):** Tryb *Razem*, wyróżnione nuty do akordu, karta metryk *Migawki* i cel tygodnia.
 - **Nocny atrament (`poster-dark-surface`):** Tryb skupienia podczas aktywnego grania (*Graj*) i ciemnych sekcji statystyk.
 
+### Tryb ciemny
+
+Grajek ma jasny i ciemny motyw. Motyw jest ustawiany atrybutem `data-theme="light|dark"` na `<html>` i przełącza tokeny ról w `poster.css`; komponenty nadal używają tych samych tokenów (`--poster-text`, `--poster-surface`, `--poster-line`, `--poster-muted`, `--poster-highlight`, `--poster-edge`, `--poster-staff`, `--poster-subtle`), nigdy stałych kolorów. Do pierwszego wyboru motyw podąża za ustawieniem systemu (`prefers-color-scheme`), a wybór z przełącznika zapisuje się na urządzeniu (`localStorage`, klucz `grajek.theme`) i wygrywa z systemem. Skrypt w `index.html` ustawia motyw przed pierwszym malowaniem, więc nie ma błysku złego motywu; `theme-color` i `color-scheme` zmieniają się razem z motywem.
+
+| Rola | Jasny | Ciemny |
+| --- | --- | --- |
+| Papier (`--poster-paper`) | `poster-paper` `#ECEBF3` | `poster-ink` `#16141F` |
+| Tekst (`--poster-text`) | `poster-ink` `#16141F` | biały `#FFFFFF` |
+| Powierzchnia (`--poster-surface`) | `poster-white` `#FFFFFF` | `poster-dark-surface` `#2A2738` |
+| Linia (`--poster-line`) | `poster-ink` | `#807A96` |
+| Tekst pomocniczy (`--poster-muted`) | `poster-ink-muted` `#55516A` | `poster-dark-muted` `#C9C5DA` |
+| Wyróżnienie (`--poster-highlight`) | `#BD371E` | `poster-yellow` `#FFC531` |
+| Krawędź i cień offsetowy (`--poster-edge`) | `poster-ink` | czarny `#000000` |
+| Pięciolinia (`--poster-staff`) | `poster-staff-light` `#D5D3E0` | `poster-dark-staff` `#3F3B54` |
+| Subtelny akcent (`--poster-subtle`) | `poster-ink-subtle` `#8A86A0` | bez zmian |
+
+`poster-ink` oznacza tekst na wypełnieniach w barwach marki (cynober, kobalt, żółcień) i nie zmienia się w ciemnym motywie, tak samo jak trio barw i ich kolory `on-`. *Graj*, *Dograj się* i *Razem* zachowują własną tożsamość trybu (ciemny nocny atrament, kobalt, żółcień) w obu motywach.
+
 ```yaml
 colors:
   poster-paper: "#ECEBF3"
@@ -178,6 +196,7 @@ Główny arkusz wspólnych stylów to [poster.css](../../src/design/poster.css).
 | --- | --- | --- |
 | Akcje i nawigacja | `.poster-action`, `.poster-button`, `.poster-back` | [GrajScreen](../../src/graj/GrajScreen.tsx), [StartScreen](../../src/start/StartScreen.tsx) |
 | Karty i kafelki | `.poster-panel`, `.start-tile`, `.poster-summary-feature` | [StartScreen](../../src/start/StartScreen.tsx), [SnapshotCard](../../src/snapshot/SnapshotCard.tsx) |
+| Przełącznik motywu | `.poster-theme-toggle` (okrągły przycisk 44 px; pokazuje ikonę motywu, na który przełącza: księżyc w jasnym, słońce w ciemnym) | [ThemeToggle](../../src/theme/ThemeToggle.tsx), [StartScreen](../../src/start/StartScreen.tsx) |
 | Pigułki i nuty | `.poster-profile-pill`, `.snapshot-notes`, `.week-staff` | [StartScreen](../../src/start/StartScreen.tsx), [SnapshotCard](../../src/snapshot/SnapshotCard.tsx), [WeekStaff](../../src/start/WeekStaff.tsx) |
 | Typografia | `--poster-display`, `--font-sans` i style nagłówków `.poster-app` | [GrajScreen](../../src/graj/GrajScreen.tsx), [StartScreen](../../src/start/StartScreen.tsx) |
 
@@ -186,5 +205,6 @@ Przy zmianie UI użyj istniejącego komponentu, klasy lub tokenu, jeśli pasuje 
 ## Sprawdzenie przed oddaniem zmiany UI
 
 - Porównaj zmieniany widok ze specyfikacją. Sprawdź kolory według ich roli, typografię, odstępy, obramowania, cienie i polskie komunikaty.
+- Sprawdź widok w obu motywach, jasnym i ciemnym (kontrast tekstu co najmniej 4,5:1, widoczne obramowania, cienie i fokus). Używaj tokenów ról, nie stałych kolorów.
 - Obejrzyj widok przy szerokości 390 px i na węższym ekranie. Sprawdź czytelność, kontrast, widoczny fokus i stany interakcji, których dotyczy zmiana. Jeżeli zmieniasz animację, sprawdź też `prefers-reduced-motion`.
 - W opisie pull requesta podaj, co sprawdzono. Przy widocznej zmianie dołącz zrzut lub nagranie zmienionego widoku.

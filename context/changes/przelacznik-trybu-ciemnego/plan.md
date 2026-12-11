@@ -226,6 +226,6 @@ The inline script is a few lines and blocks nothing; no new network requests, no
 #### Automated
 - [ ] 6.1 `pnpm exec playwright test e2e/theme.spec.ts e2e/installability.spec.ts` passes.
 - [ ] 6.2 `pnpm test:e2e` passes (full suite once; a browser or server that will not start is `SKIPPED` per rs-core §11).
-- [ ] 6.3 `grep -q "tryb ciemny\|Tryb ciemny\|dark" context/foundation/design-system.md` succeeds.
+- [x] 6.3 `grep -q "tryb ciemny\|Tryb ciemny\|dark" context/foundation/design-system.md` succeeds.
 #### Manual
 - [ ] 6.4 PR summary lists the "Sprawdzenie przed oddaniem zmiany UI" result: both themes at 390 px and a narrower screen, contrast, focus, no motion beyond 100 ms state change; with screenshots of start (light/dark) and dziennik (dark).
