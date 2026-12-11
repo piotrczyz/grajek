@@ -6,9 +6,13 @@ import { requestPersistentStorage } from './storage/index.ts';
 import { createIndexedDbPracticeStore } from './practice/index.ts';
 import { startReminderSync, withReminderSync } from './reminder/index.ts';
 import { StartShell } from './start/index.ts';
+import { initTheme } from './theme/index.ts';
 // Hidden note-recognition spike (?spike=nuty): a lazy chunk, never in the main bundle.
 import { LazySpikeScreen } from './spike-nuty/lazy.ts';
 import { isSpikeRoute } from './spike-nuty/route.ts';
+
+// Keeps following the system theme until the visitor picks one (index.html applied it before paint).
+initTheme();
 
 // Best effort, fire-and-forget: never blocks or breaks rendering.
 void requestPersistentStorage();

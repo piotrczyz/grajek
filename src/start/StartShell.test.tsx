@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto';
-import { act, fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createIndexedDbPracticeStore } from '../practice/index.ts';
 import { openDb } from '../storage/index.ts';
@@ -88,6 +88,13 @@ describe('start screen', () => {
     expect(screen.getByRole('button', { name: /Razem/ })).toBeEnabled();
     expect(screen.queryAllByText('wkrótce')).toHaveLength(0);
     expect(screen.getByRole('link', { name: 'Dziennik ćwiczeń' })).toHaveAttribute('href', '#dziennik');
+  });
+
+  it('puts the theme toggle in the header next to the profile pill', () => {
+    render(<StartShell practiceStore={practiceStore()} />);
+    const header = screen.getByRole('banner');
+    expect(within(header).getByRole('button', { name: /^Włącz tryb (ciemny|jasny)$/ })).toBeInTheDocument();
+    expect(within(header).getByRole('link', { name: 'Utwórz profil' })).toBeInTheDocument();
   });
 
   it('opens Graj from the entry and comes back', () => {

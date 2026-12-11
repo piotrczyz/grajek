@@ -4,6 +4,7 @@ import { DEFAULT_STYLE_ID, findStyle } from '../graj/repertoire/index.ts';
 import { createIndexedDbPlaySessionStore, type PlaySession } from '../played-minutes/index.ts';
 import { dayKey, weekDays } from '../practice/week.ts';
 import { createIndexedDbProfileStore, type Profile } from '../profile/index.ts';
+import { ThemeToggle } from '../theme/index.ts';
 import { APP_NAME, LOG_LINK } from './copy.ts';
 import type { Route } from './route.ts';
 import { WeekStaff } from './WeekStaff.tsx';
@@ -52,9 +53,12 @@ export function StartScreen({ onNavigate }: { onNavigate: (route: Route) => void
     <section aria-labelledby="start-title" className="start-screen">
       <header className="start-header">
         <h1 id="start-title" className="poster-wordmark">{APP_NAME}</h1>
-        <a className="poster-profile-pill" href={profile ? '#dziennik' : '#profil'}>
-          {profile ? `${profile.name} · ${profile.instrument.name}` : 'Utwórz profil'}
-        </a>
+        <div className="start-header-actions">
+          <a className="poster-profile-pill" href={profile ? '#dziennik' : '#profil'}>
+            {profile ? `${profile.name} · ${profile.instrument.name}` : 'Utwórz profil'}
+          </a>
+          <ThemeToggle />
+        </div>
       </header>
 
       <a href="#dziennik" className="poster-panel start-week">

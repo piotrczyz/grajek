@@ -180,6 +180,30 @@
 }
 .poster-profile-pill::before { background: var(--poster-blue); }
 
+.start-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.start-header-actions .poster-profile-pill { min-width: 0; }
+
+.poster-theme-toggle {
+  display: inline-flex;
+  flex: 0 0 44px;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 2px solid var(--poster-line);
+  border-radius: 50%;
+  background: var(--poster-surface);
+  color: var(--poster-text);
+  transition: background-color 100ms ease-out, color 100ms ease-out;
+}
+.poster-theme-toggle svg { width: 22px; height: 22px; }
+
 .start-screen {
   display: flex;
   flex-direction: column;

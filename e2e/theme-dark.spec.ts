@@ -1,13 +1,9 @@
 import { expect, test, type Page } from '@playwright/test';
 
-// Forces the dark theme on <html> before the app loads (the header toggle arrives separately).
+// Forces the dark theme before the app loads, the way a visitor's stored pick does.
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
-    const force = () => {
-      document.documentElement.dataset.theme = 'dark';
-    };
-    if (document.documentElement) force();
-    document.addEventListener('DOMContentLoaded', force);
+    localStorage.setItem('grajek.theme', 'dark');
   });
 });
 
