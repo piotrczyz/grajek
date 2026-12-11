@@ -1,7 +1,7 @@
 ---
 change_id: main-accent-bright-red
 title: Change the main accent color of the page to bright red
-status: implementing
+status: implemented
 created: 2026-12-11
 updated: 2026-12-11
 archived_at: null
