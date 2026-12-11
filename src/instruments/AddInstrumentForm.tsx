@@ -100,7 +100,7 @@ export function AddInstrumentForm({ instruments, profileStore, onAdded, onCancel
             maxLength={NAME_MAX_LENGTH}
             autoComplete="off"
             autoFocus
-            className="min-h-14 rounded-2xl border-2 border-poster-line bg-white px-4 text-xl text-poster-on-paper"
+            className="min-h-14 rounded-2xl border-2 border-poster-line bg-poster-surface px-4 text-xl text-poster-ink"
           />
         </div>
       )}

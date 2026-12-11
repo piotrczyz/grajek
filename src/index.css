@@ -8,6 +8,18 @@
   --color-poster-yellow: #ffc531;
 }
 
+/* The hidden spike page (?spike=nuty) stays a light island in both themes; these do not follow the theme. */
+@theme {
+  --color-spike-paper: #fff;
+  --color-spike-ink: #0f172a;
+  --color-spike-muted: #475569;
+  --color-spike-selected: #dbeafe;
+  --color-spike-action: #1e3a8a;
+  --color-spike-danger: #b91c1c;
+  --color-spike-danger-soft: #fef2f2;
+  --color-spike-danger-line: #fca5a5;
+}
+
 @theme inline {
   --color-poster-ink: var(--poster-text);
   --color-poster-on-paper: #16141f;

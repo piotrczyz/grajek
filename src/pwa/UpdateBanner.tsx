@@ -17,12 +17,12 @@ export function UpdateBanner() {
       className="fixed inset-x-0 bottom-0 z-50 flex justify-center px-4"
       style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
     >
-      <div className="flex w-full max-w-sm items-center justify-between gap-3 rounded-2xl bg-white px-4 py-2 text-blue-950 shadow-lg">
+      <div className="flex w-full max-w-sm items-center justify-between gap-3 update-bar rounded-2xl border-2 border-poster-line bg-poster-surface px-4 py-2 text-poster-ink shadow-lg">
         <p className="text-lg font-semibold">{UPDATE_AVAILABLE}</p>
         <button
           type="button"
           onClick={applyUpdate}
-          className="min-h-12 rounded-2xl bg-amber-300 px-4 text-lg font-extrabold text-blue-950"
+          className="min-h-12 rounded-2xl bg-poster-yellow px-4 text-lg font-extrabold text-poster-on-paper"
         >
           {UPDATE_RELOAD_BUTTON}
         </button>

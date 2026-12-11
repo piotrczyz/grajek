@@ -64,16 +64,16 @@ function RecognitionEstimatePanel({ view }: { view: EstimateView }) {
         <section aria-label={copy.ESTIMATE_HEADING} className="mt-2 flex flex-col gap-2">
           <h3 className="text-sm font-semibold">{copy.ESTIMATE_HEADING}</h3>
           <dl className="grid grid-cols-2 gap-x-4 font-mono text-xs">
-            <dt className="text-slate-600">{copy.ESTIMATE_ACCURACY}</dt>
+            <dt className="text-spike-muted">{copy.ESTIMATE_ACCURACY}</dt>
             <dd>{ratio(estimate.estimatedAccuracy)}</dd>
-            <dt className="text-slate-600">{copy.ESTIMATE_VERSION}</dt>
+            <dt className="text-spike-muted">{copy.ESTIMATE_VERSION}</dt>
             <dd>{estimate.heuristicVersion}</dd>
           </dl>
           <h4 className="text-xs font-semibold">{copy.SIGNALS_HEADING}</h4>
           <dl className="grid grid-cols-2 gap-x-4 font-mono text-xs">
             {signals.map(([label, value]) => (
               <div key={label} className="contents">
-                <dt className="text-slate-600">{label}</dt>
+                <dt className="text-spike-muted">{label}</dt>
                 <dd>{value}</dd>
               </div>
             ))}
@@ -81,7 +81,7 @@ function RecognitionEstimatePanel({ view }: { view: EstimateView }) {
           <h4 className="text-xs font-semibold">{copy.ESTIMATE_NOTES_HEADING}</h4>
           <table className="w-full table-auto text-xs">
             <thead>
-              <tr className="text-left text-slate-600">
+              <tr className="text-left text-spike-muted">
                 {copy.ESTIMATE_NOTE_COLUMNS.map((column) => (
                   <th key={column} className="px-1">
                     {column}
@@ -121,7 +121,7 @@ function LiveReading({ live, instrument }: { live: PitchFrame | null; instrument
     <dl className="grid grid-cols-2 gap-x-4 font-mono text-sm">
       {rows.map(([label, value]) => (
         <div key={label} className="contents">
-          <dt className="text-slate-600">{label}</dt>
+          <dt className="text-spike-muted">{label}</dt>
           <dd>{value}</dd>
         </div>
       ))}
@@ -138,19 +138,19 @@ export function DiagnosticsPanel({ live, instrument, events, latencyMs, timing, 
         <h3 className="text-sm font-semibold">{copy.LIVE_HEADING}</h3>
         <LiveReading live={live} instrument={instrument} />
         {latencyMs !== null && (
-          <p className="font-mono text-xs text-slate-600">
+          <p className="font-mono text-xs text-spike-muted">
             {copy.LATENCY}: {latencyMs.toFixed(0)} ms
           </p>
         )}
         {timing !== null && (
           <dl className="mt-1 grid grid-cols-2 gap-x-4 font-mono text-xs">
-            <dt className="text-slate-600">{copy.MEAN_OFFSET}</dt>
+            <dt className="text-spike-muted">{copy.MEAN_OFFSET}</dt>
             <dd>
               {offset(timing.meanMs)} {copy.offsetSamples(timing.samples)}
             </dd>
-            <dt className="text-slate-600">{copy.MEDIAN_OFFSET}</dt>
+            <dt className="text-spike-muted">{copy.MEDIAN_OFFSET}</dt>
             <dd>{offset(timing.medianMs)}</dd>
-            <dt className="text-slate-600">{copy.APPLIED_CORRECTION}</dt>
+            <dt className="text-spike-muted">{copy.APPLIED_CORRECTION}</dt>
             <dd>{offset(timing.correctionMs)}</dd>
           </dl>
         )}

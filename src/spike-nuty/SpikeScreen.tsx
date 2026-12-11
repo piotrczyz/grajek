@@ -90,7 +90,7 @@ function Cue({ prepLeft, beat }: { prepLeft: number | null; beat: Beat | null })
     <div aria-live="polite" className="flex flex-col items-center py-2 text-center">
       <p className="text-2xl font-bold">{label}</p>
       <p className="text-7xl font-bold tabular-nums">{big}</p>
-      <p className="text-sm text-slate-600">{small}</p>
+      <p className="text-sm text-spike-muted">{small}</p>
     </div>
   );
 }
@@ -116,7 +116,7 @@ function NotesTable({ rows, selected }: { rows: NoteRow[]; selected: StaffSelect
   return (
     <table className="w-full table-auto text-xs">
       <thead>
-        <tr className="text-left text-slate-600">
+        <tr className="text-left text-spike-muted">
           {copy.NOTE_COLUMNS.map((column) => (
             <th key={column} className="px-0.5">
               {column}
@@ -132,7 +132,7 @@ function NotesTable({ rows, selected }: { rows: NoteRow[]; selected: StaffSelect
               if (el) rowRefs.current.set(row.nr, el);
               else rowRefs.current.delete(row.nr);
             }}
-            className={`border-t align-top [&>td]:px-0.5 [&>td]:break-words ${row.nr === selectedNr ? 'bg-blue-100' : ''}`}
+            className={`border-t align-top [&>td]:px-0.5 [&>td]:break-words ${row.nr === selectedNr ? 'bg-spike-selected' : ''}`}
           >
             <td>{row.nr}</td>
             <td>{row.expected}</td>
@@ -358,7 +358,7 @@ export default function SpikeScreen() {
 
   return (
     // White page: the app's brand background would hide the black staff.
-    <div className="h-full overflow-y-auto bg-white text-slate-900">
+    <div className="h-full overflow-y-auto bg-spike-paper text-spike-ink [color-scheme:light]">
     <main
       className="mx-auto flex max-w-xl flex-col gap-4 px-4 text-left"
       style={{
@@ -374,7 +374,7 @@ export default function SpikeScreen() {
             <h2 className="font-semibold">{copy.SCORE_HEADING}</h2>
             <p className="text-4xl font-bold">{copy.scoreLabel(result.scorePercent)}</p>
             <p className="text-lg">{copy.summaryText(summarize(result))}</p>
-            <p className="text-xs text-slate-600">{copy.pitchLabel(result.pitchPercent)}</p>
+            <p className="text-xs text-spike-muted">{copy.pitchLabel(result.pitchPercent)}</p>
             <ul className="grid grid-cols-2 gap-x-3 text-sm">
               {copy.LEGEND.map(([grade, text]) => (
                 <li key={grade} className="flex items-center gap-2">
@@ -395,14 +395,14 @@ export default function SpikeScreen() {
 
           <section aria-label={copy.NOTES_TABLE_HEADING}>
             <h2 className="font-semibold">{copy.NOTES_TABLE_HEADING}</h2>
-            <p className="text-xs text-slate-600">{copy.NOTES_TABLE_HINT}</p>
+            <p className="text-xs text-spike-muted">{copy.NOTES_TABLE_HINT}</p>
             <NotesTable rows={rows} selected={selected} />
           </section>
 
           <div className="flex flex-col gap-2">
             <button
               type="button"
-              className="rounded bg-blue-900 px-4 py-3 font-bold text-white"
+              className="rounded bg-spike-action px-4 py-3 font-bold text-white"
               onClick={() => void start()}
             >
               {copy.PLAY_AGAIN_BUTTON}
@@ -414,7 +414,7 @@ export default function SpikeScreen() {
         </>
       ) : (
         <>
-          <p className="text-sm text-slate-600">{copy.INTRO}</p>
+          <p className="text-sm text-spike-muted">{copy.INTRO}</p>
 
           <section className="flex flex-col gap-3">
             {!busy && (
@@ -502,7 +502,7 @@ export default function SpikeScreen() {
             {busy ? (
               <button
                 type="button"
-                className="rounded bg-red-700 px-4 py-3 font-bold text-white"
+                className="rounded bg-spike-danger px-4 py-3 font-bold text-white"
                 onClick={() => stop(bpm, 'stopped')}
               >
                 {copy.STOP_BUTTON}
@@ -510,7 +510,7 @@ export default function SpikeScreen() {
             ) : (
               <button
                 type="button"
-                className="rounded bg-blue-900 px-4 py-3 font-bold text-white"
+                className="rounded bg-spike-action px-4 py-3 font-bold text-white"
                 onClick={() => void start()}
               >
                 {copy.START_BUTTON}
@@ -518,7 +518,7 @@ export default function SpikeScreen() {
             )}
 
             {phase === 'error' && micError !== null && (
-              <div role="alert" className="flex flex-col gap-2 rounded border border-red-300 bg-red-50 p-3">
+              <div role="alert" className="flex flex-col gap-2 rounded border border-spike-danger-line bg-spike-danger-soft p-3">
                 <p>{MIC_MESSAGES[micError]}</p>
                 <button
                   type="button"
@@ -549,7 +549,7 @@ export default function SpikeScreen() {
           {copy.AUTO_LATENCY_LABEL}
         </label>
         {phase === 'idle' ? (
-          <p className="text-sm text-slate-600">{copy.DIAGNOSTICS_EMPTY}</p>
+          <p className="text-sm text-spike-muted">{copy.DIAGNOSTICS_EMPTY}</p>
         ) : (
           <DiagnosticsPanel
             live={live}
@@ -562,7 +562,7 @@ export default function SpikeScreen() {
         )}
       </section>
 
-      <section className="flex flex-col gap-1 text-sm text-slate-600">
+      <section className="flex flex-col gap-1 text-sm text-spike-muted">
         <p>{copy.TELEMETRY_NOTICE}</p>
         <label className="flex items-center gap-2">
           <input type="checkbox" checked={telemetryOn} onChange={(e) => changeTelemetry(e.target.checked)} />

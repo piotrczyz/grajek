@@ -202,15 +202,15 @@ The inline script is a few lines and blocks nothing; no new network requests, no
 
 ### Phase 3: Convert hard-coded colours in CSS
 #### Automated
-- [x] 3.1 `pnpm build && pnpm test` passes.
+- [x] 3.1 `pnpm build && pnpm test` passes. — ce81e98
 - [ ] 3.2 `pnpm exec playwright test e2e/theme-dark.spec.ts` passes: with `data-theme='dark'` forced on `<html>` before load, the start, `#dziennik` (with a created profile), `#profil` and `#raport` screens have no visible text node with contrast below 4.5:1 against its effective background (computed styles, ancestors walked past transparent backgrounds).
 #### Manual
 - [ ] 3.3 Start screen at 390 px in dark (forced) shows staff lines, week notes, today marker and rest notes visibly, not lost in the paper.
 
 ### Phase 4: Convert hard-coded colours in components
 #### Automated
-- [ ] 4.1 `grep -rnE "\b(bg-white|text-slate-[0-9]+|text-blue-[0-9]+|bg-blue-[0-9]+|bg-red-[0-9]+|border-red-[0-9]+|bg-amber-[0-9]+)\b" src --include=*.tsx --exclude=*.test.tsx` returns nothing.
-- [ ] 4.2 `pnpm test && pnpm lint && pnpm typecheck && pnpm build` passes.
+- [x] 4.1 `grep -rnE "\b(bg-white|text-slate-[0-9]+|text-blue-[0-9]+|bg-blue-[0-9]+|bg-red-[0-9]+|border-red-[0-9]+|bg-amber-[0-9]+)\b" src --include=*.tsx --exclude=*.test.tsx` returns nothing.
+- [x] 4.2 `pnpm test && pnpm lint && pnpm typecheck && pnpm build` passes.
 - [ ] 4.3 `pnpm exec playwright test e2e/theme-dark.spec.ts` still passes.
 #### Manual
 - [ ] 4.4 Dziennik, profil and the update bar viewed in forced dark at 390 px and 320 px: readable, visible focus ring, no white boxes.

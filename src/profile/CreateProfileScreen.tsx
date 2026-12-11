@@ -60,7 +60,7 @@ export function CreateProfileScreen({ store, onCreated, continueToPlay = false }
             onChange={(event) => setName(event.target.value)}
             maxLength={NAME_MAX_LENGTH}
             autoComplete="off"
-            className="min-h-14 rounded-2xl border-2 border-poster-line bg-white px-4 text-xl text-poster-on-paper"
+            className="min-h-14 rounded-2xl border-2 border-poster-line bg-poster-surface px-4 text-xl text-poster-ink"
           />
         </div>
 
@@ -96,7 +96,7 @@ export function CreateProfileScreen({ store, onCreated, continueToPlay = false }
                 maxLength={NAME_MAX_LENGTH}
                 autoComplete="off"
                 autoFocus
-                className="min-h-14 rounded-2xl border-2 border-poster-line bg-white px-4 text-xl text-poster-on-paper"
+                className="min-h-14 rounded-2xl border-2 border-poster-line bg-poster-surface px-4 text-xl text-poster-ink"
               />
             </div>
           )}

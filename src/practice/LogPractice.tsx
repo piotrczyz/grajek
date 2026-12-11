@@ -136,7 +136,7 @@ export function LogPractice({
         <div role="radiogroup" aria-labelledby={dayLabelId} className="relative flex flex-nowrap gap-2">
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute inset-x-4 top-1/2 h-0.5 -translate-y-1/2 bg-white/30"
+            className="pointer-events-none absolute inset-x-4 top-1/2 h-0.5 -translate-y-1/2 bg-poster-surface/30"
           />
           {[...days].reverse().map((key) => {
             const index = days.indexOf(key);
@@ -197,7 +197,7 @@ export function LogPractice({
               onChange={(event) => setNote(event.target.value)}
               maxLength={NOTE_MAX_LENGTH}
               autoComplete="off"
-              className="min-h-14 rounded-2xl border-2 border-poster-line bg-white px-4 text-xl text-poster-on-paper"
+              className="min-h-14 rounded-2xl border-2 border-poster-line bg-poster-surface px-4 text-xl text-poster-ink"
             />
           </div>
           <div className="flex flex-col gap-2">

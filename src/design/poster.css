@@ -20,7 +20,7 @@
   --poster-paper: var(--poster-ink);
 }
 
-.poster-app {
+.poster-app, .update-bar {
   --poster-text: var(--poster-ink);
   --poster-surface: #fff;
   --poster-line: var(--poster-ink);
@@ -34,7 +34,9 @@
   --poster-blue: #2b4bff;
   --poster-yellow: #ffc531;
   --poster-display: 'Bricolage Grotesque', var(--font-sans);
+}
 
+.poster-app {
   height: 100%;
   overflow-y: auto;
   background: var(--poster-paper);
@@ -52,8 +54,9 @@
   color-scheme: dark;
 }
 
-/* Dark theme role tokens. Graj, Dograj and Razem keep their own mode identity and are left out. */
-:root[data-theme='dark'] .poster-app:not(.poster-app--graj, .poster-app--dograj, .poster-app--razem) {
+/* Dark theme role tokens. Graj, Dograj and Razem keep their own mode identity and are left out.
+   The update bar sits outside .poster-app and carries the same tokens. */
+:root[data-theme='dark'] :is(.poster-app:not(.poster-app--graj, .poster-app--dograj, .poster-app--razem), .update-bar) {
   --poster-text: #fff;
   --poster-surface: #2a2738;
   --poster-line: #807a96;

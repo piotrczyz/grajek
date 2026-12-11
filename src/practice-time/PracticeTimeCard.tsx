@@ -40,7 +40,7 @@ interface PracticeTimeCardProps {
 const primaryButton =
   'min-h-14 rounded-2xl bg-poster-yellow px-6 text-2xl font-extrabold text-poster-on-paper disabled:opacity-40';
 const secondaryButton = 'min-h-14 rounded-2xl border-2 border-poster-line bg-poster-surface px-6 text-xl font-semibold';
-const inputClass = 'min-h-14 w-full rounded-2xl border-2 border-poster-line bg-white px-4 text-xl text-poster-on-paper';
+const inputClass = 'min-h-14 w-full rounded-2xl border-2 border-poster-line bg-poster-surface px-4 text-xl text-poster-ink';
 
 const dayToggleClass = (pressed: boolean) =>
   [
