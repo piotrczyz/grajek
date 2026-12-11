@@ -188,15 +188,15 @@ The inline script is a few lines and blocks nothing; no new network requests, no
 
 ### Phase 1: Theme module
 #### Automated
-- [x] 1.1 `pnpm vitest run src/theme` passes: stored value wins over system; invalid stored value ignored; no stored value follows system and reacts to a system change; a stored pick ignores later system changes; `setTheme` persists and sets `data-theme`, `color-scheme` and the theme-color meta; blocked `localStorage` and missing `matchMedia` do not throw.
-- [x] 1.2 `pnpm typecheck && pnpm lint` passes.
+- [x] 1.1 `pnpm vitest run src/theme` passes: stored value wins over system; invalid stored value ignored; no stored value follows system and reacts to a system change; a stored pick ignores later system changes; `setTheme` persists and sets `data-theme`, `color-scheme` and the theme-color meta; blocked `localStorage` and missing `matchMedia` do not throw. — bccb29c
+- [x] 1.2 `pnpm typecheck && pnpm lint` passes. — bccb29c
 #### Manual
 - [ ] 1.3 None.
 
 ### Phase 2: Dark token set
 #### Automated
-- [ ] 2.1 `pnpm build` passes.
-- [ ] 2.2 `pnpm test` passes (no regression).
+- [x] 2.1 `pnpm build` passes.
+- [x] 2.2 `pnpm test` passes (no regression).
 #### Manual
 - [ ] 2.3 With `data-theme="dark"` set by hand in devtools, the start screen shows ink paper, `#2A2738` panels, visible borders and shadows; with it removed nothing differs from before the change.
 

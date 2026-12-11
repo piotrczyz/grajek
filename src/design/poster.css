@@ -1,6 +1,13 @@
 :root {
   --poster-paper: #ecebf3;
+  /* Ink on brand fills (red, blue, yellow) in both themes; the themed text colour is --poster-text. */
   --poster-ink: #16141f;
+}
+
+/* Dark theme: <html data-theme='dark'> (src/theme). Role tokens are swapped on .poster-app below. */
+:root[data-theme='dark'] {
+  --poster-paper: var(--poster-ink);
+  color-scheme: dark;
 }
 
 :root:has(.poster-app--graj):not(:has(.graj-ended)) {
@@ -13,6 +20,10 @@
   --poster-line: var(--poster-ink);
   --poster-muted: #55516a;
   --poster-highlight: #bd371e;
+  --poster-edge: var(--poster-ink);
+  --poster-staff: #d5d3e0;
+  --poster-subtle: #8a86a0;
+  --poster-accent: #2b4bff;
   --poster-red: #ff4b2b;
   --poster-blue: #2b4bff;
   --poster-yellow: #ffc531;
@@ -33,6 +44,18 @@
   --poster-muted: #d7d4e4;
   --poster-highlight: #ffc531;
   color-scheme: dark;
+}
+
+/* Dark theme role tokens. Graj, Dograj and Razem keep their own mode identity and are left out. */
+:root[data-theme='dark'] .poster-app:not(.poster-app--graj, .poster-app--dograj, .poster-app--razem) {
+  --poster-text: #fff;
+  --poster-surface: #2a2738;
+  --poster-line: #807a96;
+  --poster-muted: #c9c5da;
+  --poster-highlight: #ffc531;
+  --poster-edge: #000;
+  --poster-staff: #3f3b54;
+  --poster-accent: #ffc531;
 }
 
 .poster-app h1, .poster-app h2, .poster-wordmark {
@@ -304,7 +327,7 @@
   .start-stage { min-height: 15.75rem; }
 }
 
-.poster-app--graj:has(.graj-ended) {
+:root:not([data-theme='dark']) .poster-app--graj:has(.graj-ended) {
   --poster-text: #16141f;
   --poster-surface: #fff;
   --poster-line: #16141f;
