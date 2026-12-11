@@ -217,8 +217,8 @@ The inline script is a few lines and blocks nothing; no new network requests, no
 
 ### Phase 5: Header toggle, system default and no-flash
 #### Automated
-- [x] 5.1 `pnpm vitest run src/theme src/start` passes (toggle renders correct label per theme, click flips theme and persists, start screen contains the toggle in its header).
-- [x] 5.2 `pnpm test && pnpm lint && pnpm typecheck && pnpm build` passes.
+- [x] 5.1 `pnpm vitest run src/theme src/start` passes (toggle renders correct label per theme, click flips theme and persists, start screen contains the toggle in its header). — 7945377
+- [x] 5.2 `pnpm test && pnpm lint && pnpm typecheck && pnpm build` passes. — 7945377
 #### Manual
 - [ ] 5.3 Toggle at 390 px and 320 px in both themes: visible, 44 px target, focus ring visible, header not overflowing; icon matches the next action.
 
@@ -226,6 +226,6 @@ The inline script is a few lines and blocks nothing; no new network requests, no
 #### Automated
 - [ ] 6.1 `pnpm exec playwright test e2e/theme.spec.ts e2e/installability.spec.ts` passes.
 - [ ] 6.2 `pnpm test:e2e` passes (full suite once; a browser or server that will not start is `SKIPPED` per rs-core §11).
-- [x] 6.3 `grep -q "tryb ciemny\|Tryb ciemny\|dark" context/foundation/design-system.md` succeeds.
+- [x] 6.3 `grep -q "tryb ciemny\|Tryb ciemny\|dark" context/foundation/design-system.md` succeeds. — 53cb419
 #### Manual
 - [ ] 6.4 PR summary lists the "Sprawdzenie przed oddaniem zmiany UI" result: both themes at 390 px and a narrower screen, contrast, focus, no motion beyond 100 ms state change; with screenshots of start (light/dark) and dziennik (dark).
