@@ -35,7 +35,7 @@ Keep the existing ±1 eighth rule and add an explicit rule next to it: a pitch-m
 ## Increments
 | # | Name | Phases | Depends on | User-visible | Status | PR |
 |---|---|---|---|---|---|---|
-| 1 | Tolerance for shortened notes and non-colour status cue | 1-3 | — | yes | in-progress | — |
+| 1 | Tolerance for shortened notes and non-colour status cue | 1-3 | — | yes | done | — |
 
 ## Phase 1: Grading tolerance
 ### Overview
