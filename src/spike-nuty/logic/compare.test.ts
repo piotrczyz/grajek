@@ -87,4 +87,74 @@ describe('compare', () => {
     expect(result.scorePercent).toBe(0);
     expect(result.reference.every((r) => r.grade === 'red' && r.playedIndex === null)).toBe(true);
   });
+  describe('shortened notes (75% rule)', () => {
+    const single = (durationEighths: number): Melody => ({
+      id: 'test',
+      title: 'test',
+      beatsPerBar: 4,
+      notes: [{ midi: 60, startEighth: 0, durationEighths }],
+    });
+    const grade = (durationEighths: number, playedEighths: number, rounded = Math.round(playedEighths)) => {
+      const m = single(durationEighths);
+      const result = compare(m, [play(m.notes[0], { exactEighths: playedEighths, durationEighths: Math.max(1, rounded) })]);
+      return result.reference[0];
+    };
+
+    it('accepts a quarter played as a dotted eighth and marks it tolerated', () => {
+      const r = grade(2, 1.5);
+      expect(r.grade).toBe('green');
+      expect(r.durationTolerated).toBe(true);
+    });
+
+    it('accepts a half played as a dotted quarter', () => {
+      const r = grade(4, 3);
+      expect(r.grade).toBe('green');
+      expect(r.durationTolerated).toBe(true);
+    });
+
+    it('accepts a whole note played as 6 of 8 eighths (was orange)', () => {
+      const r = grade(8, 6);
+      expect(r.grade).toBe('green');
+      expect(r.durationTolerated).toBe(true);
+    });
+
+    it('keeps a quarter played as an eighth green but not tolerated (as before)', () => {
+      const r = grade(2, 1);
+      expect(r.grade).toBe('green');
+      expect(r.durationTolerated).toBe(false);
+    });
+
+    it('still grades a half played as a quarter yellow', () => {
+      const r = grade(4, 2);
+      expect(r.grade).toBe('yellow');
+      expect(r.durationTolerated).toBe(false);
+    });
+
+    it('falls back to the rounded duration when exactEighths is absent', () => {
+      const m = single(8);
+      const result = compare(m, [play(m.notes[0], { durationEighths: 6 })]);
+      expect(result.reference[0]).toMatchObject({ grade: 'green', durationTolerated: true });
+    });
+
+    it('does not mark a lengthened or exact note as tolerated', () => {
+      expect(grade(4, 4).durationTolerated).toBe(false);
+      expect(grade(4, 5).durationTolerated).toBe(false);
+    });
+
+    it('grades a wrong pitch and a missing note red, never tolerated', () => {
+      const m = single(4);
+      const wrong = compare(m, [play(m.notes[0], { midi: 61, exactEighths: 3, durationEighths: 3 })]);
+      expect(wrong.reference[0]).toMatchObject({ grade: 'red', durationTolerated: false });
+      const missing = compare(m, []);
+      expect(missing.reference[0]).toMatchObject({ grade: 'red', durationTolerated: false });
+    });
+
+    it('still grades a late tolerated note yellow for the onset', () => {
+      const m = single(4);
+      const result = compare(m, [
+        play(m.notes[0], { startEighth: 1, exactEighths: 3, durationEighths: 3 }),
+      ]);
+      expect(result.reference[0].grade).toBe('yellow');
+    });
+  });
 });

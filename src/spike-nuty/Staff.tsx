@@ -6,7 +6,7 @@
 import { useEffect, useRef } from 'react';
 import { Accidental, Dot, Formatter, Renderer, Stave, StaveNote, Voice } from 'vexflow/bravura';
 import * as copy from './copy.ts';
-import type { AlignedBar, StaffSlot } from './staffModel.ts';
+import { gradeColour, GRADE_MARKS, type AlignedBar, type StaffSlot } from './staffModel.ts';
 
 export interface StaffSelection {
   refIndex: number | null;
@@ -20,11 +20,33 @@ interface StaffProps {
 }
 
 const STAVE_GAP = 100;
-const SYSTEM_HEIGHT = 230;
+const SYSTEM_HEIGHT = 250;
 const SINGLE_SYSTEM_HEIGHT = 120;
 const MARGIN = 5;
 const CLEF_EXTRA = 70;
 const LABEL_OFFSET = 14;
+/** Status glyph under a played-row note: size (design system label-sm), gap below the stave and below a low note. */
+const MARK_FONT_PX = 13;
+const MARK_BELOW_STAVE = 28;
+const MARK_BELOW_NOTE = 22;
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+/** A bold status glyph centred at `x`, in the status colour; `data-grade` lets tests find it. */
+function drawMark(svg: SVGSVGElement, slot: StaffSlot, x: number, y: number) {
+  if (slot.grade === null) return;
+  const text = document.createElementNS(SVG_NS, 'text');
+  text.textContent = GRADE_MARKS[slot.grade];
+  text.setAttribute('data-grade', slot.grade);
+  text.setAttribute('x', String(x));
+  text.setAttribute('y', String(y));
+  text.setAttribute('text-anchor', 'middle');
+  text.setAttribute('font-family', 'sans-serif');
+  text.setAttribute('font-size', String(MARK_FONT_PX));
+  text.setAttribute('font-weight', 'bold');
+  text.setAttribute('fill', gradeColour(slot.grade));
+  text.setAttribute('pointer-events', 'none');
+  svg.appendChild(text);
+}
 
 function toVexNote(slot: StaffSlot): StaveNote {
   const vex = new StaveNote({
@@ -60,6 +82,7 @@ export function Staff({ bars, onSelect }: StaffProps) {
     const renderer = new Renderer(host, Renderer.Backends.SVG);
     renderer.resize(width, systems * systemHeight);
     const context = renderer.getContext();
+    const svg = host.querySelector('svg') as SVGSVGElement;
     const barWidth = (width - 2 * MARGIN - CLEF_EXTRA) / barsPerSystem;
     const tappable: Array<[StaveNote, StaffSlot]> = [];
 
@@ -71,6 +94,7 @@ export function Staff({ bars, onSelect }: StaffProps) {
       const w = barWidth + (first ? CLEF_EXTRA : 0);
       const y = system * systemHeight;
 
+      let playedNotes: StaveNote[] = [];
       const rows = bar.played === null ? [bar.reference] : [bar.reference, bar.played];
       const drawn = rows.map((slots, row) => {
         const stave = new Stave(x, y + row * STAVE_GAP, w);
@@ -84,6 +108,7 @@ export function Staff({ bars, onSelect }: StaffProps) {
           context.restore();
         }
         const notes = slots.map(toVexNote);
+        if (row === 1) playedNotes = notes;
         slots.forEach((slot, i) => tappable.push([notes[i], slot]));
         const voice = new Voice({ numBeats: 4, beatValue: 4 });
         voice.setMode(Voice.Mode.STRICT);
@@ -101,6 +126,18 @@ export function Staff({ bars, onSelect }: StaffProps) {
         stave.getNoteEndX() - stave.getNoteStartX() - 10,
       );
       for (const d of drawn) d.voice.draw(context, d.stave);
+
+      // Status glyphs under the played row only; a low note pushes its glyph down.
+      if (bar.played !== null) {
+        const { stave: playedStave } = drawn[1];
+        const floor = y + SYSTEM_HEIGHT - 4;
+        bar.played.forEach((slot, i) => {
+          const note = playedNotes[i];
+          let markY = playedStave.getBottomLineY() + MARK_BELOW_STAVE;
+          if (slot.kind === 'note') markY = Math.max(markY, Math.max(...note.getYs()) + MARK_BELOW_NOTE);
+          drawMark(svg, slot, note.getAbsoluteX(), Math.min(markY, floor));
+        });
+      }
     });
 
     for (const [note, slot] of tappable) {
