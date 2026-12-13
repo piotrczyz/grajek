@@ -128,14 +128,14 @@ Unit tests for grading, staff model, contrast and glyph drawing (Vitest, jsdom; 
 
 ### Phase 1: Grading tolerance
 #### Automated
-- [x] 1.1 `pnpm test src/spike-nuty/logic src/spike-nuty/results.test.ts` passes, including new cases for a dotted-eighth quarter, a dotted-quarter half and a 6-of-8 whole note
-- [x] 1.2 `pnpm typecheck` passes
+- [x] 1.1 `pnpm test src/spike-nuty/logic src/spike-nuty/results.test.ts` passes, including new cases for a dotted-eighth quarter, a dotted-quarter half and a 6-of-8 whole note — 7e7dac2
+- [x] 1.2 `pnpm typecheck` passes — 7e7dac2
 
 ### Phase 2: Staff drawing of tolerated notes and contrast-safe colours
 #### Automated
-- [ ] 2.1 `pnpm test src/spike-nuty/staffModel.test.ts` passes with the new cases
-- [ ] 2.2 `pnpm test` passes in full
-- [ ] 2.3 `pnpm lint && pnpm typecheck` passes
+- [x] 2.1 `pnpm test src/spike-nuty/staffModel.test.ts` passes with the new cases
+- [x] 2.2 `pnpm test` passes in full
+- [x] 2.3 `pnpm lint && pnpm typecheck` passes
 
 ### Phase 3: Non-colour status cue and legends
 #### Automated
