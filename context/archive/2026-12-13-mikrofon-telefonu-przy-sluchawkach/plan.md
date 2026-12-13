@@ -34,7 +34,7 @@ Rejected: enumerate-first (labels empty before permission); negative-pattern-onl
 ## Increments
 | # | Name | Phases | Depends on | User-visible | Status | PR |
 |---|---|---|---|---|---|---|
-| 1 | Prefer the built-in microphone | 1 | — | yes | in-progress | — |
+| 1 | Prefer the built-in microphone | 1 | — | yes | done | — |
 
 ## Phase 1: Prefer the built-in microphone in openMic
 ### Overview
