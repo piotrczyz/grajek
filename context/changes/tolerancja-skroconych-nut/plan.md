@@ -139,10 +139,10 @@ Unit tests for grading, staff model, contrast and glyph drawing (Vitest, jsdom; 
 
 ### Phase 3: Non-colour status cue and legends
 #### Automated
-- [x] 3.1 `pnpm test src/spike-nuty src/melodia` passes, including the new Staff glyph test and legend assertions
-- [x] 3.2 `pnpm lint && pnpm typecheck` passes
-- [x] 3.3 `pnpm build` passes
-- [x] 3.4 `pnpm test:e2e e2e/spike-nuty-narrow.spec.ts e2e/melodia.spec.ts` passes (the glyph row fits a 390 px wide screen without horizontal page scroll) — SKIPPED (e2e-skipped: Playwright chromium not installed)
+- [x] 3.1 `pnpm test src/spike-nuty src/melodia` passes, including the new Staff glyph test and legend assertions — 512c655
+- [x] 3.2 `pnpm lint && pnpm typecheck` passes — 512c655
+- [x] 3.3 `pnpm build` passes — 512c655
+- [x] 3.4 `pnpm test:e2e e2e/spike-nuty-narrow.spec.ts e2e/melodia.spec.ts` passes (the glyph row fits a 390 px wide screen without horizontal page scroll) — SKIPPED (e2e-skipped: Playwright chromium not installed) 512c655
 #### Manual
 - [ ] 3.5 On the hidden `?spike=nuty` screen at 390 px, a graded attempt with ok, orange and error notes can be told apart in greyscale or a deuteranopia/protanopia simulation, and the glyphs do not collide with the next system or the row label
 - [ ] 3.6 The glyphs and legend look consistent with the design standard (type size, ink contrast) and the result is noted in the PR description per AGENTS.md
