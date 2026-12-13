@@ -11,6 +11,13 @@ export const GRADE_COLOURS: Record<NoteGrade, string> = {
   yellow: '#a16207',
   red: '#dc2626',
 };
+/** One glyph per status, drawn under the played row and shown in the legends: status never rests on colour alone. */
+export const GRADE_MARKS: Record<NoteGrade | 'extra', string> = {
+  green: '\u2713',
+  yellow: '!',
+  red: '\u2717',
+  extra: '+',
+};
 export const UNGRADED_COLOUR = '#000000';
 export const EXTRA_COLOUR = '#6b7280';
 export const REST_COLOUR = '#9ca3af';

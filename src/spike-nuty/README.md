@@ -37,6 +37,10 @@ Wynik ma pomóc zdecydować, czy budować pełną funkcję „Zagraj i sprawdź�
    pięciolinii podświetla jej wiersz na liście. Zagraj też celowo jedną złą nutę
    i jedną spóźnioną. „Zagraj jeszcze raz” powtarza nagranie z tymi samymi
    ustawieniami, „Zmień utwór” wraca do ustawień.
+   Nuta zagrana krócej o najwyżej 25% (co najmniej 75% długości wzoru) liczy się
+   jako poprawna i jest narysowana z wartością wzoru, bez pauzy po niej.
+   Każdy status ma też znak pod nutą w rzędzie „Zagrałeś” (✓ dobrze, ! zły
+   rytm, ✗ zła lub brakująca nuta, + nuta dodatkowa), opisany w legendzie.
 7. W panelu diagnostyki porównaj wynik z włączoną i wyłączoną „Automatyczną
    korektą opóźnienia” (przełącznik ocenia to samo nagranie od nowa). Zapisz
    „Medianę przesunięcia” i „Zastosowaną korektę” z kilku nagrań.
