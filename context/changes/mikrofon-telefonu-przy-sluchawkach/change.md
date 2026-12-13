@@ -1,7 +1,7 @@
 ---
 change_id: mikrofon-telefonu-przy-sluchawkach
 title: Record from the phone microphone while listening on headphones
-status: planned
+status: implementing
 created: 2026-12-13
 updated: 2026-12-13
 archived_at: null

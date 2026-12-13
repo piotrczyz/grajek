@@ -74,10 +74,10 @@ Only a session with headphones pays one extra `enumerateDevices` and one extra `
 
 ### Phase 1: Prefer the built-in microphone in openMic
 #### Automated
-- [ ] 1.1 `pnpm test -- src/spike-nuty/audio/mic.test.ts` passes, including the new cases
-- [ ] 1.2 `pnpm test` passes
-- [ ] 1.3 `pnpm lint && pnpm typecheck` passes
-- [ ] 1.4 `pnpm build` succeeds
+- [x] 1.1 `pnpm test -- src/spike-nuty/audio/mic.test.ts` passes, including the new cases
+- [x] 1.2 `pnpm test` passes
+- [x] 1.3 `pnpm lint && pnpm typecheck` passes
+- [x] 1.4 `pnpm build` succeeds
 #### Manual
 - [ ] 1.5 On an iPhone with AirPods, Dograj się plays the backing in the AirPods and the take holds the iPhone microphone; Graj and Sprawdź melodię react to the instrument near the iPhone
 - [ ] 1.6 Without headphones, and with wired headphones without a microphone, every mode behaves as before
