@@ -351,10 +351,10 @@ The tracker runs about 100 short FFTs per second on the main thread in `push` fo
 
 ### Phase 8: Razem screen, updated expectations and e2e
 #### Automated
-- [x] 8.1 Razem shows the tempo component for the room's tempo with a group note, and no style, tempo or key control while playing (screen test)
-- [x] 8.2 The three Razem tests that described the mode without a microphone or controls now describe the new expectations and pass (`pnpm test src/together`)
+- [x] 8.1 Razem shows the tempo component for the room's tempo with a group note, and no style, tempo or key control while playing (screen test) — 704413f
+- [x] 8.2 The three Razem tests that described the mode without a microphone or controls now describe the new expectations and pass (`pnpm test src/together`) — 704413f
 - [ ] 8.3 e2e: two phones open one room, on the speaker neither opens the microphone or uses the network (`pnpm exec playwright test e2e/razem.spec.ts`)
-- [x] 8.4 pnpm test, pnpm typecheck and pnpm lint pass
+- [x] 8.4 pnpm test, pnpm typecheck and pnpm lint pass — 704413f
 #### Manual
 - [ ] 8.5 With headphones or no backing on one phone in a room of several, the reading shows one tempo for the group (needs devices)
 - [ ] 8.6 Razem looks right at 390 px and narrower (design-system check)
