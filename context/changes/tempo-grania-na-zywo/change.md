@@ -1,7 +1,7 @@
 ---
 change_id: tempo-grania-na-zywo
 title: Players see the tempo they are playing in Graj, Dograj się and Razem
-status: new
+status: planned
 created: 2026-12-22
 updated: 2026-12-22
 archived_at: null
