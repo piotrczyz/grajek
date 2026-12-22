@@ -296,3 +296,52 @@ describe('DograjScreen saved takes', () => {
     expect(within(item).getByRole('button', { name: 'Usuń' })).toBeInTheDocument();
   });
 });
+
+describe('DograjScreen tempo', () => {
+  const meter = () => screen.getByRole('region', { name: 'Twoje tempo' });
+
+  it('offers only the speaker and headphones, the speaker chosen, and shows no number on it', () => {
+    setup();
+    tap('Gitara');
+    const radios = within(meter()).getAllByRole('radio');
+    expect(radios.map((radio) => radio.textContent)).toEqual(['Głośnik', 'Słuchawki']);
+    expect(within(meter()).getByRole('radio', { name: 'Głośnik' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.queryByTestId('live-tempo')).toBeNull();
+    expect(meter()).not.toHaveTextContent(/wyłącz/i);
+  });
+
+  it('locks the choice while recording', () => {
+    setup({ phase: 'recording' });
+    tap('Gitara');
+    tap('Nagrywaj');
+    for (const radio of within(meter()).getAllByRole('radio')) expect(radio).toBeDisabled();
+  });
+
+  it('passes the headphones choice made before recording to the session and shows the reading during the take', () => {
+    const { start, push } = setup({ phase: 'count-in', tempo: { status: 'listening', bpm: null } });
+    tap('Gitara');
+    fireEvent.click(within(meter()).getByRole('radio', { name: 'Słuchawki' }));
+    tap('Nagrywaj');
+    expect(start.mock.calls[0][0]).toMatchObject({ headphones: true });
+    push({ phase: 'recording', tempo: { status: 'listening', bpm: 96 } });
+    expect(screen.getByTestId('live-tempo')).toHaveTextContent('96 BPM');
+    expect(meter()).toHaveTextContent('Ustawione: 100 BPM');
+  });
+
+  it('records on the speaker by default: the session is told no headphones', () => {
+    const { start } = setup();
+    tap('Gitara');
+    tap('Nagrywaj');
+    expect(start.mock.calls[0][0]).toMatchObject({ headphones: false });
+  });
+
+  it('shows the usual explanation when the tempo listener cannot hear, and the take goes on', () => {
+    const { push } = setup({ phase: 'recording', tempo: { status: 'listening', bpm: null } });
+    tap('Gitara');
+    fireEvent.click(within(meter()).getByRole('radio', { name: 'Słuchawki' }));
+    tap('Nagrywaj');
+    push({ tempo: { status: 'other', bpm: null } });
+    expect(within(meter()).getByRole('status')).toBeInTheDocument();
+    expect(screen.getByTestId('timer')).toBeInTheDocument();
+  });
+});

@@ -353,3 +353,20 @@ describe('DograjScreen sharing the whole', () => {
     expect(mixdown).toHaveBeenCalledTimes(1);
   });
 });
+
+describe('DograjScreen tempo over a recording', () => {
+  it('shows no set tempo next to the reading when the base is a recording', async () => {
+    setup({
+      tracks: [track('k1', 'Sto lat', '2026-12-01T10:00:00.000Z')],
+      initial: { phase: 'recording', tempo: { status: 'listening', bpm: 88 } },
+    });
+    tap('Gitara');
+    pickBase('Do nagrania');
+    fireEvent.click(await screen.findByRole('radio', { name: /Sto lat/ }));
+    fireEvent.click(screen.getByRole('radio', { name: 'Słuchawki' }));
+    tap('Nagrywaj');
+    const meter = screen.getByRole('region', { name: 'Twoje tempo' });
+    expect(within(meter).getByTestId('live-tempo')).toHaveTextContent('88 BPM');
+    expect(meter).not.toHaveTextContent('Ustawione');
+  });
+});

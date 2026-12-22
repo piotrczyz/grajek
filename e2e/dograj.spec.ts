@@ -77,12 +77,19 @@ test('record to the backing, listen to the whole, keep the take across a reload,
   await page.getByRole('button', { name: 'Gitara' }).click();
   await expect(page.getByText(/słuchawkach przewodowych/)).toBeVisible();
 
+  // The tempo component offers the speaker and headphones, the speaker chosen, and shows no number.
+  const tempoMeter = page.getByRole('region', { name: 'Twoje tempo' });
+  await expect(tempoMeter.getByRole('radio')).toHaveCount(2);
+  await expect(tempoMeter.getByRole('radio', { name: 'Głośnik' })).toHaveAttribute('aria-checked', 'true');
+
   await page.getByRole('button', { name: 'Nagrywaj' }).click();
 
   // The timer starts after the count-in and moves while recording.
   const timer = page.getByTestId('timer');
   await expect(timer).toBeVisible({ timeout: 40_000 });
   await expect(page.getByRole('button', { name: 'Szybciej' })).toBeDisabled();
+  await expect(tempoMeter.getByRole('radio', { name: 'Słuchawki' })).toBeDisabled();
+  await expect(page.getByTestId('live-tempo')).toHaveCount(0);
   await expect(timer).toContainText('0:10', { timeout: 30_000 });
 
   await page.getByRole('button', { name: 'Skończ' }).click();

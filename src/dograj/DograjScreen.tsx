@@ -9,6 +9,7 @@ import { createIndexedDbPlaySessionStore, type PlaySessionStore } from '../playe
 import { createIndexedDbProfileStore, type ProfileStore } from '../profile/index.ts';
 import { shareFile } from '../progress-card/index.ts';
 import { useUnsavedWork } from '../pwa/index.ts';
+import { TempoMeter, type BackingOutput } from '../tempo/index.ts';
 import {
   AGAIN,
   BACK,
@@ -97,6 +98,9 @@ interface Export {
 
 const RUNNING = new Set<TakeState['phase']>(['preparing', 'count-in', 'recording', 'finishing']);
 
+/** In Dograj się the base is what the player records over, so it is never switched off. */
+const TEMPO_OUTPUTS: readonly BackingOutput[] = ['speaker', 'headphones'];
+
 interface Setup {
   styleId: string;
   bpm: number;
@@ -132,6 +136,7 @@ export function DograjScreen({
   const [profileInstruments, setProfileInstruments] = useState<string[]>([]);
   const [instrument, setInstrument] = useState<InstrumentChoice | null>(null);
   const [setup, setSetup] = useState<Setup>(initialSetup);
+  const [output, setOutput] = useState<BackingOutput>('speaker');
   const [session, setSession] = useState<TakeSession | null>(null);
   const [view, setView] = useState<TakeState | null>(null);
   const [takes, setTakes] = useState<Take[]>([]);
@@ -259,6 +264,7 @@ export function DograjScreen({
     const started = start({
       instrument: instrument.name,
       base,
+      headphones: output === 'headphones',
       takeStore,
       playSessionStore: playStore,
       trackStore,
@@ -502,6 +508,14 @@ export function DograjScreen({
               />
             </div>
           </div>
+          <TempoMeter
+            output={output}
+            outputs={TEMPO_OUTPUTS}
+            onOutput={setOutput}
+            locked={locked}
+            tempo={running && view ? view.tempo : null}
+            targetBpm={baseKind === 'backing' ? setup.bpm : null}
+          />
           {baseKind === 'backing' && (
             <>
               <div role="radiogroup" aria-label={STYLE_LABEL} className="grid w-full grid-cols-3 gap-2">

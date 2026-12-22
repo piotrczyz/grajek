@@ -319,20 +319,20 @@ The tracker runs about 100 short FFTs per second on the main thread in `push` fo
 
 ### Phase 5: Dograj session — tempo during a take
 #### Automated
-- [x] 5.1 With headphones, the tempo listener starts with the set tempo as reference for a backing, and with no reference for a track (session test)
-- [x] 5.2 On the speaker the tempo listener never starts (session test)
-- [x] 5.3 Every end (stop, hidden page, mic failure) stops the tempo listener before the mic (session test)
-- [x] 5.4 The saved take and its played minutes are the same with and without the tempo listener (session test)
-- [x] 5.5 pnpm test, pnpm typecheck and pnpm lint pass
+- [x] 5.1 With headphones, the tempo listener starts with the set tempo as reference for a backing, and with no reference for a track (session test) — 6a4193e
+- [x] 5.2 On the speaker the tempo listener never starts (session test) — 6a4193e
+- [x] 5.3 Every end (stop, hidden page, mic failure) stops the tempo listener before the mic (session test) — 6a4193e
+- [x] 5.4 The saved take and its played minutes are the same with and without the tempo listener (session test) — 6a4193e
+- [x] 5.5 pnpm test, pnpm typecheck and pnpm lint pass — 6a4193e
 #### Manual
 
 ### Phase 6: Dograj screen and e2e
 #### Automated
-- [ ] 6.1 Dograj shows the component with only speaker and headphones, locked while recording (screen test)
-- [ ] 6.2 Headphones chosen before recording is passed to the session, and the reading shows during the recording (screen test)
-- [ ] 6.3 With a track as base, no set tempo is shown next to the reading (screen test)
+- [x] 6.1 Dograj shows the component with only speaker and headphones, locked while recording (screen test)
+- [x] 6.2 Headphones chosen before recording is passed to the session, and the reading shows during the recording (screen test)
+- [x] 6.3 With a track as base, no set tempo is shown next to the reading (screen test)
 - [ ] 6.4 e2e: Dograj records as before with the component present (`pnpm exec playwright test e2e/dograj.spec.ts`)
-- [ ] 6.5 pnpm test, pnpm typecheck and pnpm lint pass
+- [x] 6.5 pnpm test, pnpm typecheck and pnpm lint pass
 #### Manual
 - [ ] 6.6 On a phone, a take recorded with headphones shows the tempo during the recording and sounds the same as one recorded without the component
 - [ ] 6.7 Dograj looks right at 390 px and narrower (design-system check)
