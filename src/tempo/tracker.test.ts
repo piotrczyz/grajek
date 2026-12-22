@@ -56,6 +56,25 @@ describe('createTempoTracker', () => {
     expect(answers.filter((a) => a.bpm !== null)).toEqual([]);
   });
 
+  it.each([
+    ['digital silence', 0],
+    ['faint room noise', 0.02],
+  ])('drops the reading soon after the playing stops (%s)', (_, level) => {
+    const take = new Float32Array(20 * RATE);
+    take.set(steady(90, 10));
+    let seed = 3;
+    for (let i = 0; i < take.length; i += 1) {
+      seed = (seed * 1664525 + 1013904223) % 4294967296;
+      take[i] += level * (seed / 4294967296 - 0.5);
+    }
+    const answers = feed(createTempoTracker(RATE, 100), take);
+    expect(answers.filter((a) => a.at < 10).at(-1)?.bpm).toBeTypeOf('number');
+    // Two quiet seconds and the once-a-second rhythm of the answers.
+    const after = answers.filter((a) => a.at > 13);
+    expect(after.length).toBeGreaterThanOrEqual(5);
+    expect(after.filter((a) => a.bpm !== null)).toEqual([]);
+  });
+
   it('gives no reading for irregularly spaced note starts', () => {
     const gaps = [0.31, 0.93, 0.52, 1.27, 0.44, 0.78, 0.36, 1.11, 0.6, 0.47, 1.02, 0.29, 0.85, 0.4];
     const starts: number[] = [];

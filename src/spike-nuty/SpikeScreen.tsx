@@ -8,7 +8,7 @@ import { createPitchTracker, type PitchTracker } from './audio/pitchTracker.ts';
 import * as copy from './copy.ts';
 import { DiagnosticsPanel } from './DiagnosticsPanel.tsx';
 import { Staff, type StaffSelection } from './Staff.tsx';
-import { gradeColour, referenceBars, toAlignedBars } from './staffModel.ts';
+import { gradeColour, GRADE_MARKS, referenceBars, toAlignedBars } from './staffModel.ts';
 import { noteRows, refIndexAt, summarize, type NoteRow } from './results.ts';
 import {
   analysedFrames,
@@ -358,12 +358,12 @@ export default function SpikeScreen() {
 
   return (
     // White page: the app's brand background would hide the black staff.
-    <div className="h-full overflow-y-auto bg-white text-slate-900">
+    <div className="note-spike h-full overflow-y-auto bg-white text-slate-900">
     <main
       className="mx-auto flex max-w-xl flex-col gap-4 px-4 text-left"
       style={{
-        paddingTop: 'max(1rem, env(safe-area-inset-top))',
-        paddingBottom: 'max(1rem, env(safe-area-inset-bottom))',
+        paddingTop: '1rem',
+        paddingBottom: 'calc(1rem + env(safe-area-inset-bottom, 0px))',
       }}
     >
       <h1 className="text-2xl font-bold">{copy.TITLE}</h1>
@@ -379,9 +379,17 @@ export default function SpikeScreen() {
               {copy.LEGEND.map(([grade, text]) => (
                 <li key={grade} className="flex items-center gap-2">
                   <span
+                    aria-hidden="true"
                     className="inline-block h-3 w-3 shrink-0 rounded-full"
                     style={{ backgroundColor: gradeColour(grade) }}
                   />
+                  <span
+                    aria-hidden="true"
+                    className="w-4 shrink-0 text-center text-[13px] font-bold leading-4"
+                    style={{ color: gradeColour(grade) }}
+                  >
+                    {GRADE_MARKS[grade]}
+                  </span>
                   {text}
                 </li>
               ))}

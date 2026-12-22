@@ -2,7 +2,12 @@
 
 import type { NoteEvent } from './segment.ts';
 
-export type QuantizedNote = NoteEvent & { startEighth: number; durationEighths: number };
+export type QuantizedNote = NoteEvent & {
+  startEighth: number;
+  durationEighths: number;
+  /** Unrounded duration in eighths (`durationMs / eighthMs`); `quantize` always sets it. */
+  exactEighths?: number;
+};
 
 export function eighthMs(bpm: number): number {
   return 30000 / bpm;
@@ -17,5 +22,6 @@ export function quantize(events: NoteEvent[], bpm: number): QuantizedNote[] {
       ...event,
       startEighth: Math.max(0, Math.round(event.startMs / eighth)),
       durationEighths: Math.max(1, Math.round(event.durationMs / eighth)),
+      exactEighths: event.durationMs / eighth,
     }));
 }
