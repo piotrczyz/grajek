@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ProfileStore } from '../profile/index.ts';
 import { MicError } from '../spike-nuty/audio/mic.ts';
 import { midiToHz, type PitchFrame } from '../spike-nuty/logic/index.ts';
-import type { AlignedBar } from '../spike-nuty/staffModel.ts';
+import { GRADE_MARKS, type AlignedBar } from '../spike-nuty/staffModel.ts';
 import { CHECK_MELODIES } from './melodyCheck.ts';
 import MelodyCheckScreen from './MelodyCheckScreen.tsx';
 
@@ -119,6 +119,7 @@ describe('MelodyCheckScreen', () => {
     const n = CHECK_MELODIES[0].notes.length;
     expect(await screen.findByText(`Zgodnie z nutami: ${n} z ${n}.`)).toBeInTheDocument();
     expect(screen.getByText('Wszystkie nuty zgodne z nutami. Brawo!')).toBeInTheDocument();
+    for (const mark of Object.values(GRADE_MARKS)) expect(screen.getByText(mark)).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/%|Wynik/);
     expect(audio.staffBars.at(-1)!.every((bar) => bar.played !== null)).toBe(true);
     expect(audio.micStop).toHaveBeenCalled();

@@ -5,7 +5,9 @@
  * About 100 times a second a short spectrum is compared with the one 30 ms
  * earlier; the summed rise ("novelty") peaks where a note starts. Once a second
  * the novelty of the last WINDOW_S seconds is autocorrelated: a tempo fits when
- * the note starts repeat at one, two, three and four of its beats.
+ * the note starts repeat at one, two, three and four of its beats. The window
+ * still holds the playing for a while after it stops, so a tempo is named only
+ * while notes keep starting.
  *
  * Note starts alone cannot tell 60 from 120 BPM, so with a reference tempo the
  * search stays near it. Without one, a mild preference for middle tempos is
@@ -38,6 +40,13 @@ const BLIND_SPREAD_OCTAVES = 0.9;
 const REF_LOW = 0.74;
 const REF_HIGH = 1.35;
 const SMOOTHED_ESTIMATES = 3;
+/** A rise counts as a note start when it reaches this share of the window's strong ones. */
+const ONSET_SHARE = 0.3;
+/** Which rise from the top is "strong", so that one bump louder than the playing does not set the level. */
+const STRONG_RANK = 5;
+/** The playing has stopped when no note started for this many beats, and at least QUIET_S seconds. */
+const QUIET_BEATS = 2;
+const QUIET_S = 2;
 
 export interface TempoTracker {
   /** Feeds mono samples. Returns the new reading when one is due (`null`: not sure), else `undefined`. */
@@ -157,6 +166,13 @@ export function estimateTempo(
   return { bpm, confidence };
 }
 
+/** Whether a note started lately, judged against the note starts of the whole window. */
+function stillPlaying(novelty: readonly number[], fps: number, bpm: number): boolean {
+  const strong = [...novelty].sort((a, b) => b - a)[STRONG_RANK - 1];
+  const lately = Math.round(Math.max(QUIET_S, (QUIET_BEATS * 60) / bpm) * fps);
+  return novelty.slice(-lately).some((rise) => rise > strong * ONSET_SHARE);
+}
+
 export function createTempoTracker(sampleRate: number, initialReference: number | null = null): TempoTracker {
   const decimation = Math.max(1, Math.round(sampleRate / TARGET_RATE));
   const rate = sampleRate / decimation;
@@ -207,7 +223,7 @@ export function createTempoTracker(sampleRate: number, initialReference: number 
   const read = (): number | null | undefined => {
     if (novelty.length < minFrames) return undefined;
     const estimate = estimateTempo(novelty, fps, reference);
-    if (!estimate || estimate.confidence < MIN_CONFIDENCE) {
+    if (!estimate || estimate.confidence < MIN_CONFIDENCE || !stillPlaying(novelty, fps, estimate.bpm)) {
       recent = [];
       return null;
     }
