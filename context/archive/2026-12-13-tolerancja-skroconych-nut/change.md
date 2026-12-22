@@ -1,9 +1,10 @@
 ---
 change_id: tolerancja-skroconych-nut
 title: Slightly shortened notes count as correct in Zagraj i sprawdz
-status: impl_reviewed
+status: archived
 created: 2026-12-13
 updated: 2026-12-22
+archived_at: 2026-12-22T10:10:31Z
 ---
 
 ## Notes
