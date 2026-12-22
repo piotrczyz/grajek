@@ -60,6 +60,20 @@ function setup(over: Partial<TakeDeps> = {}, takeBase: TakeDeps['base'] = base) 
     previousSnapshotSession: () => Promise.resolve(null),
     weekSessions: () => Promise.resolve([]),
   };
+  const tempoStarts: Parameters<TakeDeps['listenForTempo']>[0][] = [];
+  const tempoStops: number[] = [];
+  const listenForTempo: TakeDeps['listenForTempo'] = (args) => {
+    tempoStarts.push(args);
+    calls.push('tempo.start');
+    return {
+      setReference: () => {},
+      stop: () => {
+        // Order of the end path: the tempo listener goes before the microphone.
+        tempoStops.push(mic.stopped);
+        calls.push('tempo.stop');
+      },
+    };
+  };
   let tick: () => void = () => {};
   let hidden: () => void = () => {};
   const deps: Partial<TakeDeps> = {
@@ -71,6 +85,7 @@ function setup(over: Partial<TakeDeps> = {}, takeBase: TakeDeps['base'] = base) 
       calls.push('openMic');
       return Promise.resolve(mic as never);
     }),
+    listenForTempo,
     loadWorklet: vi.fn(() => {
       calls.push('loadWorklet');
       return Promise.resolve();
@@ -114,6 +129,8 @@ function setup(over: Partial<TakeDeps> = {}, takeBase: TakeDeps['base'] = base) 
     takeStore,
     playSessionStore,
     phases,
+    tempoStarts,
+    tempoStops,
     finish: (layer: RecordedLayer) => resolveFinished(layer),
     tick: () => tick(),
     hide: () => hidden(),
@@ -345,5 +362,116 @@ describe('startTake over a track base', () => {
     expect(lastState(s).phase).toBe('prepare-failed');
     expect(s.mic.stopped).toBe(1);
     expect(s.ctx.closed).toBe(true);
+  });
+});
+
+describe('startTake tempo listener', () => {
+  const trackBase: TrackBase = { kind: 'track', trackId: 'k1', title: 'Sto lat' };
+
+  it('starts with the set tempo as reference for a backing, once the take starts, in headphones', async () => {
+    const s = setup({ headphones: true });
+    await flush();
+    expect(s.tempoStarts).toHaveLength(1);
+    expect(s.tempoStarts[0]).toMatchObject({ referenceBpm: 120, source: s.mic.source });
+    expect(s.calls.indexOf('tempo.start')).toBeGreaterThan(s.calls.indexOf('record.start'));
+    expect(lastState(s).tempo).toEqual({ status: 'listening', bpm: null });
+    s.tempoStarts[0].onTempo(97);
+    expect(lastState(s).tempo).toEqual({ status: 'listening', bpm: 97 });
+    s.tempoStarts[0].onTempo(null);
+    expect(lastState(s).tempo).toEqual({ status: 'listening', bpm: null });
+  });
+
+  it('starts with no reference when the base is someone else\'s track', async () => {
+    const s = setup({ headphones: true }, trackBase);
+    await flush();
+    expect(s.tempoStarts).toHaveLength(1);
+    expect(s.tempoStarts[0].referenceBpm).toBeNull();
+  });
+
+  it('shows a failed listener as an error status and keeps recording', async () => {
+    const s = setup({ headphones: true });
+    await flush();
+    s.tempoStarts[0].onFailed();
+    expect(lastState(s).tempo).toEqual({ status: 'other', bpm: null });
+    expect(lastState(s).phase).toBe('count-in');
+    expect(s.recording.stopCalls).toBe(0);
+  });
+
+  it('never starts on the speaker', async () => {
+    for (const over of [{}, { headphones: false }]) {
+      const s = setup(over);
+      await flush();
+      s.session.stop();
+      s.finish(layerOf(5000));
+      await flush();
+      expect(s.tempoStarts).toHaveLength(0);
+      expect(lastState(s).tempo.bpm).toBeNull();
+    }
+  });
+
+  it('stops before the microphone when the take is stopped', async () => {
+    const s = setup({ headphones: true });
+    await flush();
+    s.session.stop();
+    s.finish(layerOf(5000));
+    await flush();
+    expect(s.tempoStops).toEqual([0]);
+    expect(s.mic.stopped).toBe(1);
+  });
+
+  it('stops before the microphone when the page is hidden', async () => {
+    const s = setup({ headphones: true });
+    await flush();
+    s.hide();
+    s.finish(layerOf(5000));
+    await flush();
+    expect(s.tempoStops).toEqual([0]);
+    expect(s.mic.stopped).toBe(1);
+  });
+
+  it('stops before the microphone when the base ends the recording by itself', async () => {
+    const s = setup({ headphones: true });
+    await flush();
+    s.finish(layerOf(5000));
+    await flush();
+    expect(s.tempoStops).toEqual([0]);
+    expect(s.mic.stopped).toBe(1);
+  });
+
+  it('never starts when the microphone fails, and nothing is left running', async () => {
+    const s = setup({ headphones: true, openMic: vi.fn(() => Promise.reject(new MicError('denied'))) });
+    await flush();
+    expect(lastState(s).phase).toBe('mic-failed');
+    expect(s.tempoStarts).toHaveLength(0);
+  });
+
+  it('never starts when the base cannot be prepared', async () => {
+    const s = setup({ headphones: true, prepare: vi.fn(() => Promise.reject(new Error('x'))) });
+    await flush();
+    expect(lastState(s).phase).toBe('prepare-failed');
+    expect(s.tempoStarts).toHaveLength(0);
+  });
+
+  it('saves the same take and the same minutes with and without the listener', async () => {
+    const run = async (headphones: boolean) => {
+      const s = setup({ headphones });
+      await flush();
+      s.tempoStarts[0]?.onTempo(88);
+      s.session.stop();
+      s.finish(layerOf(5000));
+      await flush();
+      return {
+        take: s.takeSaves[0].take,
+        pcm: new Uint8Array(s.takeSaves[0].pcm),
+        play: s.playSaves[0],
+        playedMs: s.session.state().playedMs,
+      };
+    };
+    const off = await run(false);
+    const on = await run(true);
+    expect(on.take).toEqual(off.take);
+    expect(on.pcm).toEqual(off.pcm);
+    expect(on.play).toEqual(off.play);
+    expect(on.playedMs).toBe(off.playedMs);
   });
 });
