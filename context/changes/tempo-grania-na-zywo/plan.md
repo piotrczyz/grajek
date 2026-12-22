@@ -308,11 +308,11 @@ The tracker runs about 100 short FFTs per second on the main thread in `push` fo
 
 ### Phase 4: Graj screen and e2e
 #### Automated
-- [x] 4.1 Graj shows the tempo component; choosing headphones shows the reading next to the set tempo; on the speaker no number is shown (screen test)
-- [x] 4.2 The answer-game button is absent while the backing is off (screen test)
-- [x] 4.3 A refused microphone shows the usual explanation and Graj keeps working (screen test)
-- [x] 4.4 e2e: Graj starts from one tap with the component present and the backing on the speaker (`pnpm exec playwright test e2e/graj.spec.ts`)
-- [x] 4.5 pnpm test, pnpm typecheck and pnpm lint pass
+- [x] 4.1 Graj shows the tempo component; choosing headphones shows the reading next to the set tempo; on the speaker no number is shown (screen test) — 903a4dd
+- [x] 4.2 The answer-game button is absent while the backing is off (screen test) — 903a4dd
+- [x] 4.3 A refused microphone shows the usual explanation and Graj keeps working (screen test) — 903a4dd
+- [x] 4.4 e2e: Graj starts from one tap with the component present and the backing on the speaker (`pnpm exec playwright test e2e/graj.spec.ts`) — 903a4dd
+- [x] 4.5 pnpm test, pnpm typecheck and pnpm lint pass — 903a4dd
 #### Manual
 - [ ] 4.6 On a phone with a real instrument and headphones, the reading follows the playing at a steady tempo (needs a device; the thresholds were tuned on synthetic takes)
 - [ ] 4.7 Graj looks right at 390 px and narrower (design-system check)
