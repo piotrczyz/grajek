@@ -49,7 +49,7 @@ Reuse the draft's structure (tracker pure and sample-based; a listener that taps
 | # | Name | Phases | Depends on | User-visible | Status | PR |
 |---|---|---|---|---|---|---|
 | 1 | Tempo core and shared component | 1-2 | — | no | done | — |
-| 2 | Tempo in Graj | 3-4 | 1 | yes | in-progress | — |
+| 2 | Tempo in Graj | 3-4 | 1 | yes | done | — |
 | 3 | Tempo in Dograj się | 5-6 | 2 | yes | pending | — |
 | 4 | Tempo in Razem | 7-8 | 3 | yes | pending | — |
 
