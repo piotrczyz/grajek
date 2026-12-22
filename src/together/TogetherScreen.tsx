@@ -39,10 +39,10 @@ import { decodeRoom, encodeRoom, roomLink, type RoomSettings } from './roomCode.
 import { TempoMeter, type BackingOutput } from '../tempo/index.ts';
 import { startTogether, type TogetherSession, type TogetherState } from './session.ts';
 
-/** How the room link leaves the phone: the system share sheet when there is one, otherwise a copy. */
 /** All three places the backing can sound; the microphone opens only for the last two. */
 const TEMPO_OUTPUTS: readonly BackingOutput[] = ['speaker', 'headphones', 'off'];
 
+/** How the room link leaves the phone: the system share sheet when there is one, otherwise a copy. */
 export interface ShareAction {
   kind: 'share' | 'copy';
   run: (url: string) => Promise<void>;
