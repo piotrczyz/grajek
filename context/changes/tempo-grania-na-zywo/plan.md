@@ -287,11 +287,11 @@ The tracker runs about 100 short FFTs per second on the main thread in `push` fo
 
 ### Phase 2: Shared TempoMeter component
 #### Automated
-- [x] 2.1 Speaker shows no number and says what to change, with "turn the backing off" only when `off` is offered (component test)
-- [x] 2.2 Headphones or off shows the played tempo next to the set tempo, and a neutral message instead of a number when the tempo is not clear (component test)
-- [x] 2.3 A refused microphone shows the usual microphone explanation (component test)
-- [x] 2.4 The choice calls the handler, and a locked choice cannot be changed (component test)
-- [x] 2.5 pnpm test, pnpm typecheck and pnpm lint pass
+- [x] 2.1 Speaker shows no number and says what to change, with "turn the backing off" only when `off` is offered (component test) — 9219eb5
+- [x] 2.2 Headphones or off shows the played tempo next to the set tempo, and a neutral message instead of a number when the tempo is not clear (component test) — 9219eb5
+- [x] 2.3 A refused microphone shows the usual microphone explanation (component test) — 9219eb5
+- [x] 2.4 The choice calls the handler, and a locked choice cannot be changed (component test) — 9219eb5
+- [x] 2.5 pnpm test, pnpm typecheck and pnpm lint pass — 9219eb5
 #### Manual
 - [ ] 2.6 The component looks right at 390 px and on a narrower screen: contrast, visible focus, polish texts (design-system check; result goes into the PR description)
 
