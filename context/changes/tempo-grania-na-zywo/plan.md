@@ -277,12 +277,12 @@ The tracker runs about 100 short FFTs per second on the main thread in `push` fo
 
 ### Phase 1: Tempo tracker, listener and types
 #### Automated
-- [ ] 1.1 A steady 90 BPM take played for 10 s with the set tempo 100 gives a reading within 4% of 90 (tracker test)
-- [ ] 1.2 Silence and irregularly spaced note starts give no reading, and the first reading comes after about 5 s and then about once a second (tracker test)
-- [ ] 1.3 A changed reference tempo restarts smoothing, and half or double of the set tempo is never returned while a reference is set (tracker test)
-- [ ] 1.4 The listener stops cleanly: no reading after stop, idempotent stop, no node created when stopped before load (listener test)
-- [ ] 1.5 A worklet that fails to load calls the failure handler (listener test)
-- [ ] 1.6 pnpm typecheck and pnpm lint pass
+- [x] 1.1 A steady 90 BPM take played for 10 s with the set tempo 100 gives a reading within 4% of 90 (tracker test)
+- [x] 1.2 Silence and irregularly spaced note starts give no reading, and the first reading comes after about 5 s and then about once a second (tracker test)
+- [x] 1.3 A changed reference tempo restarts smoothing, and half or double of the set tempo is never returned while a reference is set (tracker test)
+- [x] 1.4 The listener stops cleanly: no reading after stop, idempotent stop, no node created when stopped before load (listener test)
+- [x] 1.5 A worklet that fails to load calls the failure handler (listener test)
+- [x] 1.6 pnpm typecheck and pnpm lint pass
 #### Manual
 
 ### Phase 2: Shared TempoMeter component
