@@ -339,13 +339,13 @@ The tracker runs about 100 short FFTs per second on the main thread in `push` fo
 
 ### Phase 7: Razem session — microphone on demand
 #### Automated
-- [ ] 7.1 With the backing on the speaker `getUserMedia` is never called (session test)
-- [ ] 7.2 Choosing headphones or no backing calls `openMic` in the same synchronous step as `setOutput` (session test)
-- [ ] 7.3 Returning to the speaker and ending the session close the microphone and the tempo listener, and a late-opening microphone is closed at once (session test)
-- [ ] 7.4 Choosing no backing mutes the engine, and a choice made before the engine exists is applied at start (session test)
-- [ ] 7.5 A refused microphone sets the error status and playing goes on (session test)
-- [ ] 7.6 Razem makes no network request (session test)
-- [ ] 7.7 pnpm test, pnpm typecheck and pnpm lint pass
+- [x] 7.1 With the backing on the speaker `getUserMedia` is never called (session test)
+- [x] 7.2 Choosing headphones or no backing calls `openMic` in the same synchronous step as `setOutput` (session test)
+- [x] 7.3 Returning to the speaker and ending the session close the microphone and the tempo listener, and a late-opening microphone is closed at once (session test)
+- [x] 7.4 Choosing no backing mutes the engine, and a choice made before the engine exists is applied at start (session test)
+- [x] 7.5 A refused microphone sets the error status and playing goes on (session test)
+- [x] 7.6 Razem makes no network request (session test)
+- [x] 7.7 pnpm test, pnpm typecheck and pnpm lint pass
 #### Manual
 - [ ] 7.8 On an iPhone, opening the microphone during Razem does not change the volume or the timing of the backing in a way the player hears (issue open question; needs a device)
 

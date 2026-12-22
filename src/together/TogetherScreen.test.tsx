@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PIECES } from '../graj/repertoire/index.ts';
+import { NO_TEMPO, type BackingOutput } from '../tempo/index.ts';
 import { TogetherScreen, type ShareAction } from './TogetherScreen.tsx';
 import { decodeRoom, encodeRoom, type RoomSettings } from './roomCode.ts';
 import type { TogetherSession, TogetherState, startTogether } from './session.ts';
@@ -15,6 +16,8 @@ function baseState(over: Partial<TogetherState> = {}): TogetherState {
     nextChord: null,
     barInPiece: null,
     settings: ROOM,
+    output: 'speaker',
+    tempo: NO_TEMPO,
     ...over,
   };
 }
@@ -33,6 +36,7 @@ function fakeSession(initial: Partial<TogetherState> = {}) {
       cb(state);
       return () => subscribers.delete(cb);
     },
+    setOutput: vi.fn((output: BackingOutput) => push({ output })),
     stop: vi.fn(() => push({ phase: 'ended', startsInMs: null })),
   };
   return { session, push };

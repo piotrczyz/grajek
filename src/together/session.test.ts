@@ -5,7 +5,10 @@ import type { BackingContext } from '../graj/audio/voices.ts';
 import { DEFAULT_PIECE } from '../graj/repertoire/index.ts';
 import { barMs, MIN_LEAD_MS } from './grid.ts';
 import type { RoomSettings } from './roomCode.ts';
-import { CLOSE_DELAY_MS, START_FALLBACK_MS, startTogether, type TogetherSession } from './session.ts';
+import { MASTER_GAIN } from '../graj/audio/voices.ts';
+import { MicError, type Mic } from '../spike-nuty/audio/mic.ts';
+import type { TempoListening } from '../tempo/index.ts';
+import { CLOSE_DELAY_MS, START_FALLBACK_MS, startTogether, type TogetherDeps, type TogetherSession } from './session.ts';
 
 const ROOM: RoomSettings = { pieceId: DEFAULT_PIECE.id, styleId: 'pop', bpm: 120, key: 0 }; // bar = 2000 ms
 const BAR = barMs(ROOM, DEFAULT_PIECE);
@@ -28,7 +31,7 @@ interface Phone {
   timers: { fallback: () => void; fallbackCancelled: () => boolean };
 }
 
-function phone(options: { wallNow: number; audioOrigin: number; room?: RoomSettings; failStart?: boolean; realEngine?: boolean }): Phone {
+function phone(options: { wallNow: number; audioOrigin: number; room?: RoomSettings; failStart?: boolean; realEngine?: boolean; deps?: Partial<TogetherDeps> }): Phone {
   const fake = createFakeBackingContext();
   fake.setTime(options.audioOrigin);
   const clock = { t: options.wallNow };
@@ -107,6 +110,7 @@ function phone(options: { wallNow: number; audioOrigin: number; room?: RoomSetti
     after,
     every,
     onPageHidden,
+    ...options.deps,
   });
 
   return {
@@ -221,7 +225,7 @@ describe('start order', () => {
     await Promise.resolve();
     await Promise.resolve();
     expect(p.session.state().settings).toEqual({ ...ROOM, styleId: 'ska', bpm: 85, key: 4 });
-    expect(Object.keys(p.session).sort()).toEqual(['state', 'stop', 'subscribe']);
+    expect(Object.keys(p.session).sort()).toEqual(['setOutput', 'state', 'stop', 'subscribe']);
   });
 });
 
@@ -363,8 +367,8 @@ describe('staying on the grid and ending', () => {
   });
 });
 
-describe('no microphone, no network', () => {
-  it('a whole session calls neither getUserMedia nor fetch', async () => {
+describe('no microphone on the speaker, no network', () => {
+  it('a whole session on the speaker calls neither getUserMedia nor fetch', async () => {
     const { getUserMedia, fetchSpy } = noMicNoNetwork();
     const p = phone({ wallNow: T0 + 100, audioOrigin: 0 });
     p.running();
@@ -375,6 +379,274 @@ describe('no microphone, no network', () => {
     p.session.stop();
     await p.run(500);
     expect(getUserMedia).not.toHaveBeenCalled();
+    expect(fetchSpy).not.toHaveBeenCalled();
+  });
+});
+
+/** The levels the master gain was ramped to. */
+const ramps = (calls: { method: string; args: number[] }[]) =>
+  calls.filter((c) => c.method === 'linearRampToValueAtTime').map((c) => c.args[0]);
+
+/** Fakes for the microphone and the tempo listener, with a log of what was opened and closed. */
+function micFakes() {
+  const log: string[] = [];
+  let resolveMic: (mic: Mic) => void = () => {};
+  let rejectMic: (error: unknown) => void = () => {};
+  const mic: Mic = { source: {} as MediaStreamAudioSourceNode, stop: vi.fn(() => void log.push('mic stop')) };
+  const openMic = vi.fn<(ctx: AudioContext) => Promise<Mic>>(() => {
+    log.push('openMic');
+    return new Promise<Mic>((resolve, reject) => {
+      resolveMic = resolve;
+      rejectMic = reject;
+    });
+  });
+  const listening: { args: Parameters<TogetherDeps['listenForTempo']>[0]; stop: ReturnType<typeof vi.fn> }[] = [];
+  const listenForTempo = vi.fn((args: Parameters<TogetherDeps['listenForTempo']>[0]): TempoListening => {
+    log.push('listen');
+    const stop = vi.fn(() => void log.push('listener stop'));
+    listening.push({ args, stop });
+    return { setReference: () => {}, stop };
+  });
+  return {
+    log,
+    mic,
+    openMic,
+    listenForTempo,
+    listening,
+    open: async (m: Mic = mic) => {
+      resolveMic(m);
+      await Promise.resolve();
+      await Promise.resolve();
+    },
+    refuse: async (error: unknown) => {
+      rejectMic(error);
+      await Promise.resolve();
+      await Promise.resolve();
+    },
+  };
+}
+
+describe('output choice and the microphone on demand', () => {
+  const started = async (fakes: ReturnType<typeof micFakes>, extra: { realRoom?: RoomSettings } = {}) => {
+    const p = phone({
+      wallNow: T0 + 100,
+      audioOrigin: 0,
+      room: extra.realRoom,
+      deps: { openMic: fakes.openMic, listenForTempo: fakes.listenForTempo },
+    });
+    p.running();
+    await Promise.resolve();
+    await Promise.resolve();
+    return p;
+  };
+
+  it('on the speaker the microphone is never opened, and the state starts on the speaker', async () => {
+    const { getUserMedia } = noMicNoNetwork();
+    const fakes = micFakes();
+    const p = await started(fakes);
+    await p.run(3000);
+    expect(p.session.state()).toMatchObject({ output: 'speaker', tempo: { status: 'opening', bpm: null } });
+    p.session.setOutput('speaker');
+    expect(fakes.openMic).not.toHaveBeenCalled();
+    expect(fakes.listenForTempo).not.toHaveBeenCalled();
+    expect(getUserMedia).not.toHaveBeenCalled();
+  });
+
+  it.each(['headphones', 'off'] as const)('choosing %s opens the microphone in the same synchronous step', async (output) => {
+    const fakes = micFakes();
+    const p = await started(fakes);
+    p.session.setOutput(output);
+    expect(fakes.openMic).toHaveBeenCalledTimes(1); // before any await
+    expect(fakes.openMic.mock.calls[0][0]).toBe(p.ctx);
+    expect(p.session.state()).toMatchObject({ output, tempo: { status: 'opening', bpm: null } });
+    await fakes.open();
+    expect(fakes.listenForTempo).toHaveBeenCalledTimes(1);
+    expect(fakes.listening[0].args).toMatchObject({ source: fakes.mic.source, referenceBpm: ROOM.bpm });
+    expect(p.session.state().tempo).toEqual({ status: 'listening', bpm: null });
+  });
+
+  it('a choice made before the context runs opens the microphone at once, in the tap', () => {
+    const fakes = micFakes();
+    const p = phone({ wallNow: T0 + 100, audioOrigin: 0, deps: { openMic: fakes.openMic, listenForTempo: fakes.listenForTempo } });
+    p.session.setOutput('headphones');
+    expect(fakes.openMic).toHaveBeenCalledTimes(1);
+    expect(p.engineOptions).toHaveLength(0);
+  });
+
+  it('shows the readings of the listener and keeps them out of the room', async () => {
+    const fakes = micFakes();
+    const p = await started(fakes);
+    p.session.setOutput('headphones');
+    await fakes.open();
+    fakes.listening[0].args.onTempo(118);
+    expect(p.session.state().tempo).toEqual({ status: 'listening', bpm: 118 });
+    fakes.listening[0].args.onTempo(null);
+    expect(p.session.state().tempo).toEqual({ status: 'listening', bpm: null });
+    expect(p.session.state().settings).toEqual(ROOM);
+    fakes.listening[0].args.onFailed();
+    expect(p.session.state().tempo).toEqual({ status: 'other', bpm: null });
+  });
+
+  it('returning to the speaker stops the listener and then the microphone', async () => {
+    const fakes = micFakes();
+    const p = await started(fakes);
+    p.session.setOutput('headphones');
+    await fakes.open();
+    fakes.log.length = 0;
+    p.session.setOutput('speaker');
+    expect(fakes.log).toEqual(['listener stop', 'mic stop']);
+    expect(p.session.state()).toMatchObject({ output: 'speaker', tempo: { status: 'opening', bpm: null } });
+    // Idempotent, and a new choice opens a new microphone.
+    p.session.setOutput('speaker');
+    expect(fakes.mic.stop).toHaveBeenCalledTimes(1);
+    p.session.setOutput('headphones');
+    expect(fakes.openMic).toHaveBeenCalledTimes(2);
+  });
+
+  it('switching between headphones and no backing keeps the one microphone', async () => {
+    const fakes = micFakes();
+    const p = await started(fakes);
+    p.session.setOutput('headphones');
+    await fakes.open();
+    p.session.setOutput('off');
+    expect(fakes.openMic).toHaveBeenCalledTimes(1);
+    expect(fakes.mic.stop).not.toHaveBeenCalled();
+    expect(fakes.listenForTempo).toHaveBeenCalledTimes(1);
+  });
+
+  it('ending the session stops the listener, then the microphone, once', async () => {
+    const fakes = micFakes();
+    const p = await started(fakes);
+    p.session.setOutput('off');
+    await fakes.open();
+    fakes.log.length = 0;
+    p.session.stop();
+    expect(fakes.log).toEqual(['listener stop', 'mic stop']);
+    p.session.stop();
+    expect(fakes.mic.stop).toHaveBeenCalledTimes(1);
+    expect(fakes.listening[0].stop).toHaveBeenCalledTimes(1);
+    p.session.setOutput('headphones'); // after the end: nothing opens
+    expect(fakes.openMic).toHaveBeenCalledTimes(1);
+  });
+
+  it('a hidden page ends the session and lets go of the microphone', async () => {
+    const fakes = micFakes();
+    const p = await started(fakes);
+    p.session.setOutput('headphones');
+    await fakes.open();
+    p.hidden();
+    expect(p.session.state().phase).toBe('ended');
+    expect(fakes.mic.stop).toHaveBeenCalledTimes(1);
+  });
+
+  it('a microphone that opens after the session ended is closed at once, without a listener', async () => {
+    const fakes = micFakes();
+    const p = await started(fakes);
+    p.session.setOutput('headphones');
+    p.session.stop();
+    await fakes.open();
+    expect(fakes.mic.stop).toHaveBeenCalledTimes(1);
+    expect(fakes.listenForTempo).not.toHaveBeenCalled();
+  });
+
+  it('a microphone that opens after the choice went back to the speaker is closed at once', async () => {
+    const fakes = micFakes();
+    const p = await started(fakes);
+    p.session.setOutput('headphones');
+    p.session.setOutput('speaker');
+    await fakes.open();
+    expect(fakes.mic.stop).toHaveBeenCalledTimes(1);
+    expect(fakes.listenForTempo).not.toHaveBeenCalled();
+    expect(p.session.state().tempo.status).toBe('opening');
+  });
+
+  it('no backing mutes the engine, and the speaker brings it back', async () => {
+    const fakes = micFakes();
+    const p = await started(fakes);
+    await p.run(500);
+    const master = p.fake.gains[0].gain;
+    expect(ramps(master.calls)).toEqual([]);
+    p.session.setOutput('off');
+    await p.run(500);
+    expect(ramps(master.calls)).toEqual([0]);
+    p.session.setOutput('speaker');
+    await p.run(500);
+    expect(ramps(master.calls)).toEqual([0, MASTER_GAIN]);
+  });
+
+  it('headphones leave the backing on', async () => {
+    const fakes = micFakes();
+    const p = await started(fakes);
+    await p.run(500);
+    p.session.setOutput('headphones');
+    await p.run(500);
+    expect(ramps(p.fake.gains[0].gain.calls)).toEqual([]);
+  });
+
+  it('a choice of no backing made before the engine exists is applied at start', async () => {
+    const fakes = micFakes();
+    const p = phone({ wallNow: T0 + 100, audioOrigin: 0, deps: { openMic: fakes.openMic, listenForTempo: fakes.listenForTempo } });
+    p.session.setOutput('off');
+    expect(p.engineOptions).toHaveLength(0);
+    p.running();
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(p.engineOptions).toHaveLength(1);
+    expect(p.fake.gains[0].gain.value).toBe(0);
+  });
+
+  it.each([
+    ['denied', new MicError('denied')],
+    ['unavailable', new MicError('unavailable')],
+    ['other', new Error('boom')],
+  ] as const)('a refused microphone (%s) sets the status and playing goes on', async (status, error) => {
+    const fakes = micFakes();
+    const p = await started(fakes);
+    p.session.setOutput('headphones');
+    await fakes.refuse(error);
+    expect(p.session.state().tempo).toEqual({ status, bpm: null });
+    expect(fakes.listenForTempo).not.toHaveBeenCalled();
+    await p.run(3000);
+    expect(p.session.state().phase).toBe('playing');
+    // The player can try again.
+    p.session.setOutput('speaker');
+    p.session.setOutput('headphones');
+    expect(fakes.openMic).toHaveBeenCalledTimes(2);
+  });
+
+  it('a microphone that throws at once is read as a failure, not a crash', async () => {
+    const fakes = micFakes();
+    fakes.openMic.mockImplementationOnce(() => {
+      throw new Error('sync');
+    });
+    const p = await started(fakes);
+    p.session.setOutput('headphones');
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(p.session.state().tempo).toEqual({ status: 'other', bpm: null });
+    expect(p.session.state().phase).not.toBe('ended');
+  });
+
+  it('keeps the room locked: the settings never change with the choice', async () => {
+    const fakes = micFakes();
+    const p = await started(fakes);
+    p.session.setOutput('off');
+    await fakes.open();
+    expect(p.session.state().settings).toEqual(ROOM);
+    expect(p.engineOptions).toHaveLength(1);
+  });
+
+  it('a whole session with headphones and no backing makes no network request', async () => {
+    const { fetchSpy } = noMicNoNetwork();
+    const fakes = micFakes();
+    const p = await started(fakes);
+    p.session.setOutput('headphones');
+    await fakes.open();
+    p.session.setOutput('off');
+    await p.run(3000);
+    p.session.setOutput('speaker');
+    p.session.stop();
+    await p.run(500);
     expect(fetchSpy).not.toHaveBeenCalled();
   });
 });
