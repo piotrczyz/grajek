@@ -180,6 +180,7 @@ Główny arkusz wspólnych stylów to [poster.css](../../src/design/poster.css).
 | Karty i kafelki | `.poster-panel`, `.start-tile`, `.poster-summary-feature` | [StartScreen](../../src/start/StartScreen.tsx), [SnapshotCard](../../src/snapshot/SnapshotCard.tsx) |
 | Pigułki i nuty | `.poster-profile-pill`, `.snapshot-notes`, `.week-staff` | [StartScreen](../../src/start/StartScreen.tsx), [SnapshotCard](../../src/snapshot/SnapshotCard.tsx), [WeekStaff](../../src/start/WeekStaff.tsx) |
 | Typografia | `--poster-display`, `--font-sans` i style nagłówków `.poster-app` | [GrajScreen](../../src/graj/GrajScreen.tsx), [StartScreen](../../src/start/StartScreen.tsx) |
+| Tempo grania na żywo | `.tempo-meter`, `.tempo-meter-reading`, `.tempo-meter-target`, `.tempo-meter-outputs` | [TempoMeter](../../src/tempo/TempoMeter.tsx) |
 
 Przy zmianie UI użyj istniejącego komponentu, klasy lub tokenu, jeśli pasuje do danego elementu. Gdy projektu nie da się wyrazić obecnymi stylami, dodaj brakujący wspólny wzorzec w `src/design/` i zaktualizuj ten dokument, jeśli zmienia się standard. Część starszych stylów różni się od specyfikacji, m.in. wartości cieni i czasy animacji. Dla nowych i zmienianych elementów stosuj wartości z tego dokumentu.
 
