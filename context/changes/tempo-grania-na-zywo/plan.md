@@ -328,11 +328,11 @@ The tracker runs about 100 short FFTs per second on the main thread in `push` fo
 
 ### Phase 6: Dograj screen and e2e
 #### Automated
-- [x] 6.1 Dograj shows the component with only speaker and headphones, locked while recording (screen test)
-- [x] 6.2 Headphones chosen before recording is passed to the session, and the reading shows during the recording (screen test)
-- [x] 6.3 With a track as base, no set tempo is shown next to the reading (screen test)
+- [x] 6.1 Dograj shows the component with only speaker and headphones, locked while recording (screen test) — d8fb2f7
+- [x] 6.2 Headphones chosen before recording is passed to the session, and the reading shows during the recording (screen test) — d8fb2f7
+- [x] 6.3 With a track as base, no set tempo is shown next to the reading (screen test) — d8fb2f7
 - [ ] 6.4 e2e: Dograj records as before with the component present (`pnpm exec playwright test e2e/dograj.spec.ts`)
-- [x] 6.5 pnpm test, pnpm typecheck and pnpm lint pass
+- [x] 6.5 pnpm test, pnpm typecheck and pnpm lint pass — d8fb2f7
 #### Manual
 - [ ] 6.6 On a phone, a take recorded with headphones shows the tempo during the recording and sounds the same as one recorded without the component
 - [ ] 6.7 Dograj looks right at 390 px and narrower (design-system check)
