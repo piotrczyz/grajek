@@ -1,5 +1,8 @@
 <!-- preview-link -->
 
+**Answers to your comments:**
+- Preview: the preview is rebuilt from the current state of this change, with the latest changes from the main version already included. Nothing about the behaviour was changed, so the checks below are the same as before.
+
 **What this delivers:** On the "Zagraj i sprawdź" and "Sprawdź melodię" screens, a note played slightly shorter than written (up to a quarter shorter, e.g. to take a breath) now counts as correct. It is shown with its written length, with no grey rest after it, and is included in "Zgodnie z nutami". Every note in the "Zagrałeś" row also gets a small sign under it (✓ correct, ! rhythm off, ✗ wrong or missed, + extra), explained in the legend, so the result no longer depends on colour alone. The orange was darkened for readability. Pitch and timing rules are otherwise unchanged.
 
 **Status:** Ready to merge once you have checked the preview.
