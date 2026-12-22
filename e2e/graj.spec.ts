@@ -99,6 +99,13 @@ test('the backing is playing within 12 s of page load under 4x CPU throttling, a
   await expectBackingRunning(page);
   expect(Date.now() - loadedAt).toBeLessThan(12_000);
 
+  // The tempo component is there, the backing is on the speaker and no tempo is shown.
+  const tempoMeter = page.getByRole('region', { name: 'Twoje tempo' });
+  await expect(tempoMeter).toBeVisible();
+  await expect(tempoMeter.getByRole('radio', { name: 'Głośnik' })).toHaveAttribute('aria-checked', 'true');
+  await expect(tempoMeter.getByRole('radio')).toHaveCount(3);
+  await expect(page.getByTestId('live-tempo')).toHaveCount(0);
+
   // The microphone counter runs alongside the music.
   await expect(page.getByText('Słyszę, że grasz')).toBeVisible({ timeout: 15_000 });
 

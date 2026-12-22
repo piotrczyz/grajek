@@ -297,22 +297,22 @@ The tracker runs about 100 short FFTs per second on the main thread in `push` fo
 
 ### Phase 3: Graj session — mute, relearn the room, tempo
 #### Automated
-- [x] 3.1 Muting the engine ramps the gain to zero and back, keeps the chord clock, and a mute before start begins silent (engine test)
-- [x] 3.2 relearnRoom keeps the counted time and treats the next frame as the room (counter and gate tests)
-- [x] 3.3 Graj played without backing and returned to the speaker: relearnRoom is called after the delay, and not when the session ended in between (session test)
-- [x] 3.4 The tempo listener starts only after the mic is open and the output is not the speaker, follows the set tempo, and stops on speaker, and on end (session test)
-- [x] 3.5 The answer game is off while the backing is off (session test)
-- [x] 3.6 Played minutes and the saved record are unchanged with the tempo listener running (session test)
-- [x] 3.7 pnpm test, pnpm typecheck and pnpm lint pass
+- [x] 3.1 Muting the engine ramps the gain to zero and back, keeps the chord clock, and a mute before start begins silent (engine test) — c9a30da
+- [x] 3.2 relearnRoom keeps the counted time and treats the next frame as the room (counter and gate tests) — c9a30da
+- [x] 3.3 Graj played without backing and returned to the speaker: relearnRoom is called after the delay, and not when the session ended in between (session test) — c9a30da
+- [x] 3.4 The tempo listener starts only after the mic is open and the output is not the speaker, follows the set tempo, and stops on speaker, and on end (session test) — c9a30da
+- [x] 3.5 The answer game is off while the backing is off (session test) — c9a30da
+- [x] 3.6 Played minutes and the saved record are unchanged with the tempo listener running (session test) — c9a30da
+- [x] 3.7 pnpm test, pnpm typecheck and pnpm lint pass — c9a30da
 #### Manual
 
 ### Phase 4: Graj screen and e2e
 #### Automated
-- [ ] 4.1 Graj shows the tempo component; choosing headphones shows the reading next to the set tempo; on the speaker no number is shown (screen test)
-- [ ] 4.2 The answer-game button is absent while the backing is off (screen test)
-- [ ] 4.3 A refused microphone shows the usual explanation and Graj keeps working (screen test)
-- [ ] 4.4 e2e: Graj starts from one tap with the component present and the backing on the speaker (`pnpm exec playwright test e2e/graj.spec.ts`)
-- [ ] 4.5 pnpm test, pnpm typecheck and pnpm lint pass
+- [x] 4.1 Graj shows the tempo component; choosing headphones shows the reading next to the set tempo; on the speaker no number is shown (screen test)
+- [x] 4.2 The answer-game button is absent while the backing is off (screen test)
+- [x] 4.3 A refused microphone shows the usual explanation and Graj keeps working (screen test)
+- [x] 4.4 e2e: Graj starts from one tap with the component present and the backing on the speaker (`pnpm exec playwright test e2e/graj.spec.ts`)
+- [x] 4.5 pnpm test, pnpm typecheck and pnpm lint pass
 #### Manual
 - [ ] 4.6 On a phone with a real instrument and headphones, the reading follows the playing at a steady tempo (needs a device; the thresholds were tuned on synthetic takes)
 - [ ] 4.7 Graj looks right at 390 px and narrower (design-system check)
