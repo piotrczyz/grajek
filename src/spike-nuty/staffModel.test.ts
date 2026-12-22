@@ -12,6 +12,8 @@ import {
   accidentalFor,
   eighthsToDuration,
   floorDuration,
+  EXTRA_COLOUR,
+  GRADE_COLOURS,
   gradeColour,
   midiToVexKey,
   referenceBars,
@@ -77,7 +79,7 @@ describe('staffModel', () => {
 
   it('colours notes by grade, extras grey', () => {
     expect(gradeColour('green')).toBe('#16a34a');
-    expect(gradeColour('yellow')).toBe('#ca8a04');
+    expect(gradeColour('yellow')).toBe('#a16207');
     expect(gradeColour('red')).toBe('#dc2626');
     expect(gradeColour('extra')).toBe('#6b7280');
     expect(gradeColour(null)).toBe('#000000');
@@ -113,7 +115,7 @@ describe('staffModel', () => {
     const { bars } = aligned(played);
     expectFullBars(bars);
     const late = bars[0].played!.find((s) => s.playedIndex === 1)!;
-    expect(late).toMatchObject({ kind: 'note', startEighth: 3, duration: '8', colour: '#ca8a04' });
+    expect(late).toMatchObject({ kind: 'note', startEighth: 3, duration: '8', colour: '#a16207' });
     expect(bars[0].reference.find((s) => s.refIndex === 1)!.startEighth).toBe(2);
     // The eighth before it stays empty in the played row.
     expect(bars[0].played!.find((s) => s.startEighth === 2)).toMatchObject({ kind: 'rest' });
@@ -162,5 +164,68 @@ describe('staffModel', () => {
     expect(row[0]).toMatchObject({ kind: 'note', startEighth: 0, duration: 'h' });
     // The missing notes start under the sustained note: no red rest for them.
     expect(row[1]).toMatchObject({ kind: 'rest', startEighth: 4, duration: '8', colour: '#9ca3af' });
+  });
+  it('draws a quarter played as a dotted eighth as a green quarter with no rest', () => {
+    const played = melody.notes.map((n, i) => (i === 0 ? play(n, { exactEighths: 1.5, durationEighths: 1 }) : play(n)));
+    const { bars } = aligned(played);
+    expectFullBars(bars);
+    expect(bars[0].played![0]).toMatchObject({ kind: 'note', duration: 'q', colour: '#16a34a', grade: 'green' });
+    expect(bars[0].played!.filter((s) => s.kind === 'rest')).toHaveLength(0);
+  });
+
+  it('draws a half played as a dotted quarter as a half note with no eighth rest', () => {
+    // Bar 3 holds G4h at eighths 20-23 (reference note 10).
+    const played = melody.notes.map((n, i) => (i === 10 ? play(n, { exactEighths: 3, durationEighths: 3 }) : play(n)));
+    const { bars } = aligned(played);
+    expectFullBars(bars);
+    const row = bars[2].played!;
+    expect(row.find((s) => s.startEighth === 20)).toMatchObject({ kind: 'note', duration: 'h', grade: 'green' });
+    expect(row.some((s) => s.kind === 'rest')).toBe(false);
+  });
+
+  it('still draws a quarter played as an eighth as a note plus a rest', () => {
+    const played = melody.notes.map((n, i) => (i === 0 ? play(n, { exactEighths: 1, durationEighths: 1 }) : play(n)));
+    const { bars } = aligned(played);
+    expectFullBars(bars);
+    expect(bars[0].played![0]).toMatchObject({ kind: 'note', duration: '8', grade: 'green' });
+    expect(bars[0].played![1]).toMatchObject({ kind: 'rest', startEighth: 1, duration: '8', grade: null });
+  });
+
+  it('gives a missed note a red rest carrying the red grade', () => {
+    const played = melody.notes.filter((_, i) => i !== 2).map((n) => play(n));
+    const { bars } = aligned(played);
+    expect(bars[0].played!.find((s) => s.startEighth === 4)).toMatchObject({ kind: 'rest', grade: 'red' });
+    expect(bars[0].reference.every((s) => s.grade === null)).toBe(true);
+  });
+
+  it('clips a late tolerated note to the next played onset so bars stay full', () => {
+    // Note 2 (eighths 4-5) played from eighth 5, 1.5 eighths long: clipped to eighth 6.
+    const played = melody.notes.map((n, i) =>
+      i === 2 ? play(n, { startEighth: 5, exactEighths: 1.5, durationEighths: 2 }) : play(n),
+    );
+    const { bars } = aligned(played);
+    expectFullBars(bars);
+    expect(bars[0].played!.find((s) => s.startEighth === 5)).toMatchObject({ kind: 'note', duration: '8', grade: 'yellow' });
+  });
+
+  it('puts the played grade on every graded played-row note, extras included', () => {
+    const played = [...melody.notes.map((n) => play(n)), play(melody.notes[0], { midi: E3, startEighth: 33 })];
+    const { bars } = aligned(played);
+    expect(notesOf(bars[0].played).every((s) => s.grade === 'green')).toBe(true);
+    expect(notesOf(bars[4].played)[0].grade).toBe('extra');
+  });
+
+  it('keeps every status colour at least 3:1 against white', () => {
+    const channel = (v: number) => {
+      const c = v / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    };
+    const luminance = (hex: string) => {
+      const [r, g, b] = [1, 3, 5].map((i) => channel(parseInt(hex.slice(i, i + 2), 16)));
+      return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    for (const colour of [...Object.values(GRADE_COLOURS), EXTRA_COLOUR]) {
+      expect(1.05 / (luminance(colour) + 0.05)).toBeGreaterThanOrEqual(3);
+    }
   });
 });

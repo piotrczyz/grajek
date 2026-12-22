@@ -72,6 +72,15 @@ describe('summarize', () => {
     });
   });
 
+  it('counts shortened-but-tolerated notes as good', () => {
+    const played = melody.notes.map((note, i) =>
+      play(note, i === 0 ? { exactEighths: 1.5, durationEighths: 2 } : i === 10 ? { exactEighths: 3, durationEighths: 3 } : {}),
+    );
+    const counts = summarize(compare(melody, played));
+    expect(counts.good).toBe(melody.notes.length);
+    expect(counts.rhythm).toBe(0);
+  });
+
   it('counts a duration-only yellow as rhythm', () => {
     const played = melody.notes.map((note, i) => play(note, i === 0 ? { durationEighths: 5 } : {}));
     expect(summarize(compare(melody, played)).rhythm).toBe(1);
