@@ -22,6 +22,8 @@ export interface CounterState {
 
 export interface PlayedCounter {
   push(frame: HeardFrame): CounterState;
+  /** Takes the next frame as the room again; the time counted so far stays. */
+  relearnRoom(): void;
   playedMs(): number;
   elapsedMs(): number;
 }
@@ -78,6 +80,7 @@ export function createPlayedCounter(options: PlayedCounterOptions = {}): PlayedC
       }
       return { heard, playing };
     },
+    relearnRoom: () => gate.relearnRoom(),
     playedMs: () => played,
     elapsedMs: () => (firstTime === null ? 0 : lastTime - firstTime),
   };

@@ -138,6 +138,31 @@ describe('startListening', () => {
     expect(last.finished).toBeNull();
   });
 
+  it('hands the open microphone source to another listener, once, and keeps the time on relearnRoom', async () => {
+    const r = rig();
+    const onMic = vi.fn();
+    const listening = await startListening({ ...r.deps, onMic });
+    expect(onMic).toHaveBeenCalledTimes(1);
+    expect(onMic).toHaveBeenCalledWith(r.mic.source);
+
+    r.setSignal(SILENCE);
+    r.tick(10);
+    r.setSignal(TONE);
+    r.tick(100);
+    const before = listening.stop().playedMs;
+    expect(before).toBeGreaterThan(1800);
+
+    const again = await startListening(r.deps);
+    r.setSignal(SILENCE);
+    r.tick(10);
+    r.setSignal(TONE);
+    r.tick(100);
+    again.relearnRoom();
+    // The steady tone is now the room: nothing more is counted from it.
+    r.tick(100);
+    expect(again.stop().playedMs).toBeLessThan(before + 300);
+  });
+
   it('stop returns the finished session with local day, played and total time', async () => {
     const r = rig();
     const listening = await startListening(r.deps);

@@ -41,6 +41,7 @@ import { chordHint, type ChordHint } from './hints/index.ts';
 import { clampKey, clampTempo } from './music/theory.ts';
 import type { Settings } from './music/sequencer.ts';
 import { DEFAULT_STYLE_ID, findStyle } from './repertoire/index.ts';
+import { listenForTempo, NO_TEMPO, type BackingOutput, type LiveTempo, type TempoListening } from '../tempo/index.ts';
 
 export type MicStatus = 'pending' | 'listening' | 'denied' | 'unavailable' | 'failed';
 export type EndResult = 'saving' | 'saved' | 'save-failed' | 'no-playing';
@@ -61,6 +62,10 @@ export interface GrajState {
   game: { on: boolean; turn: Turn };
   /** Style, tempo and key as last requested (they sound from the next step or bar line). */
   settings: Settings;
+  /** Where the backing sounds, as the player said. */
+  output: BackingOutput;
+  /** The tempo played; read only when the backing is not on the speaker. */
+  tempo: LiveTempo;
   result: EndResult | null;
   /** The record that failed to save, for a retry. */
   failedRecord: PlaySession | null;
@@ -75,6 +80,8 @@ export interface GrajSession {
   setStyle(styleId: string): void;
   setTempo(bpm: number): void;
   setKey(key: number): void;
+  /** Where the backing sounds. 'off' silences it and ends the answer game, which needs it. */
+  setOutput(output: BackingOutput): void;
   /** Turns the answer game on or off (from the next bar line). Does nothing after the end. */
   setGame(on: boolean): void;
   /** Ends the session. Idempotent. */
@@ -88,6 +95,7 @@ export interface GrajDeps {
   createContext: () => AudioContext;
   createEngine: (ctx: BackingContext, initial: Settings) => BackingEngine;
   startListening: typeof startListening;
+  listenForTempo: typeof listenForTempo;
   /** Defaults to the IndexedDB store, created on first use. */
   store?: PlaySessionStore;
   /** Runs `fn` once after `ms`; returns the cancel function. */
@@ -103,6 +111,8 @@ export interface GrajDeps {
 export const LISTENER_FALLBACK_MS = 1500;
 /** The backing context is closed this long after Stop, so the stop ramp is not cut off. */
 export const CLOSE_DELAY_MS = 150;
+/** The backing is back at full level on the speaker by then, and the minutes counter learns the room again. */
+export const RELEARN_DELAY_MS = 300;
 
 function defaultOnPageHidden(cb: () => void): () => void {
   const onVisibility = () => {
@@ -120,6 +130,7 @@ export const defaultGrajDeps: Omit<GrajDeps, 'instrument'> = {
   createContext: () => new AudioContext(),
   createEngine: (ctx, initial) => createBackingEngine(ctx, initial),
   startListening,
+  listenForTempo,
   after(fn, ms) {
     const id = setTimeout(fn, ms);
     return () => clearTimeout(id);
@@ -158,6 +169,8 @@ export function startGraj(given: Pick<GrajDeps, 'instrument'> & Partial<GrajDeps
     mic: 'pending',
     settings: engine.settings(),
     game: { on: false, turn: null },
+    output: 'speaker',
+    tempo: NO_TEMPO,
     result: null,
     failedRecord: null,
     snapshot: null,
@@ -167,6 +180,8 @@ export function startGraj(given: Pick<GrajDeps, 'instrument'> & Partial<GrajDeps
   const subscribers = new Set<(state: GrajState) => void>();
   let listening: Listening | null = null;
   let listenerStarted = false;
+  let micSource: AudioNode | null = null;
+  let tempoListening: TempoListening | null = null;
   let ended = false;
   let collectorFailed = false;
   let liveKey = '';
@@ -187,6 +202,33 @@ export function startGraj(given: Pick<GrajDeps, 'instrument'> & Partial<GrajDeps
       if (state.game.on && state.game.turn !== turn) update({ game: { on: true, turn } });
     }),
   );
+
+  // The tempo listener runs only while the microphone cannot hear the backing.
+  const syncTempo = () => {
+    const wanted = !ended && micSource !== null && state.output !== 'speaker';
+    if (!wanted) {
+      tempoListening?.stop();
+      tempoListening = null;
+    } else if (!tempoListening && micSource) {
+      update({ tempo: { status: 'listening', bpm: null } });
+      tempoListening = d.listenForTempo({
+        ctx: listenerCtx,
+        source: micSource,
+        referenceBpm: state.settings.bpm,
+        onTempo: (bpm) => {
+          if (bpm !== state.tempo.bpm) update({ tempo: { status: 'listening', bpm } });
+        },
+        onFailed: () => update({ tempo: { status: 'other', bpm: null } }),
+      });
+    }
+  };
+
+  const setGame = (on: boolean) => {
+    if (ended || on === state.game.on) return;
+    if (on && state.output === 'off') return;
+    engine.setGame(on);
+    update({ game: { on, turn: null } });
+  };
 
   const persist = (record: PlaySession) => {
     store ??= createIndexedDbPlaySessionStore();
@@ -248,6 +290,7 @@ export function startGraj(given: Pick<GrajDeps, 'instrument'> & Partial<GrajDeps
     ended = true;
     const endMs = now();
     for (const cleanup of cleanups.splice(0)) cleanup();
+    syncTempo();
     engine.stop();
     // Let the stop ramp finish before the context goes away.
     d.after(() => void backingCtx.close?.()?.catch?.(() => {}), CLOSE_DELAY_MS);
@@ -289,6 +332,10 @@ export function startGraj(given: Pick<GrajDeps, 'instrument'> & Partial<GrajDeps
     listenerStarted = true;
     d.startListening({
       createContext: () => listenerCtx as AudioContext,
+      onMic: (source) => {
+        micSource = source;
+        syncTempo();
+      },
       onFrame: (frame, heard) => {
         // A throw in the snapshot path must never reach the minutes listener.
         if (collectorFailed) return;
@@ -311,7 +358,10 @@ export function startGraj(given: Pick<GrajDeps, 'instrument'> & Partial<GrajDeps
       (error: unknown) => {
         if (ended) return;
         const kind = error instanceof MicError ? error.kind : 'other';
-        update({ mic: kind === 'denied' ? 'denied' : kind === 'unavailable' ? 'unavailable' : 'failed' });
+        update({
+          mic: kind === 'denied' ? 'denied' : kind === 'unavailable' ? 'unavailable' : 'failed',
+          tempo: { status: kind, bpm: null },
+        });
       },
     );
   };
@@ -337,15 +387,25 @@ export function startGraj(given: Pick<GrajDeps, 'instrument'> & Partial<GrajDeps
       engine.setTempo(clampTempo(bpm));
       tempoTrail.change(engine.settings().bpm, now());
       update({ settings: engine.settings() });
+      tempoListening?.setReference(state.settings.bpm);
     },
     setKey(key) {
       engine.setKey(clampKey(key));
       update({ settings: engine.settings() });
     },
-    setGame(on) {
-      if (ended || state.game.on === on) return;
-      engine.setGame(on);
-      update({ game: { on, turn: null } });
+    setGame,
+    setOutput(output) {
+      if (ended || output === state.output) return;
+      if (output === 'off') setGame(false);
+      engine.setMuted(output === 'off');
+      update({ output });
+      syncTempo();
+      if (output === 'speaker') {
+        // Otherwise the returning backing would count as playing.
+        d.after(() => {
+          if (!ended && state.output === 'speaker') listening?.relearnRoom();
+        }, RELEARN_DELAY_MS);
+      }
     },
     stop: () => end(),
     retrySave() {

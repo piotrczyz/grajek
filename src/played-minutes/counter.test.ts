@@ -112,4 +112,26 @@ describe('createPlayedCounter', () => {
     expect(states[24]).toEqual({ heard: true, playing: true });
     expect(counter.playedMs()).toBe(480);
   });
+
+  it('keeps the time counted so far when the room is learned again, and treats the next frame as the room', () => {
+    const { counter } = run([['tone', 4000]]);
+    const before = counter.playedMs();
+    expect(before).toBeGreaterThan(3500);
+    counter.relearnRoom();
+    // The backing is back on the speaker: loud, unpitched, steady. It is the room now.
+    let t = 4000 + 10 * STEP + 4000;
+    let last = { heard: false, playing: false };
+    for (let i = 0; i < 100; i += 1) {
+      last = counter.push({ timeMs: t, hz: null, clarity: 0.3, levelDb: -28 });
+      t += STEP;
+    }
+    expect(last.heard).toBe(false);
+    expect(counter.playedMs()).toBe(before);
+    // Playing above it is counted again.
+    for (let i = 0; i < 100; i += 1) {
+      counter.push({ timeMs: t, hz: 440, clarity: 0.9, levelDb: -15 });
+      t += STEP;
+    }
+    expect(counter.playedMs()).toBeGreaterThan(before + 1500);
+  });
 });

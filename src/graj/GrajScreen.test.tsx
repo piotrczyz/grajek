@@ -26,6 +26,8 @@ function baseState(over: Partial<GrajState> = {}): GrajState {
     mic: 'listening',
     settings: { styleId: 'pop', bpm: 100, key: 0 },
     game: { on: false, turn: null },
+    output: 'speaker',
+    tempo: { status: 'listening', bpm: null },
     result: null,
     failedRecord: null,
     snapshot: null,
@@ -51,6 +53,7 @@ function fakeSession(initial: Partial<GrajState> = {}) {
     setTempo: vi.fn((bpm: number) => push({ settings: { ...state.settings, bpm } })),
     setKey: vi.fn((key: number) => push({ settings: { ...state.settings, key } })),
     setGame: vi.fn((on: boolean) => push({ game: { on, turn: null } })),
+    setOutput: vi.fn((output) => push({ output })),
     stop: vi.fn(),
     retrySave: vi.fn(),
   };
@@ -252,6 +255,69 @@ describe('GrajScreen session', () => {
     expect(await screen.findByText('Na czym grasz?')).toBeInTheDocument();
     tap('Pianino');
     expect(start).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('GrajScreen tempo', () => {
+  async function begin(initial: Partial<GrajState> = {}) {
+    const fake = setup(initial);
+    tap('Gitara');
+    await screen.findByTestId('chord');
+    return fake;
+  }
+  const meter = () => screen.getByRole('region', { name: 'Twoje tempo' });
+
+  it('shows the tempo component under the chord, with the backing on the speaker and no number', async () => {
+    await begin();
+    expect(meter()).toBeInTheDocument();
+    expect(within(meter()).getByRole('radio', { name: 'Głośnik' })).toHaveAttribute('aria-checked', 'true');
+    expect(within(meter()).getAllByRole('radio').map((r) => r.textContent)).toEqual([
+      'Głośnik',
+      'Słuchawki',
+      'Bez podkładu',
+    ]);
+    expect(screen.queryByTestId('live-tempo')).toBeNull();
+    expect(within(meter()).getByText(/Załóż słuchawki albo wyłącz podkład/)).toBeInTheDocument();
+  });
+
+  it('asks the session for the choice and shows the reading next to the set tempo in headphones', async () => {
+    const { session, push } = await begin();
+    fireEvent.click(within(meter()).getByRole('radio', { name: 'Słuchawki' }));
+    expect(session.setOutput).toHaveBeenCalledWith('headphones');
+    expect(within(meter()).getByRole('radio', { name: 'Słuchawki' })).toHaveAttribute('aria-checked', 'true');
+    push({ tempo: { status: 'listening', bpm: 92 } });
+    expect(screen.getByTestId('live-tempo')).toHaveTextContent('92 BPM');
+    expect(within(meter()).getByText('Ustawione: 100 BPM')).toBeInTheDocument();
+  });
+
+  it('follows the set tempo on the screen', async () => {
+    const { push } = await begin({ output: 'headphones' });
+    push({ settings: { styleId: 'pop', bpm: 110, key: 0 } });
+    expect(within(meter()).getByText('Ustawione: 110 BPM')).toBeInTheDocument();
+  });
+
+  it('says to play while no tempo is clear', async () => {
+    await begin({ output: 'off', tempo: { status: 'listening', bpm: null } });
+    expect(within(meter()).getByRole('status')).toHaveTextContent('Graj, a złapię tempo.');
+    expect(screen.queryByTestId('live-tempo')).toBeNull();
+  });
+
+  it('hides the answer-game button while the backing is off, and keeps every other control', async () => {
+    const { push } = await begin();
+    expect(screen.getByRole('button', { name: 'Zagraj odpowiedź' })).toBeInTheDocument();
+    push({ output: 'off' });
+    expect(screen.queryByRole('button', { name: 'Zagraj odpowiedź' })).toBeNull();
+    expect(screen.getByRole('button', { name: 'Skończ' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Szybciej' })).toBeInTheDocument();
+    push({ output: 'headphones' });
+    expect(screen.getByRole('button', { name: 'Zagraj odpowiedź' })).toBeInTheDocument();
+  });
+
+  it('shows the usual microphone explanation when the microphone is refused, and Graj keeps working', async () => {
+    await begin({ output: 'headphones', mic: 'denied', tempo: { status: 'denied', bpm: null } });
+    expect(within(meter()).getByRole('status')).toHaveTextContent(/mikrofon/i);
+    expect(screen.getByTestId('chord')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Skończ' })).toBeEnabled();
   });
 });
 

@@ -2,7 +2,7 @@
  * The sound of each backing voice, built from short-lived Web Audio nodes (no
  * sample files, no network). Every node is disconnected when it ends; the only
  * persistent nodes are the master gain and the compressor made by
- * `createBackingOutput`. The master gain is set once and never moves, so the
+ * `createBackingOutput`. The master gain moves only when the player mutes or stops, so the
  * output level stays steady for the microphone counter (see the engine).
  */
 import type { NoteEvent } from '../music/sequencer.ts';

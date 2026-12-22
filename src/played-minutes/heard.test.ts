@@ -102,3 +102,29 @@ describe('createHeardGate', () => {
     expect(gate.floorDb()).toBeLessThan(-70);
   });
 });
+
+describe('relearnRoom', () => {
+  const loudRoom = { hz: null, clarity: 0.1, levelDb: -30 };
+  const tone = { hz: 440, clarity: 0.9, levelDb: -15 };
+
+  it('takes the next frame as the room: a louder room is no longer heard as playing', () => {
+    const gate = createHeardGate();
+    heardCount(frames(0, 1000, () => silence), gate);
+    // The backing comes back on the speaker: steady and loud, but with a pitch.
+    const backing = { hz: 330, clarity: 0.9, levelDb: -30 };
+    expect(heardCount(frames(1000, 200, () => backing), gate)).toBeGreaterThan(0);
+    gate.relearnRoom();
+    expect(gate.floorDb()).toBeLessThan(-70);
+    gate.push({ timeMs: 1300, ...backing });
+    expect(gate.floorDb()).toBe(-30);
+    expect(heardCount(frames(1320, 500, () => loudRoom), gate)).toBe(0);
+  });
+
+  it('still hears a tone above the relearned room', () => {
+    const gate = createHeardGate();
+    gate.push({ timeMs: 0, ...silence });
+    gate.relearnRoom();
+    gate.push({ timeMs: 20, ...loudRoom });
+    expect(heardCount(frames(40, 200, () => tone), gate)).toBeGreaterThan(0);
+  });
+});
