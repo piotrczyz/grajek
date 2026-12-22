@@ -7,7 +7,7 @@
  * after that: the base preparation (backing render or track decode) and the worklet module load.
  *
  * Every end (Skończ, the base ending, the page hidden or closed, unmount)
- * funnels into one finalize, in this order: stop the capture and the mic, stop
+ * funnels into one finalize, in this order: stop the capture, the tempo listener and the mic, stop
  * the base, build the layer, count the played minutes and save the PlaySession,
  * save the take. The PlaySession is saved even when the take write fails.
  */
@@ -18,6 +18,7 @@ import {
   type PlaySessionStore,
 } from '../played-minutes/index.ts';
 import { dayKey } from '../practice/week.ts';
+import { listenForTempo, NO_TEMPO, type LiveTempo, type TempoListening } from '../tempo/index.ts';
 import { loadRecorderWorklet, recordOver, type RecordedLayer, type Recording } from './audio/recorder.ts';
 import { encodePcm } from './pcm.ts';
 import { countInMsOf, prepareBase, type PreparedBase } from './base.ts';
@@ -40,6 +41,8 @@ export interface TakeState {
   micError: MicErrorKind | null;
   /** Minutes counted over the recording. */
   playedMs: number;
+  /** The tempo played; read only when the base plays in headphones. */
+  tempo: LiveTempo;
 }
 
 export interface TakeSession {
@@ -55,6 +58,10 @@ export interface TakeDeps {
   base: TakeBase;
   createContext: () => AudioContext;
   openMic: (ctx: AudioContext) => Promise<Mic>;
+  /** The base sounds in headphones, so the microphone can hear the player alone. Default false. */
+  headphones?: boolean;
+  /** Reads the tempo from the open microphone while `headphones` is true. */
+  listenForTempo: typeof listenForTempo;
   loadWorklet: (ctx: AudioContext) => Promise<void>;
   /** Rebuilds the base track (backing render or track decode) and its count-in. */
   prepare: typeof prepareBase;
@@ -90,6 +97,7 @@ function defaultOnPageHidden(cb: () => void): () => void {
 export const defaultTakeDeps: Omit<TakeDeps, 'instrument' | 'base'> = {
   createContext: createAudioContext,
   openMic,
+  listenForTempo,
   loadWorklet: loadRecorderWorklet,
   prepare: prepareBase,
   record: recordOver,
@@ -122,6 +130,7 @@ export function startTake(given: Pick<TakeDeps, 'instrument' | 'base'> & Partial
     pcm: null,
     micError: null,
     playedMs: 0,
+    tempo: NO_TEMPO,
   };
   const subscribers = new Set<(state: TakeState) => void>();
   const set = (over: Partial<TakeState>) => {
@@ -132,6 +141,7 @@ export function startTake(given: Pick<TakeDeps, 'instrument' | 'base'> & Partial
   let endRequested = false;
   let recording: Recording | null = null;
   let mic: Mic | null = null;
+  let tempoListening: TempoListening | null = null;
   let startedAt: Date | null = null;
   let cancelTick: (() => void) | null = null;
   const removePageListener = d.onPageHidden(() => requestEnd());
@@ -141,6 +151,9 @@ export function startTake(given: Pick<TakeDeps, 'instrument' | 'base'> & Partial
     cancelTick?.();
     cancelTick = null;
     removePageListener();
+    // The tempo listener taps the microphone: it goes first.
+    tempoListening?.stop();
+    tempoListening = null;
     try {
       mic?.stop();
     } catch {
@@ -268,6 +281,20 @@ export function startTake(given: Pick<TakeDeps, 'instrument' | 'base'> & Partial
     active.start();
     startedAt = d.now();
     set({ phase: 'count-in' });
+    if (d.headphones) {
+      // Only reads the open microphone; the recording and the minutes never see it.
+      set({ tempo: { status: 'listening', bpm: null } });
+      tempoListening = d.listenForTempo({
+        ctx,
+        source: mic.source,
+        // A backing has a set tempo; someone else's track has none we know of.
+        referenceBpm: d.base.kind === 'backing' ? d.base.bpm : null,
+        onTempo: (bpm) => {
+          if (bpm !== state.tempo.bpm) set({ tempo: { status: 'listening', bpm } });
+        },
+        onFailed: () => set({ tempo: { status: 'other', bpm: null } }),
+      });
+    }
     cancelTick = d.every(() => {
       const sinceStart = Math.max(0, (ctx.currentTime - active.t0) * 1000);
       if (sinceStart >= rendered.countInMs) {

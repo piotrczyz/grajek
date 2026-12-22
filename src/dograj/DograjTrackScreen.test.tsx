@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import type { ProfileStore } from '../profile/index.ts';
 import { DograjScreen } from './DograjScreen.tsx';
 import type { ImportResult } from './importTrack.ts';
+import { NO_TEMPO } from '../tempo/index.ts';
 import type { Playback } from './playback.ts';
 import type { startTake, TakeSession, TakeState } from './session.ts';
 import type { Take } from './take.ts';
@@ -23,6 +24,7 @@ function baseState(over: Partial<TakeState> = {}): TakeState {
     pcm: null,
     micError: null,
     playedMs: 0,
+    tempo: NO_TEMPO,
     ...over,
   };
 }

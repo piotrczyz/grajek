@@ -319,11 +319,11 @@ The tracker runs about 100 short FFTs per second on the main thread in `push` fo
 
 ### Phase 5: Dograj session — tempo during a take
 #### Automated
-- [ ] 5.1 With headphones, the tempo listener starts with the set tempo as reference for a backing, and with no reference for a track (session test)
-- [ ] 5.2 On the speaker the tempo listener never starts (session test)
-- [ ] 5.3 Every end (stop, hidden page, mic failure) stops the tempo listener before the mic (session test)
-- [ ] 5.4 The saved take and its played minutes are the same with and without the tempo listener (session test)
-- [ ] 5.5 pnpm test, pnpm typecheck and pnpm lint pass
+- [x] 5.1 With headphones, the tempo listener starts with the set tempo as reference for a backing, and with no reference for a track (session test)
+- [x] 5.2 On the speaker the tempo listener never starts (session test)
+- [x] 5.3 Every end (stop, hidden page, mic failure) stops the tempo listener before the mic (session test)
+- [x] 5.4 The saved take and its played minutes are the same with and without the tempo listener (session test)
+- [x] 5.5 pnpm test, pnpm typecheck and pnpm lint pass
 #### Manual
 
 ### Phase 6: Dograj screen and e2e
