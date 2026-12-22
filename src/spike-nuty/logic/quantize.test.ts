@@ -35,6 +35,12 @@ describe('quantize', () => {
     expect(notes.map((n) => n.durationEighths)).toEqual([1, 1, 4]);
   });
 
+  it('keeps the unrounded duration in eighths', () => {
+    const notes = quantize([event(0, 750), event(1000, 80)], 60);
+    expect(notes.map((n) => n.exactEighths)).toEqual([1.5, 0.16]);
+    expect(notes.map((n) => n.durationEighths)).toEqual([2, 1]);
+  });
+
   it('drops events played during the count-in', () => {
     const notes = quantize([event(-900, 400), event(-260, 400), event(-240, 400), event(500, 400)], 60);
     expect(notes.map((n) => n.startMs)).toEqual([-240, 500]);

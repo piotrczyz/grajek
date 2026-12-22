@@ -19,7 +19,7 @@ import {
 } from '../spike-nuty/logic/index.ts';
 import { refIndexAt } from '../spike-nuty/results.ts';
 import { Staff } from '../spike-nuty/Staff.tsx';
-import { gradeColour, referenceBars, toAlignedBars } from '../spike-nuty/staffModel.ts';
+import { gradeColour, GRADE_MARKS, referenceBars, toAlignedBars } from '../spike-nuty/staffModel.ts';
 import type { AttemptEnd } from '../spike-nuty/telemetry/record.ts';
 import * as copy from './copy.ts';
 import { CHECK_MELODIES, checkInstruments, describeCheck, transpositionFor } from './melodyCheck.ts';
@@ -366,6 +366,13 @@ export default function MelodyCheckScreen({ onBack, profileStore: injectedProfil
                       className="inline-block h-3 w-3 shrink-0 rounded-full"
                       style={{ backgroundColor: gradeColour(grade) }}
                     />
+                    <span
+                      aria-hidden="true"
+                      className="w-4 shrink-0 text-center text-[13px] font-bold leading-4"
+                      style={{ color: gradeColour(grade) }}
+                    >
+                      {GRADE_MARKS[grade]}
+                    </span>
                     {text}
                   </li>
                 ))}
