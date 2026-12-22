@@ -26,7 +26,7 @@ export const CHORD_LABEL = 'Teraz gra akord';
 export const NEXT_CHORD = 'Następny akord';
 export const STOP_LABEL = 'Skończ';
 export const REJOIN = 'Dołącz ponownie';
-export const LOCKED_NOTE = 'W trakcie gry styl, tempo i tonacja się nie zmieniają. Żeby je zmienić, skończ i zrób nowy pokój.';
+export const LOCKED_NOTE = 'W trakcie gry styl, tempo podkładu i tonacja się nie zmieniają. Żeby je zmienić, skończ i zrób nowy pokój.';
 export const ENDED = 'Podkład się skończył.';
 
 export const tempoLabel = (bpm: number) => `${bpm} BPM`;

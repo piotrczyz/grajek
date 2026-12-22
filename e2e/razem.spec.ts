@@ -1,7 +1,9 @@
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 
-// Together: two phones (two pages of one browser) in the same room. Neither
-// uses the microphone or the network once the app is loaded.
+// Together: two phones (two pages of one browser) in the same room. With the
+// backing on the speaker (the default) neither opens the microphone or uses the
+// network once the app is loaded; the microphone opens only after headphones or
+// no backing is chosen.
 
 declare global {
   interface Window {
@@ -51,7 +53,7 @@ async function expectPlaying(page: Page) {
   await expectRunning(page);
 }
 
-test('two phones open the same room, both play, and neither uses the microphone or the network', async ({ context }) => {
+test('two phones open the same room, both play, and on the speaker neither uses the microphone or the network', async ({ context }) => {
   await trackAudioAndMic(context);
   const first = await context.newPage();
   const second = await context.newPage();
@@ -93,9 +95,18 @@ test('two phones open the same room, both play, and neither uses the microphone 
     expect(await page.evaluate(() => window.__audioContexts.length)).toBe(1);
   }
 
-  // No control changes the settings while playing.
-  await expect(first.getByRole('radio')).toHaveCount(0);
-  await expect(first.getByRole('button', { name: 'Szybciej' })).toHaveCount(0);
+  // The only radios are where the backing sounds, on the speaker; no control changes the room's settings while playing.
+  for (const page of [first, second]) {
+    const meter = page.getByRole('region', { name: 'Twoje tempo' });
+    await expect(meter.getByRole('radio')).toHaveCount(3);
+    await expect(page.getByRole('radio')).toHaveCount(3);
+    await expect(meter.getByRole('radio', { name: 'Głośnik' })).toHaveAttribute('aria-checked', 'true');
+    await expect(page.getByTestId('live-tempo')).toHaveCount(0);
+    await expect(page.getByRole('radio', { name: 'Skocznie' })).toHaveCount(0);
+    for (const name of ['Szybciej', 'Wolniej', 'Tonacja wyżej', 'Tonacja niżej']) {
+      await expect(page.getByRole('button', { name })).toHaveCount(0);
+    }
+  }
 
   await first.getByRole('button', { name: 'Skończ' }).click();
   await expect(first.getByRole('button', { name: 'Dołącz ponownie' })).toBeVisible();
