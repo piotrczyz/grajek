@@ -15,6 +15,8 @@ function baseState(over: Partial<TogetherState> = {}): TogetherState {
     nextChord: null,
     barInPiece: null,
     settings: ROOM,
+    output: 'speaker',
+    tempo: { status: 'opening', bpm: null },
     ...over,
   };
 }
@@ -33,6 +35,7 @@ function fakeSession(initial: Partial<TogetherState> = {}) {
       cb(state);
       return () => subscribers.delete(cb);
     },
+    setOutput: vi.fn((output) => push({ output })),
     stop: vi.fn(() => push({ phase: 'ended', startsInMs: null })),
   };
   return { session, push };

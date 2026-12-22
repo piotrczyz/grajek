@@ -9,6 +9,7 @@ import { createIndexedDbPlaySessionStore, type PlaySessionStore } from '../playe
 import { createIndexedDbProfileStore, type ProfileStore } from '../profile/index.ts';
 import { shareFile } from '../progress-card/index.ts';
 import { useUnsavedWork } from '../pwa/index.ts';
+import { TempoMeter, type BackingOutput } from '../tempo/index.ts';
 import {
   AGAIN,
   BACK,
@@ -86,6 +87,9 @@ const bigButton =
 const primaryButton =
   'poster-action';
 
+/** The base is what the player records over, so it cannot be turned off here. */
+const TEMPO_OUTPUTS: readonly BackingOutput[] = ['speaker', 'headphones'];
+
 type BaseKind = TakeBase['kind'];
 
 /** The file of the whole being prepared or ready to send, for one take. */
@@ -132,6 +136,7 @@ export function DograjScreen({
   const [profileInstruments, setProfileInstruments] = useState<string[]>([]);
   const [instrument, setInstrument] = useState<InstrumentChoice | null>(null);
   const [setup, setSetup] = useState<Setup>(initialSetup);
+  const [output, setOutput] = useState<BackingOutput>('speaker');
   const [session, setSession] = useState<TakeSession | null>(null);
   const [view, setView] = useState<TakeState | null>(null);
   const [takes, setTakes] = useState<Take[]>([]);
@@ -259,6 +264,7 @@ export function DograjScreen({
     const started = start({
       instrument: instrument.name,
       base,
+      headphones: output === 'headphones',
       takeStore,
       playSessionStore: playStore,
       trackStore,
@@ -623,6 +629,14 @@ export function DograjScreen({
               )}
             </section>
           )}
+          <TempoMeter
+            output={output}
+            outputs={TEMPO_OUTPUTS}
+            onOutput={setOutput}
+            locked={locked}
+            tempo={running && view ? view.tempo : null}
+            targetBpm={baseKind === 'backing' ? setup.bpm : null}
+          />
             </>
       )}
 

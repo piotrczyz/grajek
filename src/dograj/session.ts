@@ -24,6 +24,7 @@ import { countInMsOf, prepareBase, type PreparedBase } from './base.ts';
 import type { Take, TakeBase } from './take.ts';
 import { createIndexedDbTakeStore, type TakeStore } from './takeStore.ts';
 import type { TrackStore } from './trackStore.ts';
+import { listenForTempo, NO_TEMPO, type LiveTempo, type TempoListening } from '../tempo/index.ts';
 
 export type TakePhase = 'preparing' | 'count-in' | 'recording' | 'finishing' | 'done' | 'mic-failed' | 'prepare-failed';
 export type TakeResult = 'saved' | 'save-failed' | 'too-short';
@@ -40,6 +41,8 @@ export interface TakeState {
   micError: MicErrorKind | null;
   /** Minutes counted over the recording. */
   playedMs: number;
+  /** The tempo played; read only in headphones. */
+  tempo: LiveTempo;
 }
 
 export interface TakeSession {
@@ -53,6 +56,8 @@ export interface TakeSession {
 export interface TakeDeps {
   instrument: string;
   base: TakeBase;
+  /** The base plays in headphones, so the microphone hears only the player. */
+  headphones: boolean;
   createContext: () => AudioContext;
   openMic: (ctx: AudioContext) => Promise<Mic>;
   loadWorklet: (ctx: AudioContext) => Promise<void>;
@@ -61,6 +66,7 @@ export interface TakeDeps {
   /** Source of the bytes of a track base. Default to the IndexedDB store, created on first use. */
   trackStore?: Pick<TrackStore, 'loadAudio'>;
   record: typeof recordOver;
+  listenForTempo: typeof listenForTempo;
   countPlayed: typeof countPlayedMs;
   /** Default to the IndexedDB stores, created on first use. */
   takeStore?: TakeStore;
@@ -93,6 +99,8 @@ export const defaultTakeDeps: Omit<TakeDeps, 'instrument' | 'base'> = {
   loadWorklet: loadRecorderWorklet,
   prepare: prepareBase,
   record: recordOver,
+  headphones: false,
+  listenForTempo,
   countPlayed: countPlayedMs,
   every(fn, ms) {
     const id = setInterval(fn, ms);
@@ -122,6 +130,7 @@ export function startTake(given: Pick<TakeDeps, 'instrument' | 'base'> & Partial
     pcm: null,
     micError: null,
     playedMs: 0,
+    tempo: NO_TEMPO,
   };
   const subscribers = new Set<(state: TakeState) => void>();
   const set = (over: Partial<TakeState>) => {
@@ -132,6 +141,7 @@ export function startTake(given: Pick<TakeDeps, 'instrument' | 'base'> & Partial
   let endRequested = false;
   let recording: Recording | null = null;
   let mic: Mic | null = null;
+  let tempoListening: TempoListening | null = null;
   let startedAt: Date | null = null;
   let cancelTick: (() => void) | null = null;
   const removePageListener = d.onPageHidden(() => requestEnd());
@@ -141,6 +151,7 @@ export function startTake(given: Pick<TakeDeps, 'instrument' | 'base'> & Partial
     cancelTick?.();
     cancelTick = null;
     removePageListener();
+    tempoListening?.stop();
     try {
       mic?.stop();
     } catch {
@@ -268,6 +279,19 @@ export function startTake(given: Pick<TakeDeps, 'instrument' | 'base'> & Partial
     active.start();
     startedAt = d.now();
     set({ phase: 'count-in' });
+    if (d.headphones) {
+      set({ tempo: { status: 'listening', bpm: null } });
+      tempoListening = d.listenForTempo({
+        ctx,
+        source: mic.source,
+        // The tempo of a recording from someone else is not known.
+        referenceBpm: d.base.kind === 'backing' ? d.base.bpm : null,
+        onTempo: (bpm) => {
+          if (bpm !== state.tempo.bpm) set({ tempo: { status: 'listening', bpm } });
+        },
+        onFailed: () => set({ tempo: { status: 'other', bpm: null } }),
+      });
+    }
     cancelTick = d.every(() => {
       const sinceStart = Math.max(0, (ctx.currentTime - active.t0) * 1000);
       if (sinceStart >= rendered.countInMs) {

@@ -19,6 +19,7 @@ function baseState(over: Partial<TakeState> = {}): TakeState {
     pcm: null,
     micError: null,
     playedMs: 0,
+    tempo: { status: 'opening', bpm: null },
     ...over,
   };
 }

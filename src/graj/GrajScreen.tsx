@@ -50,6 +50,7 @@ import { orderInstruments, type InstrumentChoice } from './instruments.ts';
 import { keyName, BPM_STEP, MAX_BPM, MAX_KEY, MIN_BPM, MIN_KEY } from './music/theory.ts';
 import { DEFAULT_PIECE, STYLES } from './repertoire/index.ts';
 import { startGraj, type GrajSession, type GrajState } from './session.ts';
+import { TempoMeter, type BackingOutput } from '../tempo/index.ts';
 import { Stepper } from './Stepper.tsx';
 
 interface GrajScreenProps {
@@ -60,6 +61,8 @@ interface GrajScreenProps {
   store?: PlaySessionStore;
   start?: typeof startGraj;
 }
+
+const TEMPO_OUTPUTS: readonly BackingOutput[] = ['speaker', 'headphones', 'off'];
 
 const bigButton =
   'min-h-14 rounded-2xl border-2 border-poster-line bg-poster-surface px-5 text-xl font-semibold disabled:opacity-40';
@@ -242,6 +245,14 @@ export function GrajScreen({ onBack, onCheckMelody, profileStore: injectedProfil
             {view.nextChord && <span className="graj-next">potem {view.nextChord}</span>}
           </div>
 
+          <TempoMeter
+            output={view.output}
+            outputs={TEMPO_OUTPUTS}
+            onOutput={(output) => session.setOutput(output)}
+            tempo={view.tempo}
+            targetBpm={settings.bpm}
+          />
+
           <HintPanel hint={view.hint} instrument={instrument} />
 
           <div role="radiogroup" aria-label={STYLE_LABEL} className="grid w-full grid-cols-3 gap-2">
@@ -288,9 +299,11 @@ export function GrajScreen({ onBack, onCheckMelody, profileStore: injectedProfil
           </div>
 
           <div className="graj-actions">
-            <button type="button" aria-pressed={view.game.on} onClick={() => session.setGame(!view.game.on)}>
-              {view.game.on ? GAME_STOP : GAME_START}
-            </button>
+            {view.output !== 'off' && (
+              <button type="button" aria-pressed={view.game.on} onClick={() => session.setGame(!view.game.on)}>
+                {view.game.on ? GAME_STOP : GAME_START}
+              </button>
+            )}
             <button type="button" onClick={() => session.stop()}>
               {STOP_LABEL}
             </button>

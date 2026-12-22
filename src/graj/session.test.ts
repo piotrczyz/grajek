@@ -75,6 +75,7 @@ function setup(result: FinishedSession = finished(120_000), instrument = 'Gitara
     return ended;
   });
   const listening: Listening = {
+    relearnRoom: vi.fn(),
     subscribe(cb) {
       subscribers.add(cb);
       return () => subscribers.delete(cb);

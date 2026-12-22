@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Stepper } from '../graj/Stepper.tsx';
 import { keyName, BPM_STEP, MAX_BPM, MAX_KEY, MIN_BPM, MIN_KEY } from '../graj/music/theory.ts';
 import { DEFAULT_PIECE, DEFAULT_STYLE_ID, STYLES, findStyle } from '../graj/repertoire/index.ts';
+import { TempoMeter, type BackingOutput } from '../tempo/index.ts';
 import {
   BACK,
   barMessage,
@@ -64,6 +65,8 @@ interface TogetherScreenProps {
   share?: ShareAction;
 }
 
+const TEMPO_OUTPUTS: readonly BackingOutput[] = ['speaker', 'headphones', 'off'];
+
 const bigButton =
   'min-h-14 rounded-2xl border-2 border-poster-line bg-poster-surface px-5 text-xl font-semibold disabled:opacity-40';
 const primaryButton =
@@ -92,7 +95,7 @@ function roomUrl(code: string): string {
   return `${window.location.origin}${window.location.pathname}${roomLink(code)}`;
 }
 
-/** Razem: play to the same backing track as the phones around you. Leads only; nothing is listened to or saved. */
+/** Razem: play to the same backing track as the phones around you. Nothing is saved; the microphone opens only to show the tempo. */
 export function TogetherScreen({ onBack, initialCode = null, start = startTogether, share }: TogetherScreenProps) {
   const [shareAction] = useState<ShareAction>(() => share ?? defaultShare());
   const [style, setStyle] = useState(DEFAULT_STYLE_ID);
@@ -203,6 +206,14 @@ export function TogetherScreen({ onBack, initialCode = null, start = startTogeth
             </p>
           </>
         )}
+        <TempoMeter
+          output={view.output}
+          outputs={TEMPO_OUTPUTS}
+          onOutput={(output) => session.setOutput(output)}
+          tempo={view.tempo}
+          targetBpm={view.settings.bpm}
+          group
+        />
         <ReadOnlySettings room={view.settings} />
         <p className="text-base">{LOCKED_NOTE}</p>
         <button type="button" onClick={() => session.stop()} className={primaryButton}>

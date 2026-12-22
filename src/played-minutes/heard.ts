@@ -61,6 +61,8 @@ const SILENCE_DB = -100;
 
 export interface HeardGate {
   push(frame: HeardFrame): boolean;
+  /** Takes the next frame as the room again (the backing came back on the speaker). */
+  relearnRoom(): void;
   /** Current ambient floor estimate, dB (for diagnostics and tests). */
   floorDb(): number;
 }
@@ -120,6 +122,10 @@ export function createHeardGate(options: Partial<HeardOptions> = {}): HeardGate 
         floor = Math.min(frame.levelDb, floor + (o.floorRiseDbPerSec * dt) / 1000);
       }
       return heard;
+    },
+    relearnRoom() {
+      lastTime = null;
+      recent.length = 0;
     },
     floorDb: () => floor,
   };

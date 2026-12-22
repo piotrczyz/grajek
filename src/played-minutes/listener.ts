@@ -39,6 +39,8 @@ export interface ListeningState {
 export interface Listening {
   /** Calls `cb` now and after every poll; returns the unsubscribe function. */
   subscribe(cb: (state: ListeningState) => void): () => void;
+  /** The sound around the player changed (the backing came back on the speaker): learn the room again. */
+  relearnRoom(): void;
   /** Ends the session. Idempotent: later calls return the same session. */
   stop(): FinishedSession;
 }
@@ -68,6 +70,8 @@ export interface ListenerDeps {
    * finalized. Nothing is stored here; the caller decides what to keep.
    */
   onFrame?: (frame: HeardFrame, heard: boolean) => void;
+  /** Optional: called once with the open microphone, for another listener on the same context. */
+  onMic?: (source: AudioNode) => void;
 }
 
 function defaultOnPageHidden(cb: () => void): () => void {
@@ -137,6 +141,7 @@ export async function startListening(deps: Partial<ListenerDeps> = {}): Promise<
   const analyser = ctx.createAnalyser();
   analyser.fftSize = FFT_SIZE;
   mic.source.connect(analyser);
+  d.onMic?.(mic.source);
   const buffer = new Float32Array(FFT_SIZE);
   const detector = d.createDetector(FFT_SIZE);
   const counter = createPlayedCounter();
@@ -221,6 +226,7 @@ export async function startListening(deps: Partial<ListenerDeps> = {}): Promise<
         subscribers.delete(cb);
       };
     },
+    relearnRoom: () => counter.relearnRoom(),
     stop: finalize,
   };
 }

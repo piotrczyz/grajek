@@ -1,6 +1,8 @@
 /**
  * The Together session: plays one room's backing on the shared bar grid, with
- * no microphone, no network and nothing saved.
+ * no network and nothing saved. The microphone stays closed until the player
+ * says the backing is in headphones or off; then it is open only to read the
+ * tempo of the group.
  *
  * Order inside the tap (iOS): `startTogether` synchronously creates the one
  * audio context and calls `resume()`. Only when the context reports running
@@ -19,6 +21,8 @@ import { chordAt, progressionSteps, stepsPerBar, type Settings } from '../graj/m
 import { DEFAULT_PIECE, PIECES, findStyle, type Piece } from '../graj/repertoire/index.ts';
 import { audioTimeFor, barMs, MIN_LEAD_MS, nextBarLine, positionAt, systemClock, type Clock } from './grid.ts';
 import type { RoomSettings } from './roomCode.ts';
+import { MicError, openMic, type Mic } from '../spike-nuty/audio/mic.ts';
+import { listenForTempo, NO_TEMPO, type BackingOutput, type LiveTempo, type TempoListening } from '../tempo/index.ts';
 
 export interface TogetherState {
   phase: 'waiting' | 'playing' | 'ended';
@@ -31,12 +35,18 @@ export interface TogetherState {
   /** 0-based bar of the piece on the shared grid (`null` while waiting). */
   barInPiece: number | null;
   settings: RoomSettings;
+  /** Where this phone's backing sounds, as the player said. */
+  output: BackingOutput;
+  /** The tempo heard in the room; read only when the backing is not on the speaker. */
+  tempo: LiveTempo;
 }
 
 export interface TogetherSession {
   state(): TogetherState;
   /** Calls `cb` now and after every change; returns the unsubscribe function. */
   subscribe(cb: (state: TogetherState) => void): () => void;
+  /** Call it inside the tap: anything but 'speaker' opens the microphone. */
+  setOutput(output: BackingOutput): void;
   /** Ends the session. Idempotent. */
   stop(): void;
 }
@@ -46,6 +56,8 @@ export interface TogetherDeps {
   clock: Clock;
   createContext: () => AudioContext;
   createEngine: (ctx: BackingContext, initial: Settings, options: EngineOptions) => BackingEngine;
+  openMic: typeof openMic;
+  listenForTempo: typeof listenForTempo;
   /** Runs `fn` once after `ms`; returns the cancel function. */
   after: (fn: () => void, ms: number) => () => void;
   /** Runs `fn` about every `ms`; returns the cancel function. */
@@ -76,6 +88,8 @@ export const defaultTogetherDeps: Omit<TogetherDeps, 'room'> = {
   clock: systemClock,
   createContext: () => new AudioContext(),
   createEngine: (ctx, initial, options) => createBackingEngine(ctx, initial, {}, options),
+  openMic,
+  listenForTempo,
   after(fn, ms) {
     const id = setTimeout(fn, ms);
     return () => clearTimeout(id);
@@ -128,6 +142,8 @@ export function startTogether(given: Pick<TogetherDeps, 'room'> & Partial<Togeth
     nextChord: null,
     barInPiece: null,
     settings: { ...room },
+    output: 'speaker',
+    tempo: NO_TEMPO,
   };
   const subscribers = new Set<(state: TogetherState) => void>();
   let engine: BackingEngine | null = null;
@@ -146,11 +162,50 @@ export function startTogether(given: Pick<TogetherDeps, 'room'> & Partial<Togeth
     if (changed) emit();
   };
 
+  // Bumped when the microphone is let go, so one that opens late is closed at once.
+  let micRun = 0;
+  let mic: Mic | null = null;
+  let tempoListening: TempoListening | null = null;
+
+  const closeMic = () => {
+    micRun += 1;
+    tempoListening?.stop();
+    tempoListening = null;
+    mic?.stop();
+    mic = null;
+  };
+
+  const listen = async () => {
+    const run = (micRun += 1);
+    update({ tempo: { status: 'opening', bpm: null } });
+    try {
+      const opened = await d.openMic(ctx);
+      if (run !== micRun) {
+        opened.stop();
+        return;
+      }
+      mic = opened;
+      update({ tempo: { status: 'listening', bpm: null } });
+      tempoListening = d.listenForTempo({
+        ctx,
+        source: opened.source,
+        referenceBpm: room.bpm,
+        onTempo: (bpm) => {
+          if (bpm !== state.tempo.bpm) update({ tempo: { status: 'listening', bpm } });
+        },
+        onFailed: () => update({ tempo: { status: 'other', bpm: null } }),
+      });
+    } catch (error) {
+      if (run === micRun) update({ tempo: { status: error instanceof MicError ? error.kind : 'other', bpm: null } });
+    }
+  };
+
   // The one path every end goes through.
   const end = () => {
     if (ended) return;
     ended = true;
     for (const cleanup of cleanups.splice(0)) cleanup();
+    closeMic();
     engine?.stop();
     // Let the stop ramp finish before the context goes away.
     d.after(() => void ctx.close?.()?.catch?.(() => {}), CLOSE_DELAY_MS);
@@ -192,6 +247,7 @@ export function startTogether(given: Pick<TogetherDeps, 'room'> & Partial<Togeth
       engine.onSounding(() => {
         if (!ended) update({ phase: 'playing', startsInMs: null, ...gridView(d.clock.now(), room, piece) });
       });
+      engine.setMuted(state.output === 'off');
       engine.start();
     } catch {
       end();
@@ -212,6 +268,14 @@ export function startTogether(given: Pick<TogetherDeps, 'room'> & Partial<Togeth
       return () => {
         subscribers.delete(cb);
       };
+    },
+    setOutput(output) {
+      if (ended || output === state.output) return;
+      const wasListening = state.output !== 'speaker';
+      engine?.setMuted(output === 'off');
+      update({ output });
+      if (output === 'speaker') closeMic();
+      else if (!wasListening) void listen();
     },
     stop: end,
   };
