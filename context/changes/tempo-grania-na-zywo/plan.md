@@ -277,21 +277,21 @@ The tracker runs about 100 short FFTs per second on the main thread in `push` fo
 
 ### Phase 1: Tempo tracker, listener and types
 #### Automated
-- [x] 1.1 A steady 90 BPM take played for 10 s with the set tempo 100 gives a reading within 4% of 90 (tracker test)
-- [x] 1.2 Silence and irregularly spaced note starts give no reading, and the first reading comes after about 5 s and then about once a second (tracker test)
-- [x] 1.3 A changed reference tempo restarts smoothing, and half or double of the set tempo is never returned while a reference is set (tracker test)
-- [x] 1.4 The listener stops cleanly: no reading after stop, idempotent stop, no node created when stopped before load (listener test)
-- [x] 1.5 A worklet that fails to load calls the failure handler (listener test)
-- [x] 1.6 pnpm typecheck and pnpm lint pass
+- [x] 1.1 A steady 90 BPM take played for 10 s with the set tempo 100 gives a reading within 4% of 90 (tracker test) — 385d8e0
+- [x] 1.2 Silence and irregularly spaced note starts give no reading, and the first reading comes after about 5 s and then about once a second (tracker test) — 385d8e0
+- [x] 1.3 A changed reference tempo restarts smoothing, and half or double of the set tempo is never returned while a reference is set (tracker test) — 385d8e0
+- [x] 1.4 The listener stops cleanly: no reading after stop, idempotent stop, no node created when stopped before load (listener test) — 385d8e0
+- [x] 1.5 A worklet that fails to load calls the failure handler (listener test) — 385d8e0
+- [x] 1.6 pnpm typecheck and pnpm lint pass — 385d8e0
 #### Manual
 
 ### Phase 2: Shared TempoMeter component
 #### Automated
-- [ ] 2.1 Speaker shows no number and says what to change, with "turn the backing off" only when `off` is offered (component test)
-- [ ] 2.2 Headphones or off shows the played tempo next to the set tempo, and a neutral message instead of a number when the tempo is not clear (component test)
-- [ ] 2.3 A refused microphone shows the usual microphone explanation (component test)
-- [ ] 2.4 The choice calls the handler, and a locked choice cannot be changed (component test)
-- [ ] 2.5 pnpm test, pnpm typecheck and pnpm lint pass
+- [x] 2.1 Speaker shows no number and says what to change, with "turn the backing off" only when `off` is offered (component test)
+- [x] 2.2 Headphones or off shows the played tempo next to the set tempo, and a neutral message instead of a number when the tempo is not clear (component test)
+- [x] 2.3 A refused microphone shows the usual microphone explanation (component test)
+- [x] 2.4 The choice calls the handler, and a locked choice cannot be changed (component test)
+- [x] 2.5 pnpm test, pnpm typecheck and pnpm lint pass
 #### Manual
 - [ ] 2.6 The component looks right at 390 px and on a narrower screen: contrast, visible focus, polish texts (design-system check; result goes into the PR description)
 
