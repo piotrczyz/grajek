@@ -9,18 +9,29 @@ export interface CompareOptions {
   ignoreOctave: boolean;
   onsetToleranceEighths: number;
   durationToleranceEighths: number;
+  /** A pitch-matched note at least this share of the reference length counts as long enough. */
+  shortenedMinRatio: number;
 }
 
 export const DEFAULT_COMPARE_OPTIONS: CompareOptions = {
   ignoreOctave: false,
   onsetToleranceEighths: 0,
   durationToleranceEighths: 1,
+  shortenedMinRatio: 0.75,
 };
+
+const RATIO_EPSILON = 1e-9;
 
 export type NoteGrade = 'green' | 'yellow' | 'red';
 
 export interface CompareResult {
-  reference: Array<{ note: RefNote; grade: NoteGrade; playedIndex: number | null }>;
+  reference: Array<{
+    note: RefNote;
+    grade: NoteGrade;
+    playedIndex: number | null;
+    /** Pitch matched and the played note is shorter than the reference by at most 25%. */
+    durationTolerated: boolean;
+  }>;
   played: Array<{ note: QuantizedNote; grade: NoteGrade | 'extra' }>;
   /** round(100 · (green + 0.5 · yellow) / reference count). */
   scorePercent: number;
@@ -100,17 +111,23 @@ export function compare(
   const reference = ref.map((note, i) => {
     const playedIndex = playedFor[i];
     let grade: NoteGrade = 'red';
+    let durationTolerated = false;
     if (playedIndex !== null) {
       const p = played[playedIndex];
       if (samePitch(note.midi, p.midi)) {
         const onsetOk = Math.abs(p.startEighth - note.startEighth) <= opts.onsetToleranceEighths;
+        const playedLength = p.exactEighths ?? p.durationEighths;
+        durationTolerated =
+          playedLength < note.durationEighths &&
+          playedLength / note.durationEighths >= opts.shortenedMinRatio - RATIO_EPSILON;
         const durationOk =
-          Math.abs(p.durationEighths - note.durationEighths) <= opts.durationToleranceEighths;
+          Math.abs(p.durationEighths - note.durationEighths) <= opts.durationToleranceEighths ||
+          durationTolerated;
         grade = onsetOk && durationOk ? 'green' : 'yellow';
       }
       playedGrades[playedIndex] = grade;
     }
-    return { note, grade, playedIndex };
+    return { note, grade, playedIndex, durationTolerated };
   });
 
   const green = reference.filter((r) => r.grade === 'green').length;

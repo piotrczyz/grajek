@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { MicError } from './audio/mic.ts';
 import { MELODIES, midiToHz, type PitchFrame } from './logic/index.ts';
 import SpikeScreen from './SpikeScreen.tsx';
-import type { AlignedBar } from './staffModel.ts';
+import { GRADE_MARKS, type AlignedBar } from './staffModel.ts';
 
 // jsdom has no Web Audio: the audio modules are mocked.
 const audio = vi.hoisted(() => ({
@@ -181,6 +181,8 @@ describe('SpikeScreen', () => {
     expect(screen.getByText('Same wysokości dźwięków: 100%')).toBeInTheDocument();
     expect(screen.getByText('dobra nuta, zły rytm')).toBeInTheDocument();
     expect(screen.getByText('nuta dodatkowa')).toBeInTheDocument();
+    // The legend carries the same four glyphs as the staff, next to the colour dot.
+    for (const mark of Object.values(GRADE_MARKS)) expect(screen.getByText(mark)).toBeInTheDocument();
     expect(screen.getByTestId('staff')).toBeInTheDocument();
     expect(audio.staffBars.at(-1)!.every((bar) => bar.played !== null)).toBe(true);
     expect(screen.getByRole('region', { name: 'Nuta po nucie' })).toHaveTextContent('G4');

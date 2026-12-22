@@ -8,8 +8,15 @@ export type VexDuration = '8' | 'q' | 'qd' | 'h' | 'hd' | 'w';
 
 export const GRADE_COLOURS: Record<NoteGrade, string> = {
   green: '#16a34a',
-  yellow: '#ca8a04',
+  yellow: '#a16207',
   red: '#dc2626',
+};
+/** One glyph per status, drawn under the played row and shown in the legends: status never rests on colour alone. */
+export const GRADE_MARKS: Record<NoteGrade | 'extra', string> = {
+  green: '\u2713',
+  yellow: '!',
+  red: '\u2717',
+  extra: '+',
 };
 export const UNGRADED_COLOUR = '#000000';
 export const EXTRA_COLOUR = '#6b7280';
@@ -71,6 +78,8 @@ export interface StaffSlot {
   startEighth: number;
   refIndex: number | null;
   playedIndex: number | null;
+  /** Status of a played-row note or of the red rest of a missed note; null elsewhere (reference row, neutral rests). */
+  grade: NoteGrade | 'extra' | null;
 }
 
 export interface AlignedBar {
@@ -88,6 +97,7 @@ function noteSlot(
   colour: string,
   refIndex: number | null,
   playedIndex: number | null,
+  grade: NoteGrade | 'extra' | null = null,
 ): StaffSlot {
   return {
     kind: 'note',
@@ -98,11 +108,18 @@ function noteSlot(
     startEighth,
     refIndex,
     playedIndex,
+    grade,
   };
 }
 
 /** Rests covering `[start, start + length)`, longest pieces first. */
-function rests(start: number, length: number, colour: string, refIndex: number | null = null): StaffSlot[] {
+function rests(
+  start: number,
+  length: number,
+  colour: string,
+  refIndex: number | null = null,
+  grade: NoteGrade | null = null,
+): StaffSlot[] {
   const out: StaffSlot[] = [];
   let at = start;
   let left = length;
@@ -117,6 +134,7 @@ function rests(start: number, length: number, colour: string, refIndex: number |
       startEighth: at,
       refIndex,
       playedIndex: null,
+      grade,
     });
     at += eighths;
     left -= eighths;
@@ -132,10 +150,11 @@ function noteWithRest(
   colour: string,
   refIndex: number | null,
   playedIndex: number | null,
+  grade: NoteGrade | 'extra' | null = null,
 ): StaffSlot[] {
   const [eighths, duration] = floorDuration(length);
   return [
-    noteSlot(midi, start, duration, colour, refIndex, playedIndex),
+    noteSlot(midi, start, duration, colour, refIndex, playedIndex, grade),
     ...rests(start + eighths, length - eighths, REST_COLOUR),
   ];
 }
@@ -201,6 +220,8 @@ export function toAlignedBars(result: CompareResult, melodyLengthEighths: number
       byOnset.set(p.note.startEighth, j);
     }
   });
+  const refOfPlayed = new Map<number, CompareResult['reference'][number]>();
+  for (const r of result.reference) if (r.playedIndex !== null) refOfPlayed.set(r.playedIndex, r);
   const onsets = [...byOnset.keys()].sort((a, b) => a - b);
 
   return Array.from({ length: barCount }, (_, bar) => {
@@ -214,7 +235,18 @@ export function toAlignedBars(result: CompareResult, melodyLengthEighths: number
       if (onset < barStart || onset >= barEnd) return;
       const j = byOnset.get(onset) as number;
       const next = k + 1 < onsets.length ? onsets[k + 1] : Infinity;
-      const length = Math.min(result.played[j].note.durationEighths, next - onset, barEnd - onset);
+      const playedNote = result.played[j].note;
+      // A tolerated shortening is drawn at the reference value (never past the
+      // reference end), so no grey rest trails a note graded as correct.
+      const ref = refOfPlayed.get(j);
+      const drawn =
+        ref !== undefined && ref.durationTolerated
+          ? Math.max(
+              playedNote.durationEighths,
+              Math.min(ref.note.durationEighths, ref.note.startEighth + ref.note.durationEighths - onset),
+            )
+          : playedNote.durationEighths;
+      const length = Math.min(drawn, next - onset, barEnd - onset);
       lengthOf.set(j, Math.max(1, length));
       for (let e = onset; e < onset + Math.max(1, length); e += 1) covered[e - barStart] = j;
     });
@@ -236,14 +268,14 @@ export function toAlignedBars(result: CompareResult, melodyLengthEighths: number
       if (j !== null) {
         const p = result.played[j];
         const length = lengthOf.get(j) as number;
-        played.push(...noteWithRest(p.note.midi, barStart + e, length, gradeColour(p.grade), null, j));
+        played.push(...noteWithRest(p.note.midi, barStart + e, length, gradeColour(p.grade), null, j, p.grade));
         e += length;
         continue;
       }
       const ref = restRef[e];
       let end = e + 1;
       while (end < EIGHTHS_PER_BAR && covered[end] === null && restRef[end] === ref) end += 1;
-      played.push(...rests(barStart + e, end - e, ref === null ? REST_COLOUR : GRADE_COLOURS.red, ref));
+      played.push(...rests(barStart + e, end - e, ref === null ? REST_COLOUR : GRADE_COLOURS.red, ref, ref === null ? null : 'red'));
       e = end;
     }
 
