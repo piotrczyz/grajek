@@ -51,7 +51,7 @@ Reuse the draft's structure (tracker pure and sample-based; a listener that taps
 | 1 | Tempo core and shared component | 1-2 | — | no | done | — |
 | 2 | Tempo in Graj | 3-4 | 1 | yes | done | — |
 | 3 | Tempo in Dograj się | 5-6 | 2 | yes | done | — |
-| 4 | Tempo in Razem | 7-8 | 3 | yes | pending | — |
+| 4 | Tempo in Razem | 7-8 | 3 | yes | done | — |
 
 ## Critical Implementation Details
 
@@ -339,22 +339,22 @@ The tracker runs about 100 short FFTs per second on the main thread in `push` fo
 
 ### Phase 7: Razem session — microphone on demand
 #### Automated
-- [ ] 7.1 With the backing on the speaker `getUserMedia` is never called (session test)
-- [ ] 7.2 Choosing headphones or no backing calls `openMic` in the same synchronous step as `setOutput` (session test)
-- [ ] 7.3 Returning to the speaker and ending the session close the microphone and the tempo listener, and a late-opening microphone is closed at once (session test)
-- [ ] 7.4 Choosing no backing mutes the engine, and a choice made before the engine exists is applied at start (session test)
-- [ ] 7.5 A refused microphone sets the error status and playing goes on (session test)
-- [ ] 7.6 Razem makes no network request (session test)
-- [ ] 7.7 pnpm test, pnpm typecheck and pnpm lint pass
+- [x] 7.1 With the backing on the speaker `getUserMedia` is never called (session test) — e900b22
+- [x] 7.2 Choosing headphones or no backing calls `openMic` in the same synchronous step as `setOutput` (session test) — e900b22
+- [x] 7.3 Returning to the speaker and ending the session close the microphone and the tempo listener, and a late-opening microphone is closed at once (session test) — e900b22
+- [x] 7.4 Choosing no backing mutes the engine, and a choice made before the engine exists is applied at start (session test) — e900b22
+- [x] 7.5 A refused microphone sets the error status and playing goes on (session test) — e900b22
+- [x] 7.6 Razem makes no network request (session test) — e900b22
+- [x] 7.7 pnpm test, pnpm typecheck and pnpm lint pass — e900b22
 #### Manual
 - [ ] 7.8 On an iPhone, opening the microphone during Razem does not change the volume or the timing of the backing in a way the player hears (issue open question; needs a device)
 
 ### Phase 8: Razem screen, updated expectations and e2e
 #### Automated
-- [ ] 8.1 Razem shows the tempo component for the room's tempo with a group note, and no style, tempo or key control while playing (screen test)
-- [ ] 8.2 The three Razem tests that described the mode without a microphone or controls now describe the new expectations and pass (`pnpm test src/together`)
+- [x] 8.1 Razem shows the tempo component for the room's tempo with a group note, and no style, tempo or key control while playing (screen test) — 704413f
+- [x] 8.2 The three Razem tests that described the mode without a microphone or controls now describe the new expectations and pass (`pnpm test src/together`) — 704413f
 - [ ] 8.3 e2e: two phones open one room, on the speaker neither opens the microphone or uses the network (`pnpm exec playwright test e2e/razem.spec.ts`)
-- [ ] 8.4 pnpm test, pnpm typecheck and pnpm lint pass
+- [x] 8.4 pnpm test, pnpm typecheck and pnpm lint pass — 704413f
 #### Manual
 - [ ] 8.5 With headphones or no backing on one phone in a room of several, the reading shows one tempo for the group (needs devices)
 - [ ] 8.6 Razem looks right at 390 px and narrower (design-system check)

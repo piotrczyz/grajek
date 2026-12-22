@@ -1,6 +1,7 @@
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { PIECES } from '../graj/repertoire/index.ts';
+import { NO_TEMPO, type BackingOutput } from '../tempo/index.ts';
 import { TogetherScreen, type ShareAction } from './TogetherScreen.tsx';
 import { decodeRoom, encodeRoom, type RoomSettings } from './roomCode.ts';
 import type { TogetherSession, TogetherState, startTogether } from './session.ts';
@@ -15,6 +16,8 @@ function baseState(over: Partial<TogetherState> = {}): TogetherState {
     nextChord: null,
     barInPiece: null,
     settings: ROOM,
+    output: 'speaker',
+    tempo: NO_TEMPO,
     ...over,
   };
 }
@@ -33,6 +36,7 @@ function fakeSession(initial: Partial<TogetherState> = {}) {
       cb(state);
       return () => subscribers.delete(cb);
     },
+    setOutput: vi.fn((output: BackingOutput) => push({ output })),
     stop: vi.fn(() => push({ phase: 'ended', startsInMs: null })),
   };
   return { session, push };
@@ -161,7 +165,8 @@ describe('session views', () => {
     expect(screen.getByTestId('waiting')).toHaveTextContent('Wchodzimy za 3 s');
     push({ startsInMs: 900 });
     expect(screen.getByTestId('waiting')).toHaveTextContent('Wchodzimy za 1 s');
-    expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+    // The only choice offered is where the backing sounds, not the room's settings.
+    expect(screen.getAllByRole('radio').map((radio) => radio.textContent)).toEqual(['Głośnik', 'Słuchawki', 'Bez podkładu']);
   });
 
   it('shows the chord, the next chord and the bar while playing', () => {
@@ -178,7 +183,9 @@ describe('session views', () => {
   it('offers no control that changes style, tempo or key while waiting or playing', () => {
     const { push } = begin();
     const noSettingControls = () => {
-      expect(screen.queryByRole('radio')).not.toBeInTheDocument();
+      // The only radios are the output choice; no style radio.
+      expect(screen.getAllByRole('radio').map((radio) => radio.textContent)).toEqual(['Głośnik', 'Słuchawki', 'Bez podkładu']);
+      expect(screen.queryByRole('radio', { name: 'Ska' })).not.toBeInTheDocument();
       for (const name of ['Szybciej', 'Wolniej', 'Tonacja wyżej', 'Tonacja niżej']) {
         expect(screen.queryByRole('button', { name })).not.toBeInTheDocument();
       }
@@ -187,6 +194,36 @@ describe('session views', () => {
     push({ phase: 'playing', startsInMs: null, chord: 'C', nextChord: 'G7', barInPiece: 0 });
     noSettingControls();
     expect(screen.getByTestId('Tempo-value')).toHaveTextContent('85 BPM');
+  });
+
+  it('shows the tempo component for the room tempo with a note for the group', () => {
+    const { push } = begin();
+    push({ phase: 'playing', startsInMs: null, chord: 'C', nextChord: 'G7', barInPiece: 0 });
+    expect(screen.getByRole('region', { name: 'Twoje tempo' })).toBeInTheDocument();
+    expect(screen.getByRole('radio', { name: 'Głośnik' })).toHaveAttribute('aria-checked', 'true');
+    expect(screen.queryByTestId('live-tempo')).not.toBeInTheDocument(); // the speaker drowns the player out
+    push({ output: 'headphones', tempo: { status: 'listening', bpm: 82 } });
+    expect(screen.getByTestId('live-tempo')).toHaveTextContent('82 BPM');
+    expect(screen.getByText('Ustawione: 85 BPM')).toBeInTheDocument();
+    expect(screen.getByText(/wszyscy wybierzcie to samo/)).toBeInTheDocument();
+  });
+
+  it('choosing where the backing sounds calls the session, also while waiting', () => {
+    const { session } = begin();
+    fireEvent.click(screen.getByRole('radio', { name: 'Słuchawki' }));
+    expect(session.setOutput).toHaveBeenLastCalledWith('headphones');
+    fireEvent.click(screen.getByRole('radio', { name: 'Bez podkładu' }));
+    expect(session.setOutput).toHaveBeenLastCalledWith('off');
+    fireEvent.click(screen.getByRole('radio', { name: 'Głośnik' }));
+    expect(session.setOutput).toHaveBeenLastCalledWith('speaker');
+  });
+
+  it('a refused microphone shows the usual explanation and the chords keep showing', () => {
+    const { push } = begin();
+    push({ phase: 'playing', startsInMs: null, chord: 'C', nextChord: 'G7', barInPiece: 0 });
+    push({ output: 'headphones', tempo: { status: 'denied', bpm: null } });
+    expect(screen.getByRole('status')).toHaveTextContent(/mikrofon/i);
+    expect(screen.getByTestId('chord')).toHaveTextContent('C');
   });
 
   it('Skończ stops the session and the ended view offers Dołącz ponownie and Wróć', () => {

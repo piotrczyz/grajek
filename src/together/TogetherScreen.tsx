@@ -36,7 +36,11 @@ import {
   waitingMessage,
 } from './copy.ts';
 import { decodeRoom, encodeRoom, roomLink, type RoomSettings } from './roomCode.ts';
+import { TempoMeter, type BackingOutput } from '../tempo/index.ts';
 import { startTogether, type TogetherSession, type TogetherState } from './session.ts';
+
+/** All three places the backing can sound; the microphone opens only for the last two. */
+const TEMPO_OUTPUTS: readonly BackingOutput[] = ['speaker', 'headphones', 'off'];
 
 /** How the room link leaves the phone: the system share sheet when there is one, otherwise a copy. */
 export interface ShareAction {
@@ -203,6 +207,14 @@ export function TogetherScreen({ onBack, initialCode = null, start = startTogeth
             </p>
           </>
         )}
+        <TempoMeter
+          output={view.output}
+          outputs={TEMPO_OUTPUTS}
+          onOutput={(output) => session.setOutput(output)}
+          tempo={view.tempo}
+          targetBpm={view.settings.bpm}
+          group
+        />
         <ReadOnlySettings room={view.settings} />
         <p className="text-base">{LOCKED_NOTE}</p>
         <button type="button" onClick={() => session.stop()} className={primaryButton}>
