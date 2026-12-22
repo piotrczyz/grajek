@@ -26,6 +26,8 @@ function baseState(over: Partial<GrajState> = {}): GrajState {
     mic: 'listening',
     settings: { styleId: 'pop', bpm: 100, key: 0 },
     game: { on: false, turn: null },
+    output: 'speaker',
+    tempo: { status: 'listening', bpm: null },
     result: null,
     failedRecord: null,
     snapshot: null,
@@ -51,6 +53,7 @@ function fakeSession(initial: Partial<GrajState> = {}) {
     setTempo: vi.fn((bpm: number) => push({ settings: { ...state.settings, bpm } })),
     setKey: vi.fn((key: number) => push({ settings: { ...state.settings, key } })),
     setGame: vi.fn((on: boolean) => push({ game: { on, turn: null } })),
+    setOutput: vi.fn((output) => push({ output })),
     stop: vi.fn(),
     retrySave: vi.fn(),
   };

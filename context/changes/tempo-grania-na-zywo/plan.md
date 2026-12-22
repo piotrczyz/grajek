@@ -297,13 +297,13 @@ The tracker runs about 100 short FFTs per second on the main thread in `push` fo
 
 ### Phase 3: Graj session — mute, relearn the room, tempo
 #### Automated
-- [ ] 3.1 Muting the engine ramps the gain to zero and back, keeps the chord clock, and a mute before start begins silent (engine test)
-- [ ] 3.2 relearnRoom keeps the counted time and treats the next frame as the room (counter and gate tests)
-- [ ] 3.3 Graj played without backing and returned to the speaker: relearnRoom is called after the delay, and not when the session ended in between (session test)
-- [ ] 3.4 The tempo listener starts only after the mic is open and the output is not the speaker, follows the set tempo, and stops on speaker, and on end (session test)
-- [ ] 3.5 The answer game is off while the backing is off (session test)
-- [ ] 3.6 Played minutes and the saved record are unchanged with the tempo listener running (session test)
-- [ ] 3.7 pnpm test, pnpm typecheck and pnpm lint pass
+- [x] 3.1 Muting the engine ramps the gain to zero and back, keeps the chord clock, and a mute before start begins silent (engine test)
+- [x] 3.2 relearnRoom keeps the counted time and treats the next frame as the room (counter and gate tests)
+- [x] 3.3 Graj played without backing and returned to the speaker: relearnRoom is called after the delay, and not when the session ended in between (session test)
+- [x] 3.4 The tempo listener starts only after the mic is open and the output is not the speaker, follows the set tempo, and stops on speaker, and on end (session test)
+- [x] 3.5 The answer game is off while the backing is off (session test)
+- [x] 3.6 Played minutes and the saved record are unchanged with the tempo listener running (session test)
+- [x] 3.7 pnpm test, pnpm typecheck and pnpm lint pass
 #### Manual
 
 ### Phase 4: Graj screen and e2e

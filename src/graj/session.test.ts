@@ -11,7 +11,14 @@ import {
 import type { BackingEngine } from './audio/engine.ts';
 import { buildSnapshot, createNoteCollector, type Snapshot } from '../snapshot/index.ts';
 import type { ChordInfo } from './music/sequencer.ts';
-import { CLOSE_DELAY_MS, LISTENER_FALLBACK_MS, startGraj, type GrajSession } from './session.ts';
+import { listenForTempo } from '../tempo/index.ts';
+import {
+  CLOSE_DELAY_MS,
+  LISTENER_FALLBACK_MS,
+  RELEARN_DELAY_MS,
+  startGraj,
+  type GrajSession,
+} from './session.ts';
 
 vi.mock('../snapshot/index.ts', async (importOriginal) => {
   const actual = await importOriginal<typeof import('../snapshot/index.ts')>();
@@ -52,6 +59,7 @@ function setup(result: FinishedSession = finished(120_000), instrument = 'Gitara
     setTempo: vi.fn(),
     setKey: vi.fn(),
     setGame: vi.fn(),
+    setMuted: vi.fn(),
     onTurn: vi.fn((cb: (turn: 'call' | 'answer' | null) => void) => {
       turnCb = cb;
       return () => {};
@@ -75,6 +83,7 @@ function setup(result: FinishedSession = finished(120_000), instrument = 'Gitara
     return ended;
   });
   const listening: Listening = {
+    relearnRoom: vi.fn(),
     subscribe(cb) {
       subscribers.add(cb);
       return () => subscribers.delete(cb);
@@ -83,13 +92,31 @@ function setup(result: FinishedSession = finished(120_000), instrument = 'Gitara
   };
   let resolveListening: (l: Listening) => void = () => {};
   let rejectListening: (e: unknown) => void = () => {};
+  let onMic: ((source: AudioNode) => void) | undefined;
   const start = vi.fn<typeof startListening>((deps) => {
     log.push('listener.start');
-    void deps; // the pre-made context is passed through createContext
+    onMic = deps?.onMic; // the pre-made context is passed through createContext
     return new Promise<Listening>((resolve, reject) => {
       resolveListening = resolve;
       rejectListening = reject;
     });
+  });
+
+  const mic = { id: 'mic-source' } as unknown as AudioNode;
+  const tempoListeners: {
+    args: Parameters<typeof listenForTempo>[0];
+    setReference: ReturnType<typeof vi.fn>;
+    stop: ReturnType<typeof vi.fn>;
+  }[] = [];
+  const tempoStart = vi.fn<typeof listenForTempo>((args) => {
+    log.push('tempo.start');
+    const listener = {
+      args,
+      setReference: vi.fn(),
+      stop: vi.fn(() => void log.push('tempo.stop')),
+    };
+    tempoListeners.push(listener);
+    return listener;
   });
 
   const saved: PlaySession[] = [];
@@ -125,6 +152,7 @@ function setup(result: FinishedSession = finished(120_000), instrument = 'Gitara
       createContext,
       createEngine,
       startListening: start,
+      listenForTempo: tempoStart,
       store,
       after,
       onPageHidden,
@@ -137,6 +165,10 @@ function setup(result: FinishedSession = finished(120_000), instrument = 'Gitara
 
   return {
     begin,
+    mic,
+    openMic: () => onMic?.(mic),
+    tempoListeners,
+    tempoStart,
     clock,
     log,
     contexts,
@@ -613,5 +645,189 @@ describe('the snapshot at the end', () => {
     await t.flush();
     expect(t.saved).toHaveLength(0);
     expect(session.state()).toMatchObject({ result: 'no-playing', snapshot: null });
+  });
+});
+
+describe('where the backing sounds', () => {
+  /** A running session whose microphone is open. */
+  async function playing(result?: FinishedSession) {
+    const t = setup(result);
+    const session = t.begin();
+    t.soundingCb();
+    t.resolveListening();
+    t.openMic();
+    await t.flush();
+    return { t, session };
+  }
+  const relearnTimer = (t: ReturnType<typeof setup>) => t.timers.filter((timer) => timer.ms === RELEARN_DELAY_MS);
+
+  it('starts on the speaker, with the backing sounding and no tempo listener', async () => {
+    const { t, session } = await playing();
+    expect(session.state().output).toBe('speaker');
+    expect(t.tempoStart).not.toHaveBeenCalled();
+    expect(t.engine.setMuted).not.toHaveBeenCalled();
+  });
+
+  it('listens for the tempo only with the microphone open and the backing off the speaker', async () => {
+    const t = setup();
+    const session = t.begin();
+    t.soundingCb();
+    session.setOutput('headphones');
+    // The microphone is not open yet: nothing to listen to.
+    expect(t.tempoStart).not.toHaveBeenCalled();
+    t.resolveListening();
+    t.openMic();
+    await t.flush();
+    expect(t.tempoStart).toHaveBeenCalledTimes(1);
+    expect(t.tempoListeners[0].args).toMatchObject({ source: t.mic, referenceBpm: 100 });
+    expect(session.state().tempo).toEqual({ status: 'listening', bpm: null });
+  });
+
+  it('never listens for the tempo while the backing is on the speaker', async () => {
+    const { t, session } = await playing();
+    t.emitLive({ playing: true });
+    session.setTempo(110);
+    expect(t.tempoStart).not.toHaveBeenCalled();
+  });
+
+  it('shows the readings and follows the tempo that was set', async () => {
+    const { t, session } = await playing();
+    session.setOutput('headphones');
+    const { args, setReference } = t.tempoListeners[0];
+    args.onTempo(92);
+    expect(session.state().tempo).toEqual({ status: 'listening', bpm: 92 });
+    args.onTempo(null);
+    expect(session.state().tempo).toEqual({ status: 'listening', bpm: null });
+    t.engine.settings.mockReturnValue({ styleId: 'pop', bpm: 110, key: 0 });
+    session.setTempo(110);
+    expect(setReference).toHaveBeenCalledWith(110);
+  });
+
+  it('stops the tempo listener when the backing returns to the speaker, and listens again later', async () => {
+    const { t, session } = await playing();
+    session.setOutput('headphones');
+    session.setOutput('speaker');
+    expect(t.tempoListeners[0].stop).toHaveBeenCalledTimes(1);
+    session.setOutput('off');
+    expect(t.tempoStart).toHaveBeenCalledTimes(2);
+  });
+
+  it('stops the tempo listener when the session ends, once', async () => {
+    const { t, session } = await playing();
+    session.setOutput('headphones');
+    session.stop();
+    expect(t.tempoListeners[0].stop).toHaveBeenCalledTimes(1);
+    expect(t.log.indexOf('tempo.stop')).toBeLessThan(t.log.indexOf('engine.stop'));
+  });
+
+  it('does not start the tempo listener for a microphone that opens after the end', async () => {
+    const t = setup();
+    const session = t.begin();
+    t.soundingCb();
+    session.setOutput('headphones');
+    session.stop();
+    t.openMic();
+    expect(t.tempoStart).not.toHaveBeenCalled();
+  });
+
+  it('shows the microphone error in the tempo status and keeps the backing playing', async () => {
+    const t = setup();
+    const session = t.begin();
+    t.soundingCb();
+    session.setOutput('headphones');
+    t.rejectListening(new MicError('denied'));
+    await t.flush();
+    expect(session.state().tempo).toEqual({ status: 'denied', bpm: null });
+    expect(session.state().phase).toBe('playing');
+  });
+
+  it('shows a tempo listener that failed as an error, without ending the session', async () => {
+    const { t, session } = await playing();
+    session.setOutput('headphones');
+    t.tempoListeners[0].args.onFailed();
+    expect(session.state().tempo).toEqual({ status: 'other', bpm: null });
+    expect(session.state().phase).toBe('playing');
+  });
+
+  it('mutes the backing for "off" and brings it back on the speaker', async () => {
+    const { t, session } = await playing();
+    session.setOutput('off');
+    expect(t.engine.setMuted).toHaveBeenLastCalledWith(true);
+    session.setOutput('headphones');
+    expect(t.engine.setMuted).toHaveBeenLastCalledWith(false);
+    session.setOutput('off');
+    session.setOutput('speaker');
+    expect(t.engine.setMuted).toHaveBeenLastCalledWith(false);
+  });
+
+  it('learns the room again after the delay when the backing returns to the speaker', async () => {
+    const { t, session } = await playing();
+    session.setOutput('off');
+    session.setOutput('speaker');
+    expect(t.listening.relearnRoom).not.toHaveBeenCalled();
+    relearnTimer(t).forEach((timer) => timer.fn());
+    expect(t.listening.relearnRoom).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not learn the room when the session ended or the backing left the speaker again', async () => {
+    const { t, session } = await playing();
+    session.setOutput('off');
+    session.setOutput('speaker');
+    session.setOutput('off');
+    relearnTimer(t).forEach((timer) => timer.fn());
+    expect(t.listening.relearnRoom).not.toHaveBeenCalled();
+
+    session.setOutput('speaker');
+    session.stop();
+    relearnTimer(t).forEach((timer) => timer.fn());
+    expect(t.listening.relearnRoom).not.toHaveBeenCalled();
+  });
+
+  it('does not touch the room when the backing goes to headphones', async () => {
+    const { t, session } = await playing();
+    session.setOutput('headphones');
+    expect(relearnTimer(t)).toHaveLength(0);
+  });
+
+  it('ends the answer game with "off" and does not turn it on while off', async () => {
+    const { t, session } = await playing();
+    session.setGame(true);
+    expect(session.state().game.on).toBe(true);
+    session.setOutput('off');
+    expect(session.state().game.on).toBe(false);
+    expect(t.engine.setGame).toHaveBeenLastCalledWith(false);
+    t.engine.setGame.mockClear();
+    session.setGame(true);
+    expect(session.state().game.on).toBe(false);
+    expect(t.engine.setGame).not.toHaveBeenCalled();
+    session.setOutput('headphones');
+    session.setGame(true);
+    expect(session.state().game.on).toBe(true);
+  });
+
+  it('ignores a choice after the end', async () => {
+    const { t, session } = await playing();
+    session.stop();
+    session.setOutput('off');
+    expect(session.state().output).toBe('speaker');
+    expect(t.engine.setMuted).not.toHaveBeenCalled();
+  });
+
+  it('saves the same minutes and record with the tempo listener running as without it', async () => {
+    const without = await playing(finished(120_000));
+    without.t.emitLive({ playing: true, playedMs: 120_000 });
+    without.session.stop();
+    await without.t.flush();
+
+    const withTempo = await playing(finished(120_000));
+    withTempo.session.setOutput('headphones');
+    withTempo.t.tempoListeners[0].args.onTempo(95);
+    withTempo.t.emitLive({ playing: true, playedMs: 120_000 });
+    withTempo.session.stop();
+    await withTempo.t.flush();
+
+    expect(withTempo.t.saved).toEqual(without.t.saved);
+    expect(withTempo.t.saved).toHaveLength(1);
+    expect(withTempo.session.state().result).toBe(without.session.state().result);
   });
 });

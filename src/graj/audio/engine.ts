@@ -4,7 +4,7 @@
  * closes it) and no timer (injected), so tests drive it with fakes.
  *
  * Level discipline (the microphone counter hears the speaker): the master gain
- * is set once at `start()` and never changed until `stop()`; style, key and
+ * moves only on `setMuted()` and `stop()`; style, key and
  * tempo changes never restart or silence anything, and style and key only
  * take effect on the next bar line (tempo from the next step).
  *
@@ -14,7 +14,7 @@
  */
 import { createSequencer, nextChordName, type ChordInfo, type Settings, type StepResult } from '../music/sequencer.ts';
 import { DEFAULT_PIECE, findStyle, type Piece } from '../repertoire/index.ts';
-import { createBackingOutput, playEvent, type BackingContext } from './voices.ts';
+import { createBackingOutput, MASTER_GAIN, playEvent, type BackingContext } from './voices.ts';
 
 const TICK_MS = 25;
 const LOOKAHEAD_S = 0.12;
@@ -22,6 +22,8 @@ const FIRST_EVENT_DELAY_S = 0.05;
 /** When the scheduler is further behind than this (a throttled tab), it skips ahead instead of flooding. */
 const MAX_LAG_S = 0.5;
 const STOP_RAMP_S = 0.04;
+/** How long turning the sound off or on takes, s. */
+export const MUTE_RAMP_S = 0.04;
 
 export type Turn = StepResult['turn'];
 type ChordUpdate = ChordInfo & { nextName?: string };
@@ -67,6 +69,8 @@ export interface BackingEngine {
   setTempo(bpm: number): void;
   /** Applies from the next bar line. */
   setKey(key: number): void;
+  /** Silences the backing or brings it back; the chords and the clock go on. */
+  setMuted(muted: boolean): void;
   /** Answer game on or off; applies from the next bar line. */
   setGame(on: boolean): void;
   /** Calls `cb` with the game turn whenever it changes (and now, once started). Returns the unsubscribe function. */
@@ -96,10 +100,20 @@ export function createBackingEngine(
   let cancelTimer: (() => void) | null = null;
   let started = false;
   let stopped = false;
+  let muted = false;
   let nextTime = 0;
   let firstSoundTime: number | null = null;
   let lastChord: ChordUpdate | null = null;
   const piece = options.piece ?? DEFAULT_PIECE;
+
+  const rampTo = (level: number, seconds: number) => {
+    if (!output) return;
+    const gain = output.master.gain;
+    const now = ctx.currentTime;
+    gain.cancelScheduledValues(now);
+    gain.setValueAtTime(gain.value, now);
+    gain.linearRampToValueAtTime(level, now + seconds);
+  };
 
   const tick = () => {
     if (stopped || !output) return;
@@ -144,6 +158,7 @@ export function createBackingEngine(
       if (started || stopped) return;
       started = true;
       output = createBackingOutput(ctx);
+      if (muted) output.master.gain.value = 0;
       nextTime = options.startAtAudioTime ?? ctx.currentTime + FIRST_EVENT_DELAY_S;
       firstSoundTime = nextTime;
       tick();
@@ -155,13 +170,12 @@ export function createBackingEngine(
       cancelTimer?.();
       cancelTimer = null;
       soundingListeners = [];
-      if (output) {
-        const gain = output.master.gain;
-        const now = ctx.currentTime;
-        gain.cancelScheduledValues(now);
-        gain.setValueAtTime(gain.value, now);
-        gain.linearRampToValueAtTime(0, now + STOP_RAMP_S);
-      }
+      rampTo(0, STOP_RAMP_S);
+    },
+    setMuted(next) {
+      if (stopped || next === muted) return;
+      muted = next;
+      rampTo(muted ? 0 : MASTER_GAIN, MUTE_RAMP_S);
     },
     setStyle: (styleId) => sequencer.setStyle(styleId),
     setTempo: (bpm) => sequencer.setTempo(bpm),

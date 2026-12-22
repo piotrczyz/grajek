@@ -50,6 +50,7 @@ function fakeListening(result: FinishedSession) {
     return ended;
   });
   const listening: Listening = {
+    relearnRoom: vi.fn(),
     subscribe(cb) {
       subscribers.add(cb);
       cb(state());
