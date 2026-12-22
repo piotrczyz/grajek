@@ -51,7 +51,7 @@ Reuse the draft's structure (tracker pure and sample-based; a listener that taps
 | 1 | Tempo core and shared component | 1-2 | — | no | done | — |
 | 2 | Tempo in Graj | 3-4 | 1 | yes | done | — |
 | 3 | Tempo in Dograj się | 5-6 | 2 | yes | done | — |
-| 4 | Tempo in Razem | 7-8 | 3 | yes | in-progress | — |
+| 4 | Tempo in Razem | 7-8 | 3 | yes | done | — |
 
 ## Critical Implementation Details
 
