@@ -76,4 +76,11 @@ export const migrations: readonly Migration[] = [
     tracks.createIndex('byImported', 'importedAt', { unique: false });
     db.createObjectStore('trackAudio');
   },
+  // v9 "own pieces": one row per piece the player added from a photo of sheet
+  // music (keyPath `id`, `byCreated` indexes `createdAt`). Additive only: a
+  // rolled-back build opens the v9 database and ignores the store.
+  (db) => {
+    const pieces = db.createObjectStore('pieces', { keyPath: 'id' });
+    pieces.createIndex('byCreated', 'createdAt', { unique: false });
+  },
 ];

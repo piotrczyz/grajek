@@ -40,12 +40,12 @@ stored sessions of the Monday-to-Sunday week before and set against the week bef
 minutes and days, tempo, instruments, notes, what changed and one suggestion; after a week
 without playing, one neutral sentence. Nothing is stored for it and nothing leaves the phone.
 
-## Sheet music from a photo (not in the app yet)
+## Sheet music from a photo (hidden screen)
 
 The phone sends a photo of printed sheet music to the function `api` (`/api/nuty/{id}`); it waits
 in Storage until `readSheetMusic` has it read by the private server in
 [`services/nuty/`](services/nuty/README.md), which returns MusicXML. The photo is then deleted.
-Clients have no direct access to Storage or Firestore. Not deployed, and the app does not call it
+Clients have no direct access to Storage or Firestore. Only the hidden screen `#utwory` calls it
 yet ([ADR 0008](context/discovery/decisions/0008-sheet-music-photo-read-on-own-server.md)).
 
 ## UI design system

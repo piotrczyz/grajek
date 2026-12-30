@@ -517,3 +517,77 @@
   color: var(--poster-ink);
 }
 .tempo-meter-outputs button:disabled { opacity: .6; }
+
+/* Own pieces: the drawn page, its editor and player. */
+.score { width: 100%; }
+.score svg { display: block; max-width: 100%; }
+.score svg * { pointer-events: none; }
+.score svg .score-tap { fill: transparent; stroke: none; cursor: pointer; pointer-events: auto; }
+.score-wrong-bar { fill: #fff3d1; stroke: var(--poster-yellow); stroke-width: 2; }
+.score .score-selected, .score .score-selected * { fill: var(--poster-highlight); stroke: var(--poster-highlight); }
+.score .score-sounding, .score .score-sounding * { fill: var(--poster-blue); stroke: var(--poster-blue); }
+
+.piece-file { position: relative; cursor: pointer; }
+.piece-file input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 0; }
+.piece-file:focus-within { outline: 3px solid var(--poster-highlight); outline-offset: 3px; }
+.poster-app select:focus-visible, .poster-app summary:focus-visible { outline: 3px solid var(--poster-highlight); outline-offset: 3px; }
+
+.piece-warning { border: 2px solid var(--poster-ink); border-radius: 16px; background: var(--poster-yellow); color: var(--poster-ink); padding: 10px 14px; font-weight: 600; }
+.piece-row { display: grid; width: 100%; gap: 2px; text-align: left; }
+.piece-row strong { font: 800 1.3rem/1.15 var(--poster-display); overflow-wrap: anywhere; }
+.piece-row span { font-size: .9rem; color: var(--poster-muted); }
+
+.piece-reading { display: grid; gap: 10px; justify-items: center; text-align: center; padding-block: 24px; }
+.piece-reading strong { font: 800 1.6rem/1.1 var(--poster-display); }
+.piece-reading-notes { display: flex; gap: 12px; }
+.piece-reading-notes i { width: 24px; height: 17px; border-radius: 50%; rotate: -18deg; background: var(--poster-ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .piece-reading-notes i { animation: piece-note 1.2s ease-in-out infinite; }
+  .piece-reading-notes i:nth-child(2) { animation-delay: .15s; }
+  .piece-reading-notes i:nth-child(3) { animation-delay: .3s; }
+  .piece-reading-notes i:nth-child(4) { animation-delay: .45s; }
+}
+@keyframes piece-note { 50% { transform: translateY(-9px); background: var(--poster-red); } }
+
+.piece-page { width: 100%; padding: 8px 6px; }
+.piece-editor { position: sticky; bottom: 0; z-index: 1; display: grid; gap: 6px; padding: 8px; box-shadow: 0 6px var(--poster-ink); }
+.piece-editor-row { display: grid; grid-template-columns: 1fr minmax(0, 2.2fr) 1fr 1fr 1fr; align-items: center; gap: 6px; }
+.piece-editor-marks { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.piece-editor-actions { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.piece-editor-row p { text-align: center; }
+.piece-editor-row strong { display: block; font: 800 1.4rem/1.1 var(--poster-display); }
+.piece-editor-row span { font-size: .8rem; color: var(--poster-muted); }
+.piece-lengths { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.piece-choice {
+  min-height: 44px;
+  min-width: 0;
+  padding: 4px;
+  border: 2px solid var(--poster-line);
+  border-radius: 14px;
+  background: var(--poster-surface);
+  font-size: .9rem;
+  font-weight: 650;
+  line-height: 1.1;
+}
+.piece-choice:is([aria-checked='true'], [aria-pressed='true']) { background: var(--poster-yellow); color: var(--poster-ink); }
+.piece-choice:disabled, .poster-button:disabled { opacity: .48; }
+
+.piece-fields { display: grid; gap: 12px; }
+.piece-fields label { display: grid; gap: 4px; font-weight: 700; }
+.piece-fields :is(input, select) {
+  min-height: 48px;
+  width: 100%;
+  border: 2px solid var(--poster-line);
+  border-radius: 14px;
+  background: #fff;
+  padding: 6px 12px;
+  font-size: 1rem;
+  font-weight: 500;
+}
+
+.piece-controls { position: sticky; bottom: 6px; z-index: 1; display: grid; gap: 8px; }
+.piece-count { justify-self: center; border: 2px solid var(--poster-ink); border-radius: 24px; background: var(--poster-yellow); padding: 4px 18px; font-weight: 650; }
+.piece-count strong { font: 800 1.9rem/1.1 var(--poster-display); }
+@media (max-width: 360px) {
+  .piece-editor .piece-choice { font-size: .78rem; padding-inline: 1px; }
+}

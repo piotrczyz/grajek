@@ -1,6 +1,6 @@
 # Nuty ze zdjęcia: serwer odczytu
 
-Mały serwer, który zamienia zdjęcie drukowanych nut na MusicXML ([ADR 0007](../../context/discovery/decisions/0007-sheet-music-format.md), [ADR 0008](../../context/discovery/decisions/0008-sheet-music-photo-read-on-own-server.md)). Aplikacja jeszcze z niego nie korzysta i nie jest nigdzie uruchomiony.
+Mały serwer, który zamienia zdjęcie drukowanych nut na MusicXML ([ADR 0007](../../context/discovery/decisions/0007-sheet-music-format.md), [ADR 0008](../../context/discovery/decisions/0008-sheet-music-photo-read-on-own-server.md)). Korzysta z niego ekran „Moje utwory” (`#utwory`, `src/utwory/`), na razie bez wejścia z menu.
 
 ## Droga zdjęcia
 
@@ -62,4 +62,4 @@ Odczyt wykonuje [homr](https://github.com/liebharc/homr) 1.0.0, używany bez zmi
 - Uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0, with the additional permission in its `LICENSE_EXCEPTION.md`.
 - homr model weights by the homr contributors, https://github.com/liebharc/homr, licensed under CC BY-SA 4.0.
 
-Te dwa wpisy trzeba pokazać także w aplikacji, gdy zacznie korzystać z serwera. Kodu homr nie kopiujemy do repozytorium; zmieniona wersja musiałaby być publicznie dostępna.
+Te dwa wpisy pokazuje aplikacja (`src/utwory/copy.ts`). Kodu homr nie kopiujemy do repozytorium; zmieniona wersja musiałaby być publicznie dostępna.
