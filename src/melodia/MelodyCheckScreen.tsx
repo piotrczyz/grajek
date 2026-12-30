@@ -10,7 +10,6 @@ import { createPitchTracker, type PitchTracker } from '../spike-nuty/audio/pitch
 import {
   analysedFrames,
   eighthMs,
-  gradeRecording,
   melodyLengthEighths,
   segment,
   soundingToWritten,
@@ -21,6 +20,7 @@ import { refIndexAt } from '../spike-nuty/results.ts';
 import { Staff } from '../spike-nuty/Staff.tsx';
 import { gradeColour, GRADE_MARKS, referenceBars, toAlignedBars } from '../spike-nuty/staffModel.ts';
 import type { AttemptEnd } from '../spike-nuty/telemetry/record.ts';
+import { alignToMelody, gradeLeniently } from './lenientGrading.ts';
 import * as copy from './copy.ts';
 import { CHECK_MELODIES, checkInstruments, describeCheck, transpositionFor } from './melodyCheck.ts';
 
@@ -124,15 +124,22 @@ export default function MelodyCheckScreen({ onBack, profileStore: injectedProfil
     };
   }, [profileStore]);
 
-  const graded = useMemo(() => {
+  const checked = useMemo(() => {
     if (!recording) return null;
     const written = recording.events.map((e) => ({ ...e, midi: soundingToWritten(e.midi, transposition) }));
-    return gradeRecording(melody, written, recording.bpm, { ignoreOctave: true, autoLatency: true });
+    return gradeLeniently(melody, written, recording.bpm);
   }, [recording, melody, transposition]);
 
   const description = useMemo(
-    () => (recording && graded ? describeCheck({ graded, recording, ended: recording.ended }) : null),
-    [recording, graded],
+    () =>
+      recording && checked
+        ? describeCheck({
+            graded: checked.graded,
+            recording: { ...recording, events: checked.events },
+            ended: recording.ended,
+          })
+        : null,
+    [recording, checked],
   );
 
   const currentRef =
@@ -141,10 +148,10 @@ export default function MelodyCheckScreen({ onBack, profileStore: injectedProfil
       : null;
   const bars = useMemo(
     () =>
-      graded && description?.kind === 'checked'
-        ? toAlignedBars(graded.result, melodyLengthEighths(melody))
+      checked && description?.kind === 'checked'
+        ? toAlignedBars(alignToMelody(checked.graded.result), melodyLengthEighths(melody))
         : referenceBars(melody, currentRef),
-    [graded, description, melody, currentRef],
+    [checked, description, melody, currentRef],
   );
 
   /** Tears the session down; returns what the recording captured. */
@@ -358,6 +365,7 @@ export default function MelodyCheckScreen({ onBack, profileStore: injectedProfil
                   </ul>
                 </>
               )}
+              {description.rhythmHint !== null && <p className="text-lg">{description.rhythmHint}</p>}
               <ul className="flex flex-col gap-1 text-sm">
                 {copy.LEGEND.map(([grade, text]) => (
                   <li key={grade} className="flex items-center gap-2">

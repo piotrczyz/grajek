@@ -5,7 +5,7 @@
 // onset offset of every pitch-matched note; pass 2 shifts all events by the
 // median offset (clamped) and grades again.
 
-import { compare, type CompareResult } from './compare.ts';
+import { compare, type CompareOptions, type CompareResult } from './compare.ts';
 import type { Melody } from './melodies.ts';
 import { eighthMs, quantize } from './quantize.ts';
 import type { NoteEvent } from './segment.ts';
@@ -14,6 +14,8 @@ export interface GradeOptions {
   ignoreOctave: boolean;
   /** Apply the median onset correction (pass 2). */
   autoLatency: boolean;
+  /** Tolerances other than the defaults of `compare`. */
+  tolerances?: Partial<Omit<CompareOptions, 'ignoreOctave'>>;
 }
 
 export interface GradedRecording {
@@ -59,7 +61,8 @@ export function gradeRecording(
   bpm: number,
   options: GradeOptions,
 ): GradedRecording {
-  const first = compare(melody, quantize(events, bpm), { ignoreOctave: options.ignoreOctave });
+  const compareOptions = { ...options.tolerances, ignoreOctave: options.ignoreOctave };
+  const first = compare(melody, quantize(events, bpm), compareOptions);
   const offsets = onsetOffsets(first, bpm);
   const medianMs = median(offsets);
   const meanMs = offsets.length === 0 ? null : offsets.reduce((a, b) => a + b, 0) / offsets.length;
@@ -71,6 +74,6 @@ export function gradeRecording(
     return { result: first, correctionMs: 0, medianMs, meanMs, samples: offsets.length, events };
   }
   const shifted = events.map((event) => ({ ...event, startMs: event.startMs - correctionMs }));
-  const result = compare(melody, quantize(shifted, bpm), { ignoreOctave: options.ignoreOctave });
+  const result = compare(melody, quantize(shifted, bpm), compareOptions);
   return { result, correctionMs, medianMs, meanMs, samples: offsets.length, events: shifted };
 }
