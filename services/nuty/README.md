@@ -48,7 +48,7 @@ Wersje w `requirements.in` zmienia się ręcznie; `requirements.txt` to pełna l
 
 Przed udostępnieniem uczniom potrzebna jest odpowiedź prawnika w sprawie zdjęć od dzieci ([O1](../../context/discovery/tests/O1-questions-for-the-lawyer.md)).
 
-1. Raz, właściciel projektu z planem Blaze, w [Cloud Shell](https://shell.cloud.google.com/?project=grajek-app): `scripts/setup-backend-deploy.sh`. Skrypt włącza usługi, tworzy bazę, Storage (zdjęcia w `nuty/` kasują się najpóźniej po dobie), brakujące sekrety oraz konto `grajek-deploy` z uprawnieniami do wdrażania. Niczego nie wdraża. Na końcu podaje numer projektu.
+1. Raz, właściciel projektu z planem Blaze, w [Cloud Shell](https://shell.cloud.google.com/?project=grajek-app): `scripts/setup-backend-deploy.sh`. Skrypt włącza usługi, tworzy bazę, Storage (zdjęcia w `nuty/`, których funkcja nie skasowała, Google usuwa, gdy mają ponad dobę), brakujące sekrety oraz konto `grajek-deploy` z uprawnieniami do wdrażania. Niczego nie wdraża. Na końcu podaje numer projektu.
 2. Każde wdrożenie: GitHub, Actions, **Deploy backend**, z gałęzi `main` i z tym numerem. Wdraża ten serwer jako prywatny, pozwala go wywoływać tylko kontu funkcji, a potem wgrywa funkcje oraz reguły Firestore i Storage.
 
 Konto `grajek-deploy` nie ma klucza: Google wpuszcza tylko ten jeden plik workflow z gałęzi `main` tego repozytorium. Warto ustawić alert budżetowy.

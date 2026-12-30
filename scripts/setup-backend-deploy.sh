@@ -16,6 +16,7 @@ POOL=grajek-deploy
 PROVIDER=github-main
 
 export CLOUDSDK_CORE_PROJECT=$PROJECT CLOUDSDK_CORE_DISABLE_PROMPTS=1
+die() { echo "$*" >&2; exit 1; }
 step() { printf '\n== %s\n' "$*"; }
 # A new account or role can take a moment to be visible everywhere.
 retry() { local n; for n in 1 2 3 4 5; do "$@" && return 0; sleep $((n * 5)); done; return 1; }
@@ -52,18 +53,33 @@ if [ -z "$BUCKET" ]; then
   bucket_api -X POST -H 'Content-Type: application/json' -d "{\"location\":\"$REGION\"}"
   BUCKET=$(bucket_name)
 fi
-[ -n "$BUCKET" ] || { echo 'Nie udało się utworzyć Storage. Skopiuj powyższy komunikat.' >&2; exit 1; }
-if gcloud storage buckets describe "gs://$BUCKET" --format=json | grep -q lifecycle_config; then
-  echo 'Bucket ma już reguły kasowania, nie zmieniam ich.'
-else
-  echo '{"rule":[{"action":{"type":"Delete"},"condition":{"age":1,"matchesPrefix":["nuty/"]}}]}' > "$TMP/lifecycle.json"
+[ -n "$BUCKET" ] || die 'Nie udało się utworzyć Storage. Skopiuj powyższy komunikat.'
+# Adds the rule for photos and keeps every other rule of the bucket.
+gcloud storage buckets describe "gs://$BUCKET" --format=json > "$TMP/bucket.json"
+python3 - "$TMP/bucket.json" "$TMP/lifecycle.json" << 'PY'
+import json, sys
+bucket = json.load(open(sys.argv[1]))
+rules = (bucket.get("lifecycle_config") or bucket.get("lifecycle") or {}).get("rule", [])
+photos = {"action": {"type": "Delete"}, "condition": {"age": 1, "matchesPrefix": ["nuty/"]}}
+if photos not in rules:
+    json.dump({"rule": rules + [photos]}, open(sys.argv[2], "w"))
+PY
+if [ -f "$TMP/lifecycle.json" ]; then
   gcloud storage buckets update "gs://$BUCKET" --lifecycle-file="$TMP/lifecycle.json"
 fi
 
 step 'Sekrety'
-has_secret() { [ -n "$(gcloud secrets versions list "$1" --filter='state=ENABLED' --limit=1 --format='value(name)' 2> /dev/null)" ]; }
+SECRETS=$(gcloud secrets list --format='value(name.basename())')
+# A failed read stops the script: a working key must never be replaced.
+has_secret() {
+  grep -qx "$1" <<< "$SECRETS" || return 1
+  local enabled
+  enabled=$(gcloud secrets versions list "$1" --filter='state=ENABLED' --limit=1 --format='value(name)') ||
+    die "Nie udało się odczytać sekretu $1. Uruchom skrypt jeszcze raz."
+  [ -n "$enabled" ]
+}
 put_secret() { # value on stdin
-  gcloud secrets describe "$1" > /dev/null 2>&1 || gcloud secrets create "$1" --replication-policy=automatic
+  grep -qx "$1" <<< "$SECRETS" || gcloud secrets create "$1" --replication-policy=automatic
   gcloud secrets versions add "$1" --data-file=- > /dev/null
 }
 has_secret SPIKE_NUTY_ADMIN_KEY || openssl rand -hex 32 | tr -d '\n' | put_secret SPIKE_NUTY_ADMIN_KEY
@@ -101,12 +117,18 @@ grant "$PUBSUB_AGENT" roles/iam.serviceAccountTokenCreator
 step 'Logowanie z GitHuba bez klucza'
 gcloud iam workload-identity-pools describe "$POOL" --location=global > /dev/null 2>&1 ||
   gcloud iam workload-identity-pools create "$POOL" --location=global --display-name="Grajek deploy"
-gcloud iam workload-identity-pools providers describe "$PROVIDER" --workload-identity-pool="$POOL" --location=global > /dev/null 2>&1 ||
-  retry gcloud iam workload-identity-pools providers create-oidc "$PROVIDER" \
-    --workload-identity-pool="$POOL" --location=global \
-    --issuer-uri=https://token.actions.githubusercontent.com \
-    --attribute-mapping='google.subject=assertion.sub,attribute.repository_id=assertion.repository_id' \
-    --attribute-condition="assertion.repository_id == '$REPO_ID' && assertion.workflow_ref == '$WORKFLOW_REF'"
+# The pool may hold this one provider only, always with this exact condition.
+PROVIDERS=$(gcloud iam workload-identity-pools providers list --workload-identity-pool="$POOL" --location=global --format='value(name.basename())')
+case "$PROVIDERS" in
+  '') VERB=create-oidc ;;
+  "$PROVIDER") VERB=update-oidc ;;
+  *) die "Pula $POOL ma innych dostawców: $PROVIDERS. Usuń ich i uruchom skrypt jeszcze raz." ;;
+esac
+retry gcloud iam workload-identity-pools providers "$VERB" "$PROVIDER" \
+  --workload-identity-pool="$POOL" --location=global \
+  --issuer-uri=https://token.actions.githubusercontent.com \
+  --attribute-mapping='google.subject=assertion.sub,attribute.repository_id=assertion.repository_id' \
+  --attribute-condition="assertion.repository_id == '$REPO_ID' && assertion.workflow_ref == '$WORKFLOW_REF'"
 retry gcloud iam service-accounts add-iam-policy-binding "$DEPLOYER" --role=roles/iam.workloadIdentityUser \
   --member="principalSet://iam.googleapis.com/projects/$NUMBER/locations/global/workloadIdentityPools/$POOL/attribute.repository_id/$REPO_ID" > /dev/null
 
