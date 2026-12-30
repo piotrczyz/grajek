@@ -1,0 +1,11 @@
+rules_version = '2';
+
+// Clients never touch Storage directly. Only Cloud Functions (Admin SDK, which
+// bypasses these rules) read, write and delete the photos in `nuty/`.
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /{file=**} {
+      allow read, write: if false;
+    }
+  }
+}

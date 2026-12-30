@@ -106,8 +106,41 @@ jobs:
       - name: Unit tests
         run: pnpm test
 
-      - name: Emulator tests (Functions + Firestore, project demo-grajek)
+      - name: Emulator tests (Functions + Firestore + Storage, project demo-grajek)
         run: pnpm test:emulators
+
+  nuty:
+    # The sheet music reader (services/nuty). Reads one page with the real
+    # models; CI never deploys it.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: services/nuty
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: services/nuty/requirements*.txt
+
+      - name: Install
+        run: pip install -r requirements-dev.txt
+
+      - name: Tests
+        run: pytest
+
+      - name: Build the container
+        run: docker build -t nuty .
+
+      - name: Read a page in the container
+        run: |
+          docker run -d --name nuty -p 8080:8080 --memory 4g nuty
+          curl -s --retry 30 --retry-delay 1 --retry-all-errors --fail localhost:8080/zdrowie
+          curl -s --fail --data-binary @tests/fixtures/wlazl-kotek.jpg localhost:8080/odczyt | grep -c '<pitch>'
+          docker logs nuty
 
   # Preview channel per same-repo PR; the action comments the URL on the PR.
   # Fork PRs get no secrets or write token, so they skip this job.

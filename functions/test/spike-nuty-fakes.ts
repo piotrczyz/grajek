@@ -1,5 +1,6 @@
 import { estimateRecognition, type EstimateInput } from '../src/spike-nuty/recognition-estimate.js';
-import { expireAtFor, retryAfterSec, type SpikeNutyRepository } from '../src/spike-nuty/repository.js';
+import { expireAtFor, type SpikeNutyRepository } from '../src/spike-nuty/repository.js';
+import { retryAfterSec } from '../src/rate-limit.js';
 import type { AttemptDoc } from '../src/spike-nuty/stats.js';
 
 export interface FakeRateWindow {

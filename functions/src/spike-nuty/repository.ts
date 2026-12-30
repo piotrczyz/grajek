@@ -1,4 +1,5 @@
 import { Timestamp, type Firestore } from 'firebase-admin/firestore';
+import { hitWindow } from '../rate-limit.js';
 import type { AttemptDoc } from './stats.js';
 import type { AttemptRecord, CreateResult, RateLimitResult } from './types.js';
 
@@ -46,10 +47,6 @@ export function expireAtFor(receivedAt: Date): Date {
   return new Date(receivedAt.getTime() + TTL_DAYS * DAY_MS);
 }
 
-export function retryAfterSec(windowStart: Date, windowMs: number, now: Date): number {
-  return Math.max(1, Math.ceil((windowStart.getTime() + windowMs - now.getTime()) / 1000));
-}
-
 export function createFirestoreSpikeNutyRepository(db: Firestore): SpikeNutyRepository {
   const attempt = (id: string) => db.collection(ATTEMPTS_COLLECTION).doc(id);
   const limitDoc = (deviceId: string) => db.collection(RATE_LIMITS_COLLECTION).doc(deviceId);
@@ -75,27 +72,8 @@ export function createFirestoreSpikeNutyRepository(db: Firestore): SpikeNutyRepo
       });
     },
 
-    async hitRateLimit(deviceId, now, limit, windowMs) {
-      const ref = limitDoc(deviceId);
-      return db.runTransaction(async (tx) => {
-        const snap = await tx.get(ref);
-        const data = snap.exists ? snap.data() : undefined;
-        const start = data?.windowStart instanceof Timestamp ? data.windowStart.toDate() : undefined;
-        const count = typeof data?.count === 'number' ? data.count : 0;
-        if (!start || now.getTime() >= start.getTime() + windowMs) {
-          tx.set(ref, {
-            windowStart: Timestamp.fromDate(now),
-            count: 1,
-            expireAt: Timestamp.fromDate(new Date(now.getTime() + windowMs + DAY_MS)),
-          });
-          return { allowed: true, retryAfterSec: 0 };
-        }
-        if (count >= limit) {
-          return { allowed: false, retryAfterSec: retryAfterSec(start, windowMs, now) };
-        }
-        tx.update(ref, { count: count + 1 });
-        return { allowed: true, retryAfterSec: 0 };
-      });
+    hitRateLimit(deviceId, now, limit, windowMs) {
+      return hitWindow(db, limitDoc(deviceId), now, limit, windowMs);
     },
 
     async listAttempts(from, to, limit) {

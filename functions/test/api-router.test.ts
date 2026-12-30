@@ -12,6 +12,7 @@ function setup() {
     devices: record('devices'),
     spikeNuty: record('spikeNuty'),
     spikeNutyAdmin: record('spikeNutyAdmin'),
+    nuty: record('nuty'),
   });
   const route = async (path: string) => {
     seen.length = 0;
@@ -41,6 +42,10 @@ describe('createApiHandler', () => {
     },
   );
 
+  it.each(['/nuty/x', '/api/nuty/x/', '/api/nuty'])('sends %s to the sheet music handler', async (path) => {
+    expect(await setup().route(path)).toEqual(['nuty']);
+  });
+
   it.each([
     '/devices/x',
     '/api/devices/x/test',
@@ -48,6 +53,7 @@ describe('createApiHandler', () => {
     '/api/spike-nutyx/attempts/x',
     '/api/other/spike-nuty/x',
     '/unknown',
+    '/api/nutyx/x',
   ])('sends %s to the devices handler', async (path) => {
     expect(await setup().route(path)).toEqual(['devices']);
   });
