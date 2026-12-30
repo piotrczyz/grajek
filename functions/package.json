@@ -12,8 +12,8 @@
     "build": "tsc -p tsconfig.build.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
-    "test:emulators": "pnpm build && node scripts/ensure-secret-local.mjs && firebase emulators:exec --only functions,firestore --project demo-grajek \"vitest run -c vitest.emulator.config.ts\"",
-    "emulators": "pnpm build && node scripts/ensure-secret-local.mjs && firebase emulators:start --only functions,firestore,hosting --project demo-grajek"
+    "test:emulators": "pnpm build && node scripts/ensure-secret-local.mjs && firebase emulators:exec --only functions,firestore,storage --project demo-grajek \"vitest run -c vitest.emulator.config.ts\"",
+    "emulators": "pnpm build && node scripts/ensure-secret-local.mjs && firebase emulators:start --only functions,firestore,storage,hosting --project demo-grajek"
   },
   "dependencies": {
     "firebase-admin": "^14.5.0",

@@ -40,6 +40,14 @@ stored sessions of the Monday-to-Sunday week before and set against the week bef
 minutes and days, tempo, instruments, notes, what changed and one suggestion; after a week
 without playing, one neutral sentence. Nothing is stored for it and nothing leaves the phone.
 
+## Sheet music from a photo (not in the app yet)
+
+The phone sends a photo of printed sheet music to the function `api` (`/api/nuty/{id}`); it waits
+in Storage until `readSheetMusic` has it read by the private server in
+[`services/nuty/`](services/nuty/README.md), which returns MusicXML. The photo is then deleted.
+Clients have no direct access to Storage or Firestore. Not deployed, and the app does not call it
+yet ([ADR 0008](context/discovery/decisions/0008-sheet-music-photo-read-on-own-server.md)).
+
 ## UI design system
 
 Every UI change follows [Grajek — Plakat, który gra](context/foundation/design-system.md).
@@ -191,8 +199,8 @@ Prerequisites: everything above, plus a **JDK 21** for the Firestore emulator
 | Install the backend | `pnpm --dir functions install --frozen-lockfile` |
 | Build / typecheck | `pnpm --dir functions build`, `pnpm --dir functions typecheck` |
 | Unit tests (no emulator, no Java) | `pnpm --dir functions test` |
-| Emulator tests (Functions + Firestore) | `pnpm --dir functions test:emulators` |
-| Start the emulators (Functions, Firestore, Hosting) | `pnpm --dir functions emulators` |
+| Emulator tests (Functions + Firestore + Storage) | `pnpm --dir functions test:emulators` |
+| Start the emulators (Functions, Firestore, Storage, Hosting) | `pnpm --dir functions emulators` |
 
 Every emulator script uses the offline demo project `demo-grajek`, which can never
 reach real cloud resources. On the emulator the function records pushes instead of
@@ -219,7 +227,7 @@ The agent that built this did not deploy anything or change any cloud setting.
 4. Put the public key and a contact in `functions/.env.grajek-app`:
    `VAPID_PUBLIC_KEY=...` and `VAPID_SUBJECT=mailto:you@example.com` (or answer the prompt on the first deploy).
 5. Build the app with the public key: `VITE_VAPID_PUBLIC_KEY=... pnpm build`.
-6. `npx firebase-tools deploy --only functions,firestore,hosting` (`hosting` covers both sites, the app and the redirect).
+6. `npx firebase-tools deploy --only functions,firestore,storage,hosting` (`hosting` covers both sites, the app and the redirect).
 7. Check on a real Android phone (Chrome, app installed) and an iPhone with iOS 16.4+
    (app added to the home screen): "Włącz przypomnienia", then "Wyślij próbne
    powiadomienie" with the app closed; tapping the notification opens Grajek.

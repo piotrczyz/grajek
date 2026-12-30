@@ -14,6 +14,7 @@ const firebaseJson = JSON.parse(readFileSync(root('firebase.json'), 'utf8')) as 
   hosting: Array<{ site: string; rewrites: Rewrite[]; headers: Array<{ source: string }> }>;
   functions: Array<{ source: string; runtime: string }>;
   firestore: { rules: string; indexes: string };
+  storage: { rules: string };
   emulators: Record<string, unknown>;
 };
 
@@ -43,6 +44,7 @@ describe('firebase.json', () => {
       rules: 'firestore.rules',
       indexes: 'firestore.indexes.json',
     });
+    expect(firebaseJson.storage).toEqual({ rules: 'storage.rules' });
     expect(firebaseJson.emulators).toMatchObject({
       functions: { port: 5001 },
       firestore: { port: 8080 },
@@ -56,7 +58,7 @@ describe('firestore.indexes.json', () => {
     fieldOverrides: Array<{ collectionGroup: string; fieldPath: string; ttl?: boolean; indexes: unknown[] }>;
   };
 
-  it.each(['spikeNutyAttempts', 'spikeNutyRateLimits'])(
+  it.each(['spikeNutyAttempts', 'spikeNutyRateLimits', 'nutyReads', 'nutyRateLimits'])(
     'declares a TTL policy on %s.expireAt',
     (collectionGroup) => {
       const override = indexes.fieldOverrides.find(
@@ -67,12 +69,15 @@ describe('firestore.indexes.json', () => {
   );
 });
 
-describe('firestore.rules', () => {
-  const rules = readFileSync(root('firestore.rules'), 'utf8');
+describe.each([
+  ['firestore.rules', /match \/\{document=\*\*\}\s*\{\s*allow read, write: if false;\s*\}/],
+  ['storage.rules', /match \/\{file=\*\*\}\s*\{\s*allow read, write: if false;\s*\}/],
+])('%s', (file, denyAll) => {
+  const rules = readFileSync(root(file), 'utf8');
   const code = rules.replace(/\/\/.*$/gm, '');
 
   it('denies every client read and write', () => {
-    expect(code).toMatch(/match \/\{document=\*\*\}\s*\{\s*allow read, write: if false;\s*\}/);
+    expect(code).toMatch(denyAll);
   });
 
   it('grants nothing anywhere', () => {

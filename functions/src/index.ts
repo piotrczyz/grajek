@@ -14,10 +14,17 @@
  * (`/api/spike-nuty/...`, Firestore `spikeNutyAttempts`, 180-day TTL) and
  * serves the owner's aggregates and export behind the `SPIKE_NUTY_ADMIN_KEY`
  * secret.
+ *
+ * Photos of sheet music (ADR 0008) come in through `api` (`/api/nuty/{id}`)
+ * and wait in Storage; `readSheetMusic` sends each to the private reader
+ * (`services/nuty`), stores the MusicXML in Firestore `nutyReads` and deletes
+ * the photo. Off until `NUTY_READER_URL` is set.
  */
 import { getApps, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
+import { getStorage } from 'firebase-admin/storage';
 import { logger } from 'firebase-functions';
+import { onDocumentCreated } from 'firebase-functions/v2/firestore';
 import { onRequest } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { defineSecret, defineString } from 'firebase-functions/params';
@@ -31,6 +38,9 @@ import {
   type PushSender,
 } from './devices/push-sender.js';
 import { createFirestoreRepository } from './devices/repository.js';
+import { createNutyHandler } from './nuty/handler.js';
+import { createHttpReader, runRead } from './nuty/read.js';
+import { createNutyStore, READS_COLLECTION } from './nuty/store.js';
 import { createFirestoreReminderRepository } from './reminders/repository.js';
 import { runReminderTick } from './reminders/tick.js';
 import { createSpikeNutyAdminHandler } from './spike-nuty/admin-handler.js';
@@ -44,6 +54,10 @@ const VAPID_PUBLIC_KEY = defineString('VAPID_PUBLIC_KEY', {
 });
 const VAPID_SUBJECT = defineString('VAPID_SUBJECT', {
   description: 'Contact for push services, a mailto: or https: URL.',
+});
+const NUTY_READER_URL = defineString('NUTY_READER_URL', {
+  default: '',
+  description: 'Address of the private sheet music reader (services/nuty); empty = photos are refused.',
 });
 
 if (getApps().length === 0) {
@@ -78,10 +92,20 @@ const spikeNutyAdminHandler = createSpikeNutyAdminHandler({
   onError: (error) => logger.error('spike-nuty admin api error', toLoggableError(error)),
 });
 
+const nutyStore = createNutyStore(getFirestore(), getStorage());
+
+const nutyHandler = createNutyHandler({
+  store: nutyStore,
+  now: () => new Date(),
+  enabled: () => NUTY_READER_URL.value() !== '',
+  onError: (error) => logger.error('nuty api error', toLoggableError(error)),
+});
+
 const handler = createApiHandler({
   devices: devicesHandler,
   spikeNuty: spikeNutyHandler,
   spikeNutyAdmin: spikeNutyAdminHandler,
+  nuty: nutyHandler,
 });
 
 export const api = onRequest(
@@ -112,4 +136,22 @@ export const reminders = onSchedule(
     });
     logger.info('reminders tick', result);
   },
+);
+
+export const readSheetMusic = onDocumentCreated(
+  {
+    document: `${READS_COLLECTION}/{id}`,
+    region: 'europe-central2',
+    timeoutSeconds: 120,
+    concurrency: 1,
+    cpu: 1,
+    maxInstances: 2,
+    retry: false,
+  },
+  (event) =>
+    runRead(event.params.id, {
+      store: nutyStore,
+      reader: createHttpReader(() => NUTY_READER_URL.value()),
+      onError: (error) => logger.error('nuty read error', toLoggableError(error)),
+    }),
 );
