@@ -70,7 +70,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     # Checks the notification backend only. Emulators run offline under the
-    # demo- project id; CI never deploys and holds no Firebase credentials.
+    # demo- project id; this job never deploys and holds no Firebase credentials.
     defaults:
       run:
         working-directory: functions

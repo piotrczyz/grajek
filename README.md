@@ -102,7 +102,7 @@ sends open windows to the new address. An app added to the home screen from the 
 address, and push reminders turned on there, are tied to the old origin: add the app
 again from https://grajek.web.app and turn reminders on again.
 
-Publishing happens only in GitHub Actions (`.github/workflows/ci.yml`); there is
+Publishing the app happens only in GitHub Actions (`.github/workflows/ci.yml`); there is
 no local deploy. Both deploys run only after all checks (lint, typecheck, unit
 tests, build, e2e) pass, and they publish the exact `dist/` those checks built:
 
@@ -117,7 +117,8 @@ tests, build, e2e) pass, and they publish the exact `dist/` those checks built:
 on site `grajek` with an SPA rewrite to `index.html` and the cache headers listed
 below, and `hosting/legacy/` with the redirect on site `grajek-app`. CI also
 runs the notification backend tests on the emulators; it does not deploy the
-Cloud Function (see [Notifications backend](#notifications-backend)).
+Cloud Functions; the **Deploy backend** workflow, started by hand, does (see
+[Notifications backend](#notifications-backend)).
 
 After the first online visit the service worker precaches the whole app; a new
 version is fetched in the background and takes over on the next launch.
@@ -219,7 +220,8 @@ Generate one key pair: `pnpm --dir functions exec web-push generate-vapid-keys`.
 
 ### Go live (manual steps for the project owner)
 
-The agent that built this did not deploy anything or change any cloud setting.
+The usual way is `scripts/setup-backend-deploy.sh` once in Cloud Shell and then the
+**Deploy backend** workflow (see [services/nuty](services/nuty/README.md#uruchomienie)). By hand:
 
 1. Link billing (the **Blaze** plan) on `grajek-app`; Cloud Functions require it.
 2. Create the Firestore database in `europe-central2`.
