@@ -99,4 +99,23 @@ describe('alignToMelody', () => {
       expect(shape(bar.played!)).toEqual(shape(bar.reference));
     }
   });
+
+  it('does not let an extra note cut a hit note short, but still counts it', () => {
+    const events = play();
+    // A stray A just before the third note, inside the second one.
+    events.splice(1, 1, event(64, 1000, 400), event(69, 1500, 300));
+    const { graded } = gradeLeniently(melody, events, BPM);
+    expect(summarize(graded.result)).toMatchObject({ good: total, extra: 1 });
+    const [bar] = toAlignedBars(alignToMelody(graded.result), melodyLengthEighths(melody));
+    expect(bar.played!.map((s) => [s.key, s.duration])).toEqual(bar.reference.map((s) => [s.key, s.duration]));
+  });
+
+  it('still draws an extra note played outside the hit ones', () => {
+    const events = play();
+    events.splice(14, 1);
+    events.push(event(60, 14000, 900), event(69, 16500, 400));
+    const { graded } = gradeLeniently(melody, events, BPM);
+    const bars = toAlignedBars(alignToMelody(graded.result), melodyLengthEighths(melody));
+    expect(bars.flatMap((b) => b.played!).filter((s) => s.grade === 'extra')).toHaveLength(1);
+  });
 });

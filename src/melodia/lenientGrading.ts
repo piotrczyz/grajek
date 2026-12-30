@@ -99,13 +99,26 @@ export function gradeLeniently(melody: Melody, written: NoteEvent[], bpm: number
  * The result as the staff should draw it: every played note paired with a
  * written one stands right under it and has its value, so small differences of
  * length and timing do not turn into eighths and rests nobody meant to play.
+ * An extra note is left out where it would cut such a note short; the list
+ * below the staff still names it.
  */
 export function alignToMelody(result: CompareResult): CompareResult {
-  const played = result.played.map((p) => ({ ...p }));
-  for (const { note, playedIndex } of result.reference) {
-    if (playedIndex === null) continue;
-    const { startEighth, durationEighths } = note;
-    played[playedIndex].note = { ...played[playedIndex].note, startEighth, durationEighths };
-  }
-  return { ...result, played };
+  const matched = result.reference.filter((r) => r.playedIndex !== null);
+  const covered = (eighth: number) =>
+    matched.some(({ note }) => eighth >= note.startEighth && eighth < note.startEighth + note.durationEighths);
+
+  const played: CompareResult['played'] = [];
+  const newIndex = new Map<number, number>();
+  result.played.forEach((p, j) => {
+    const ref = matched.find((r) => r.playedIndex === j);
+    if (!ref && covered(p.note.startEighth)) return;
+    newIndex.set(j, played.length);
+    const { startEighth, durationEighths } = ref ? ref.note : p.note;
+    played.push({ ...p, note: { ...p.note, startEighth, durationEighths } });
+  });
+  const reference = result.reference.map((r) => ({
+    ...r,
+    playedIndex: r.playedIndex === null ? null : (newIndex.get(r.playedIndex) ?? null),
+  }));
+  return { ...result, reference, played };
 }
