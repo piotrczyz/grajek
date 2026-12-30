@@ -43,7 +43,7 @@ export interface DifferingNote {
 
 export type CheckDescription =
   | { kind: 'not-recognized' }
-  | { kind: 'checked'; matched: number; total: number; summary: string; differing: DifferingNote[] };
+  | { kind: 'checked'; matched: number; total: number; summary: string; rhythmHint: string | null; differing: DifferingNote[] };
 
 export function describeCheck(input: DescribeInput): CheckDescription {
   if (input.recording.events.length === 0) return { kind: 'not-recognized' };
@@ -51,19 +51,21 @@ export function describeCheck(input: DescribeInput): CheckDescription {
   if (accuracy === null || accuracy < RECOGNITION_MIN) return { kind: 'not-recognized' };
 
   const counts = summarize(input.graded.result);
+  // The right note counts also when it came early or late; the rhythm is only a hint.
+  const hits = counts.total - counts.wrongPitch - counts.missing;
   const differing: DifferingNote[] = noteRows(input.graded.result, input.recording.bpm)
-    .filter((row) => row.kind !== 'good')
-    .map((row) => {
+    .flatMap((row) => {
+      if (row.kind !== 'wrongPitch' && row.kind !== 'missing' && row.kind !== 'extra') return [];
       let what: string = copy.WHAT[row.kind];
-      if (row.kind === 'rhythm') what = row.timing;
-      else if (row.kind === 'wrongPitch') what = `${what} (${copy.heardInstead(row.played)})`;
+      if (row.kind === 'wrongPitch') what = `${what} (${copy.heardInstead(row.played)})`;
       return { nr: row.nr, name: row.kind === 'extra' ? row.played : row.expected, what };
     });
   return {
     kind: 'checked',
-    matched: counts.good,
+    matched: hits,
     total: counts.total,
-    summary: copy.summaryText(counts),
+    summary: copy.summaryText(hits, counts),
+    rhythmHint: copy.rhythmHint(counts.late, counts.early),
     differing,
   };
 }

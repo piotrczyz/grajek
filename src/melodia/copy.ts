@@ -1,6 +1,5 @@
 /** Polish texts of the "Sprawdź melodię" option shown to the player. No score in percent, no "Wynik". */
 import { MIC_MESSAGES } from '../played-minutes/index.ts';
-import type { NoteKind } from '../spike-nuty/results.ts';
 
 export const TITLE = 'Sprawdź melodię';
 export const CHOOSE_INSTRUMENT = 'Na czym grasz?';
@@ -16,7 +15,7 @@ export const barLabel = (bar: number) => `Takt ${bar}`;
 export const STAFF_HEADING = 'Nuty';
 export const RESULT_HEADING = 'Jak poszło';
 export const DIFFERING_HEADING = 'Nuty, które wyszły inaczej';
-export const ALL_MATCH = 'Wszystkie nuty zgodne z nutami. Brawo!';
+export const ALL_MATCH = 'Wszystkie dźwięki trafione. Brawo!';
 export const PLAY_AGAIN_BUTTON = 'Zagraj jeszcze raz';
 export const CHANGE_MELODY_BUTTON = 'Zmień melodię';
 export const BACK = 'Wróć';
@@ -38,49 +37,44 @@ export function plural(n: number, one: string, few: string, many: string): strin
   return last >= 2 && last <= 4 && (lastTwo < 12 || lastTwo > 14) ? few : many;
 }
 
-/** What happened to a note, in words (the keys are the spike's note kinds). */
-export const WHAT: Record<NoteKind, string> = {
-  good: 'zgodna z nutami',
-  late: 'za późno',
-  early: 'za wcześnie',
-  rhythm: 'zły rytm',
+/** What happened to a note that was not hit, in words. */
+export const WHAT = {
   wrongPitch: 'inna nuta',
   missing: 'nie było jej',
   extra: 'dodatkowa',
-};
-export const TOO_SHORT = 'za krótko';
-export const TOO_LONG = 'za długo';
+} as const;
 /** Appended to "inna nuta": which note was heard instead. */
 export const heardInstead = (name: string) => `zagrano ${name}`;
 
-export interface SummaryCounts {
-  good: number;
+export interface MissCounts {
   total: number;
-  late: number;
-  early: number;
-  rhythm: number;
   wrongPitch: number;
   missing: number;
   extra: number;
 }
 
-/** "Zgodnie z nutami: 8 z 10. 1 za późno, 1 inna nuta." Zero counts are left out. */
-export function summaryText(s: SummaryCounts): string {
+/** "Trafione dźwięki: 8 z 10. 1 inna nuta, 1 nuta pominięta." Zero counts are left out. */
+export function summaryText(hits: number, s: MissCounts): string {
   const parts: string[] = [];
-  if (s.late > 0) parts.push(`${s.late} za późno`);
-  if (s.early > 0) parts.push(`${s.early} za wcześnie`);
-  if (s.rhythm > 0) parts.push(`${s.rhythm} ${plural(s.rhythm, 'zły rytm', 'złe rytmy', 'złych rytmów')}`);
   if (s.wrongPitch > 0) parts.push(`${s.wrongPitch} ${plural(s.wrongPitch, 'inna nuta', 'inne nuty', 'innych nut')}`);
   if (s.missing > 0) parts.push(`${s.missing} ${plural(s.missing, 'nuta pominięta', 'nuty pominięte', 'nut pominiętych')}`);
   if (s.extra > 0) parts.push(`${s.extra} ${plural(s.extra, 'nuta dodatkowa', 'nuty dodatkowe', 'nut dodatkowych')}`);
-  const head = `Zgodnie z nutami: ${s.good} z ${s.total}.`;
+  const head = `Trafione dźwięki: ${hits} z ${s.total}.`;
   return parts.length === 0 ? head : `${head} ${parts.join(', ')}.`;
+}
+
+/** One hint for the whole playing, or null when every hit note came close to the beat. */
+export function rhythmHint(late: number, early: number): string | null {
+  const parts: string[] = [];
+  if (late > 0) parts.push(`${late} ${plural(late, 'nuta', 'nuty', 'nut')} za późno`);
+  if (early > 0) parts.push(`${early} ${plural(early, 'nuta', 'nuty', 'nut')} za wcześnie`);
+  return parts.length === 0 ? null : `Wskazówka do rytmu: ${parts.join(', ')}. Posłuchaj metronomu i spróbuj jeszcze raz.`;
 }
 
 /** The colours of the staff, named in words (nothing is carried by colour alone). */
 export const LEGEND: Array<[grade: 'green' | 'yellow' | 'red' | 'extra', text: string]> = [
-  ['green', 'zielona: zgodna z nutami'],
-  ['yellow', 'żółta: dobra nuta, ale za wcześnie, za późno lub za krótko/za długo'],
+  ['green', 'zielona: trafiony dźwięk'],
+  ['yellow', 'żółta: trafiony dźwięk, ale sporo za wcześnie lub za późno'],
   ['red', 'czerwona: inna nuta albo jej nie było'],
   ['extra', 'szara: nuta dodatkowa'],
 ];

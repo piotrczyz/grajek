@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
-import { gradeRecording, MELODIES, type NoteEvent } from '../spike-nuty/logic/index.ts';
+import { MELODIES, type NoteEvent } from '../spike-nuty/logic/index.ts';
+import { gradeLeniently } from './lenientGrading.ts';
 import * as copy from './copy.ts';
 import { CHECK_MELODIES, checkInstruments, describeCheck, RECOGNITION_MIN, transpositionFor } from './melodyCheck.ts';
 
@@ -40,8 +41,8 @@ function perfect(): NoteEvent[] {
 }
 
 function describeEvents(events: NoteEvent[]) {
-  const graded = gradeRecording(melody, events, BPM, { ignoreOctave: true, autoLatency: true });
-  return describeCheck({ graded, recording: { events, bpm: BPM }, ended: 'complete' });
+  const checked = gradeLeniently(melody, events, BPM);
+  return describeCheck({ graded: checked.graded, recording: { events: checked.events, bpm: BPM }, ended: 'complete' });
 }
 
 describe('CHECK_MELODIES', () => {
@@ -81,7 +82,7 @@ describe('describeCheck', () => {
     const result = describeEvents(perfect());
     expect(result).toMatchObject({ kind: 'checked', matched: melody.notes.length, total: melody.notes.length, differing: [] });
     if (result.kind !== 'checked') throw new Error('unreachable');
-    expect(result.summary).toBe(`Zgodnie z nutami: ${melody.notes.length} z ${melody.notes.length}.`);
+    expect(result.summary).toBe(`Trafione dźwięki: ${melody.notes.length} z ${melody.notes.length}.`);
     expect(result.summary).not.toMatch(/%|Wynik/);
   });
 
@@ -97,8 +98,19 @@ describe('describeCheck', () => {
     expect(result.differing[0]).toMatchObject({ nr: 2 });
     expect(result.differing.every((d) => d.name !== '')).toBe(true);
     expect(result.matched).toBe(melody.notes.length - 2);
-    expect(result.summary).toContain(`Zgodnie z nutami: ${melody.notes.length - 2} z ${melody.notes.length}.`);
+    expect(result.summary).toContain(`Trafione dźwięki: ${melody.notes.length - 2} z ${melody.notes.length}.`);
     expect(result.summary).not.toMatch(/%|Wynik/);
+  });
+
+  it('counts late notes as hits and gives one rhythm hint', () => {
+    const events = perfect();
+    events[2].startMs += 850;
+    events[2].durationMs = 150;
+    const result = describeEvents(events);
+    expect(result).toMatchObject({ kind: 'checked', matched: melody.notes.length, differing: [] });
+    if (result.kind !== 'checked') throw new Error('unreachable');
+    expect(result.summary).toBe(`Trafione dźwięki: ${melody.notes.length} z ${melody.notes.length}.`);
+    expect(result.rhythmHint).toContain('1 nuta za późno');
   });
 
   it('does not judge when the recognition estimate is below the threshold', () => {
@@ -121,7 +133,7 @@ describe('copy', () => {
     expect(copy.plural(3, 'nuta', 'nuty', 'nut')).toBe('nuty');
     expect(copy.plural(12, 'nuta', 'nuty', 'nut')).toBe('nut');
     expect(copy.plural(22, 'nuta', 'nuty', 'nut')).toBe('nuty');
-    const text = [copy.NOT_RECOGNIZED, copy.NOT_RECOGNIZED_TIP, ...copy.LEGEND.map(([, t]) => t), ...Object.values(copy.WHAT)].join(' ');
+    const text = [copy.NOT_RECOGNIZED, copy.NOT_RECOGNIZED_TIP, String(copy.rhythmHint(1, 2)), ...copy.LEGEND.map(([, t]) => t), ...Object.values(copy.WHAT)].join(' ');
     expect(text).not.toMatch(/%|Wynik/);
   });
 });

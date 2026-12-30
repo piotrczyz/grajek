@@ -117,8 +117,8 @@ describe('MelodyCheckScreen', () => {
     chooseInstrument();
     await recordAndStop();
     const n = CHECK_MELODIES[0].notes.length;
-    expect(await screen.findByText(`Zgodnie z nutami: ${n} z ${n}.`)).toBeInTheDocument();
-    expect(screen.getByText('Wszystkie nuty zgodne z nutami. Brawo!')).toBeInTheDocument();
+    expect(await screen.findByText(`Trafione dźwięki: ${n} z ${n}.`)).toBeInTheDocument();
+    expect(screen.getByText('Wszystkie dźwięki trafione. Brawo!')).toBeInTheDocument();
     for (const mark of Object.values(GRADE_MARKS)) expect(screen.getByText(mark)).toBeInTheDocument();
     expect(document.body.textContent).not.toMatch(/%|Wynik/);
     expect(audio.staffBars.at(-1)!.every((bar) => bar.played !== null)).toBe(true);
@@ -128,7 +128,7 @@ describe('MelodyCheckScreen', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Zmień melodię' }));
     expect(screen.getAllByRole('radio')).toHaveLength(2);
-    expect(screen.queryByText(`Zgodnie z nutami: ${n} z ${n}.`)).not.toBeInTheDocument();
+    expect(screen.queryByText(`Trafione dźwięki: ${n} z ${n}.`)).not.toBeInTheDocument();
   });
 
   it('lists the differing notes with their number and what happened', async () => {
@@ -138,7 +138,7 @@ describe('MelodyCheckScreen', () => {
     renderScreen();
     chooseInstrument();
     await recordAndStop();
-    expect(await screen.findByText(/^Zgodnie z nutami: \d+ z \d+\./)).toBeInTheDocument();
+    expect(await screen.findByText(/^Trafione dźwięki: \d+ z \d+\./)).toBeInTheDocument();
     expect(screen.getByText('Nuty, które wyszły inaczej')).toBeInTheDocument();
     expect(screen.getAllByText(/^Nuta \d+, [A-H]\w*\d: nie było jej$/).length).toBeGreaterThan(0);
   });
@@ -151,7 +151,7 @@ describe('MelodyCheckScreen', () => {
     await recordAndStop();
     expect(await screen.findByText(/Nie udało się rozpoznać/)).toBeInTheDocument();
     expect(screen.getByText(/bliżej telefonu/)).toBeInTheDocument();
-    expect(screen.queryByText(/Zgodnie z nutami/)).not.toBeInTheDocument();
+    expect(screen.queryByText(/Trafione dźwięki/)).not.toBeInTheDocument();
     expect(screen.queryByText('Nuty, które wyszły inaczej')).not.toBeInTheDocument();
   });
 

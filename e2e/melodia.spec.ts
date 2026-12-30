@@ -44,7 +44,7 @@ test('the melody check runs from Graj, shows a description and sends nothing', a
   await stop.click();
 
   // Either a description in words or the plain "could not recognize" message.
-  const summary = page.getByText(/^Zgodnie z nutami: \d+ z \d+\./);
+  const summary = page.getByText(/^Trafione dźwięki: \d+ z \d+\./);
   const notRecognized = page.getByText(/Nie udało się rozpoznać/);
   await expect(summary.or(notRecognized)).toBeVisible();
   await expect(page.getByText('%')).toHaveCount(0);
