@@ -23,6 +23,11 @@ const READER_PORT = 8791;
 let reader: Server;
 /** What the reader got, and the photos stored at that moment. */
 const received: Array<{ body: string; stored: string[] }> = [];
+/** Lets the reader answer the photo `slow photo`. */
+let releaseSlow = () => {};
+const slow = new Promise<void>((resolve) => {
+  releaseSlow = resolve;
+});
 
 async function storedPhotos(): Promise<string[]> {
   const response = await fetch(`http://${STORAGE_HOST}/storage/v1/b/${BUCKET}/o`, { headers: OWNER });
@@ -37,7 +42,10 @@ beforeAll(async () => {
     req.on('end', async () => {
       const body = Buffer.concat(chunks).toString();
       received.push({ body, stored: await storedPhotos() });
-      if (body === 'blank page') {
+      if (body === 'slow photo') {
+        await slow;
+        res.end('<old/>');
+      } else if (body === 'blank page') {
         res.writeHead(422).end('{"error":"no-notes"}');
       } else {
         res.end('<score-partwise/>');
@@ -56,6 +64,13 @@ const put = (id: string, body: string) =>
     body,
   });
 
+async function until(ready: () => boolean): Promise<void> {
+  for (let i = 0; i < 80 && !ready(); i += 1) {
+    await new Promise((resolve) => setTimeout(resolve, 250));
+  }
+  expect(ready()).toBe(true);
+}
+
 async function outcome(id: string): Promise<unknown> {
   for (let i = 0; i < 80; i += 1) {
     const state = (await (await fetch(`${API}/${id}`)).json()) as { status: string };
@@ -70,7 +85,10 @@ describe('sheet music photos on the emulators', () => {
     const id = randomUUID();
     expect((await put(id, 'photo of notes')).status).toBe(202);
     expect(await outcome(id)).toEqual({ status: 'done', musicxml: '<score-partwise/>' });
-    expect(received.at(-1)).toEqual({ body: 'photo of notes', stored: [`nuty/${id}`] });
+    expect(received.at(-1)).toEqual({
+      body: 'photo of notes',
+      stored: [expect.stringMatching(new RegExp(`^nuty/${id}/`))],
+    });
     expect(await storedPhotos()).toEqual([]);
 
     expect((await fetch(`${API}/${id}`, { method: 'DELETE' })).status).toBe(204);
@@ -85,13 +103,40 @@ describe('sheet music photos on the emulators', () => {
     expect(await storedPhotos()).toEqual([]);
   });
 
+  it('starts one read for parallel retries of one photo', async () => {
+    const id = randomUUID();
+    const before = received.length;
+    const bodies = ['first photo', 'second photo', 'third photo'];
+    const answers = await Promise.all(bodies.map((body) => put(id, body)));
+    expect(answers.map((res) => res.status)).toEqual([202, 202, 202]);
+    expect(await outcome(id)).toEqual({ status: 'done', musicxml: '<score-partwise/>' });
+    expect(received.slice(before)).toHaveLength(1);
+    expect(await storedPhotos()).toEqual([]);
+  });
+
+  it('drops the answer of a read that was deleted and sent again', async () => {
+    const id = randomUUID();
+    const before = received.length;
+    await put(id, 'slow photo');
+    await until(() => received.length > before);
+    expect((await fetch(`${API}/${id}`, { method: 'DELETE' })).status).toBe(204);
+    expect((await put(id, 'photo of notes')).status).toBe(202);
+    // Released only now: the emulator may queue the new read behind the old one.
+    releaseSlow();
+    expect(await outcome(id)).toEqual({ status: 'done', musicxml: '<score-partwise/>' });
+    // Time for the old read to try to store its answer, should it finish last.
+    await new Promise((resolve) => setTimeout(resolve, 2_000));
+    expect(await outcome(id)).toEqual({ status: 'done', musicxml: '<score-partwise/>' });
+    expect(await storedPhotos()).toEqual([]);
+  });
+
   it('closes Storage and Firestore to everybody but the functions', async () => {
     const id = randomUUID();
     await put(id, 'photo of notes');
     await outcome(id);
     expect((await fetch(`${DOCS}/nutyReads/${id}`)).status).toBe(403);
     const objects = `http://${STORAGE_HOST}/v0/b/${BUCKET}/o`;
-    expect((await fetch(`${objects}/${encodeURIComponent(`nuty/${id}`)}`)).status).toBe(403);
+    expect((await fetch(`${objects}/${encodeURIComponent(`nuty/${id}/x`)}`)).status).toBe(403);
     const upload = await fetch(`${objects}?name=${encodeURIComponent('nuty/x')}`, {
       method: 'POST',
       headers: { 'Content-Type': 'image/jpeg' },

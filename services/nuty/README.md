@@ -6,8 +6,8 @@ Mały serwer, który zamienia zdjęcie drukowanych nut na MusicXML ([ADR 0007](.
 
 Telefon rozmawia tylko z funkcją `api`. Reguły (`storage.rules`, `firestore.rules`) odmawiają wszystkim dostępu do Storage i Firestore, a ten serwer przyjmuje wywołania tylko od konta funkcji.
 
-1. `PUT /api/nuty/{id}` (treść to zdjęcie, nagłówek `X-Device-Id`): funkcja `api` zapisuje zdjęcie w Storage i zakłada w Firestore wpis `nutyReads/{id}`. Odpowiedź `202`. Numer `id` to losowy UUID wymyślony przez telefon i jedyny klucz do wyniku.
-2. Nowy wpis uruchamia funkcję `readSheetMusic`: wysyła zdjęcie do tego serwera, zapisuje MusicXML we wpisie i kasuje zdjęcie, także gdy odczyt się nie udał.
+1. `PUT /api/nuty/{id}` (treść to zdjęcie, nagłówek `X-Device-Id`): funkcja `api` rezerwuje w Firestore wpis `nutyReads/{id}` (w tej samej transakcji nalicza limity), po czym zapisuje zdjęcie w Storage i oznacza wpis jako gotowy do odczytu. Odpowiedź `202`. Numer `id` to losowy UUID wymyślony przez telefon i jedyny klucz do wyniku.
+2. Zapisane zdjęcie uruchamia funkcję `readSheetMusic`: wysyła zdjęcie do tego serwera, zapisuje MusicXML we wpisie i kasuje zdjęcie, także gdy odczyt się nie udał. Wynik odczytu usuniętego w międzyczasie przepada, nawet gdy ten sam `id` posłużył już do nowego zdjęcia.
 3. `GET /api/nuty/{id}`: `{"status":"pending"}`, `{"status":"done","musicxml":"…"}` albo `{"status":"failed","reason":"no-notes"}` (też `bad-image`, `too-long`, `failed`).
 4. `DELETE /api/nuty/{id}`: telefon kasuje wpis po odebraniu wyniku. Nieodebrany wpis wygasa po dobie. Gotowy utwór zostaje tylko na telefonie.
 

@@ -53,19 +53,20 @@ export function createNutyHandler(deps: NutyHandlerDeps) {
       return error(res, 400, 'invalid_device_id');
     }
     // A retry of an accepted photo starts nothing and counts nothing.
-    if (!(await store.get(id))) {
-      const at = now();
-      for (const [key, { limit, windowMs }] of [
-        [deviceId, DEVICE_LIMIT],
-        [TOTAL_KEY, TOTAL_LIMIT],
-      ] as const) {
-        const hit = await store.hitRateLimit(key, at, limit, windowMs);
-        if (!hit.allowed) {
-          res.set('Retry-After', String(hit.retryAfterSec));
-          return error(res, 429, 'rate_limited');
-        }
-      }
-      await store.start(id, req.rawBody, type, at);
+    const reservation = await store.reserve(
+      id,
+      [
+        { key: deviceId, ...DEVICE_LIMIT },
+        { key: TOTAL_KEY, ...TOTAL_LIMIT },
+      ],
+      now(),
+    );
+    if (reservation.status === 'limited') {
+      res.set('Retry-After', String(reservation.retryAfterSec));
+      return error(res, 429, 'rate_limited');
+    }
+    if (reservation.status === 'reserved') {
+      await store.start(id, reservation.generation, req.rawBody, type);
     }
     return noContent(res, 202);
   }

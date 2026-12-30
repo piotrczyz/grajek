@@ -24,7 +24,7 @@ import { getApps, initializeApp } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import { getStorage } from 'firebase-admin/storage';
 import { logger } from 'firebase-functions';
-import { onDocumentCreated } from 'firebase-functions/v2/firestore';
+import { onDocumentUpdated } from 'firebase-functions/v2/firestore';
 import { onRequest } from 'firebase-functions/v2/https';
 import { onSchedule } from 'firebase-functions/v2/scheduler';
 import { defineSecret, defineString } from 'firebase-functions/params';
@@ -39,7 +39,7 @@ import {
 } from './devices/push-sender.js';
 import { createFirestoreRepository } from './devices/repository.js';
 import { createNutyHandler } from './nuty/handler.js';
-import { createHttpReader, runRead } from './nuty/read.js';
+import { createHttpReader, generationToRead, runRead } from './nuty/read.js';
 import { createNutyStore, READS_COLLECTION } from './nuty/store.js';
 import { createFirestoreReminderRepository } from './reminders/repository.js';
 import { runReminderTick } from './reminders/tick.js';
@@ -138,7 +138,7 @@ export const reminders = onSchedule(
   },
 );
 
-export const readSheetMusic = onDocumentCreated(
+export const readSheetMusic = onDocumentUpdated(
   {
     document: `${READS_COLLECTION}/{id}`,
     region: 'europe-central2',
@@ -148,10 +148,16 @@ export const readSheetMusic = onDocumentCreated(
     maxInstances: 2,
     retry: false,
   },
-  (event) =>
-    runRead(event.params.id, {
+  async (event) => {
+    // The outcome written below is an update too; only a saved photo is read.
+    const generation = generationToRead(event.data?.before.data(), event.data?.after.data());
+    if (!generation) {
+      return;
+    }
+    await runRead(event.params.id, generation, {
       store: nutyStore,
       reader: createHttpReader(() => NUTY_READER_URL.value()),
       onError: (error) => logger.error('nuty read error', toLoggableError(error)),
-    }),
+    });
+  },
 );

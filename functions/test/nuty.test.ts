@@ -11,7 +11,7 @@ import {
   TOTAL_KEY,
   TOTAL_LIMIT,
 } from '../src/nuty/handler.js';
-import { createHttpReader, runRead, type Reader } from '../src/nuty/read.js';
+import { createHttpReader, generationToRead, runRead, type Reader } from '../src/nuty/read.js';
 import type { NutyStore, StoredRead } from '../src/nuty/store.js';
 import { createResponse } from './fakes.js';
 
@@ -19,36 +19,45 @@ const NOW = new Date('2026-12-30T12:00:00Z');
 
 function createFakeStore() {
   const reads = new Map<string, StoredRead>();
+  const generations = new Map<string, string>();
+  /** Photos by `id/generation`. */
   const photos = new Map<string, Buffer>();
   const hits = new Map<string, number>();
   const store: NutyStore = {
     get: async (id) => reads.get(id) ?? null,
-    start: async (id, photo, _type, now) => {
-      photos.set(id, photo);
+    // Atomic like the transaction: nothing is awaited between the check and the writes.
+    reserve: async (id, limits, now) => {
+      if (reads.has(id)) return { status: 'exists' };
+      if (limits.some(({ key, limit }) => (hits.get(key) ?? 0) >= limit)) {
+        return { status: 'limited', retryAfterSec: 60 };
+      }
+      for (const { key } of limits) hits.set(key, (hits.get(key) ?? 0) + 1);
+      const generation = randomUUID();
+      generations.set(id, generation);
       reads.set(id, { status: 'pending', createdAt: now });
+      return { status: 'reserved', generation };
     },
-    photo: async (id) => {
-      const photo = photos.get(id);
+    start: async (id, generation, photo) => void photos.set(`${id}/${generation}`, photo),
+    photo: async (id, generation) => {
+      const photo = photos.get(`${id}/${generation}`);
       if (!photo) throw new Error('no photo');
       return photo;
     },
-    finish: async (id, state) => {
+    finish: async (id, generation, state) => {
       const read = reads.get(id);
-      if (read) reads.set(id, { ...state, createdAt: read.createdAt });
+      if (read && generations.get(id) === generation) reads.set(id, { ...state, createdAt: read.createdAt });
     },
-    deletePhoto: async (id) => void photos.delete(id),
+    deletePhoto: async (id, generation) => void photos.delete(`${id}/${generation}`),
     remove: async (id) => {
       reads.delete(id);
-      photos.delete(id);
-    },
-    hitRateLimit: async (key, _now, limit) => {
-      const count = hits.get(key) ?? 0;
-      if (count >= limit) return { allowed: false, retryAfterSec: 60 };
-      hits.set(key, count + 1);
-      return { allowed: true, retryAfterSec: 0 };
+      photos.delete(`${id}/${generations.get(id)}`);
+      generations.delete(id);
     },
   };
-  return { store, reads, photos, hits };
+  /** The stored photos of one id. */
+  const photosOf = (id: string) =>
+    [...photos].filter(([key]) => key.startsWith(`${id}/`)).map(([, photo]) => photo.toString());
+  return { store, reads, generations, photos, photosOf, hits };
 }
 
 function setup({ enabled = true, now = NOW } = {}) {
@@ -69,21 +78,30 @@ function setup({ enabled = true, now = NOW } = {}) {
 
 describe('nuty handler', () => {
   it('accepts a photo and reports it as pending', async () => {
-    const { put, send, photos } = setup();
+    const { put, send, photosOf } = setup();
     const id = randomUUID();
     expect((await put(id)).statusCode).toBe(202);
-    expect(photos.get(id)?.toString()).toBe('photo');
+    expect(photosOf(id)).toEqual(['photo']);
     const res = await send('GET', id);
     expect(res.body).toEqual({ status: 'pending' });
     expect(res.headers['cache-control']).toBe('no-store');
   });
 
   it('starts and counts a repeated photo once', async () => {
-    const { put, hits, photos } = setup();
+    const { put, hits, photosOf } = setup();
     const id = randomUUID();
     await put(id);
     expect((await put(id, {}, Buffer.from('second'))).statusCode).toBe(202);
-    expect(photos.get(id)?.toString()).toBe('photo');
+    expect(photosOf(id)).toEqual(['photo']);
+    expect(hits.get(TOTAL_KEY)).toBe(1);
+  });
+
+  it('lets only one of two parallel retries save its photo', async () => {
+    const { put, hits, photosOf } = setup();
+    const id = randomUUID();
+    const answers = await Promise.all([put(id), put(id, {}, Buffer.from('second'))]);
+    expect(answers.map((res) => res.statusCode)).toEqual([202, 202]);
+    expect(photosOf(id)).toEqual(['photo']);
     expect(hits.get(TOTAL_KEY)).toBe(1);
   });
 
@@ -151,11 +169,21 @@ describe('nuty handler', () => {
 });
 
 describe('runRead', () => {
-  async function run(reader: Reader) {
+  async function started() {
     const fake = createFakeStore();
+    const start = async (photo: string) => {
+      const reservation = await fake.store.reserve('a', [], NOW);
+      if (reservation.status !== 'reserved') throw new Error(reservation.status);
+      await fake.store.start('a', reservation.generation, Buffer.from(photo), 'image/jpeg');
+      return reservation.generation;
+    };
+    return { ...fake, start, generation: await start('photo') };
+  }
+
+  async function run(reader: Reader) {
+    const fake = await started();
     const onError = vi.fn();
-    await fake.store.start('a', Buffer.from('photo'), 'image/jpeg', NOW);
-    await runRead('a', { store: fake.store, reader, onError });
+    await runRead('a', fake.generation, { store: fake.store, reader, onError });
     return { ...fake, onError };
   }
 
@@ -172,6 +200,34 @@ describe('runRead', () => {
     expect(reads.get('a')).toMatchObject({ status: 'failed', reason: 'failed' });
     expect(photos.size).toBe(0);
     expect(onError).toHaveBeenCalledOnce();
+  });
+
+  it('leaves a new read alone when an old one ends after DELETE and PUT', async () => {
+    const { store, reads, photosOf, start, generation } = await started();
+    const reader: Reader = async () => {
+      await store.remove('a');
+      await start('new photo');
+      return { status: 'done', musicxml: '<old/>' };
+    };
+    await runRead('a', generation, { store, reader });
+    expect(reads.get('a')).toEqual({ status: 'pending', createdAt: NOW });
+    expect(photosOf('a')).toEqual(['new photo']);
+  });
+});
+
+describe('generationToRead', () => {
+  const doc = (status: string) => ({ status, generation: 'g' });
+
+  it('reads once the photo is saved', () => {
+    expect(generationToRead(doc('uploading'), doc('pending'))).toBe('g');
+  });
+
+  it.each([
+    ['the outcome', doc('pending'), doc('done')],
+    ['a repeated write', doc('pending'), doc('pending')],
+    ['nothing', undefined, undefined],
+  ])('ignores %s', (_name, before, after) => {
+    expect(generationToRead(before, after)).toBeNull();
   });
 });
 

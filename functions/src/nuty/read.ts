@@ -1,4 +1,5 @@
-import type { NutyStore, ReadState } from './store.js';
+import type { DocumentData } from 'firebase-admin/firestore';
+import { UPLOADING, type NutyStore, type ReadState } from './store.js';
 
 /** Takes a photo, returns the outcome; throws when the reader cannot be reached. */
 export type Reader = (photo: Buffer) => Promise<ReadState>;
@@ -59,20 +60,30 @@ export function createHttpReader(
   };
 }
 
+/**
+ * The generation to read when this write of a read says its photo is saved
+ * (`uploading` became `pending`); `null` for every other write.
+ */
+export function generationToRead(before?: DocumentData, after?: DocumentData): string | null {
+  const saved = before?.status === UPLOADING && after?.status === 'pending';
+  return saved ? (after.generation as string) : null;
+}
+
 /** Reads one stored photo. The photo is deleted whatever happens. */
 export async function runRead(
   id: string,
+  generation: string,
   deps: { store: NutyStore; reader: Reader; onError?: (error: unknown) => void },
 ): Promise<void> {
   const { store, reader } = deps;
   let state: ReadState;
   try {
-    state = await reader(await store.photo(id));
+    state = await reader(await store.photo(id, generation));
   } catch (error) {
     deps.onError?.(error);
     state = { status: 'failed', reason: 'failed' };
   } finally {
-    await store.deletePhoto(id);
+    await store.deletePhoto(id, generation);
   }
-  await store.finish(id, state);
+  await store.finish(id, generation, state);
 }
