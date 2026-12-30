@@ -9,6 +9,7 @@ describe('parseRoute', () => {
     ['#dograj', 'dograj'],
     ['#dziennik', 'dziennik'],
     ['#melodia', 'melodia'],
+    ['#utwory', 'utwory'],
     ['#razem', 'razem'],
     ['#razem/K7QM', 'razem'],
     ['#razem/', 'razem'],

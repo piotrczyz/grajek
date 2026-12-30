@@ -15,10 +15,11 @@ describe('openDb', () => {
   it('opens a fresh database at migrations.length with the shipped migrations', async () => {
     const db = await openDb({ name: uniqueName() });
     expect(db.version).toBe(migrations.length);
-    expect(db.version).toBe(8);
+    expect(db.version).toBe(9);
     expect(Array.from(db.objectStoreNames).sort()).toEqual([
       'device',
       'instruments',
+      'pieces',
       'playSessions',
       'practiceTime',
       'practices',
@@ -101,6 +102,7 @@ describe('shipped migrations', () => {
     expect(Array.from(latest.objectStoreNames).sort()).toEqual([
       'device',
       'instruments',
+      'pieces',
       'playSessions',
       'practiceTime',
       'practices',
@@ -300,7 +302,7 @@ describe('migration v7 (takes)', () => {
 
 describe('migration v8 (tracks)', () => {
   it('adds tracks (keyPath id, byImported index) and trackAudio (out-of-line keys)', async () => {
-    const db = await openDb({ name: uniqueName() });
+    const db = await openDb({ name: uniqueName(), migrations: migrations.slice(0, 8) });
     expect(db.version).toBe(8);
     const tx = db.transaction(['tracks', 'trackAudio']);
     const tracks = tx.objectStore('tracks');
@@ -320,7 +322,7 @@ describe('migration v8 (tracks)', () => {
     await v7.put('takeAudio', new Int16Array([1, 2]).buffer, 't1');
     v7.close();
 
-    const v8 = await openDb({ name });
+    const v8 = await openDb({ name, migrations: migrations.slice(0, 8) });
     expect(v8.version).toBe(8);
     expect(await v8.get('takes', 't1')).toEqual({ id: 't1', createdAt: '2026-12-01T10:00:00.000Z' });
     expect(await v8.count('takeAudio')).toBe(1);
@@ -330,13 +332,43 @@ describe('migration v8 (tracks)', () => {
 
   it('a v7 build opens a v8 database without upgrading it and keeps the tracks', async () => {
     const name = uniqueName();
-    const v8 = await openDb({ name });
+    const v8 = await openDb({ name, migrations: migrations.slice(0, 8) });
     await v8.put('tracks', { id: 'k1', importedAt: '2026-12-01T10:00:00.000Z' });
     v8.close();
 
     const older = await openDb({ name, migrations: migrations.slice(0, 7) });
     expect(older.version).toBe(8);
     expect(await older.get('tracks', 'k1')).toEqual({ id: 'k1', importedAt: '2026-12-01T10:00:00.000Z' });
+    older.close();
+  });
+});
+
+describe('migration v9 (own pieces)', () => {
+  it('adds pieces (keyPath id, byCreated index) and keeps the v8 rows', async () => {
+    const name = uniqueName();
+    const v8 = await openDb({ name, migrations: migrations.slice(0, 8) });
+    await v8.put('tracks', { id: 'k1', importedAt: '2026-12-01T10:00:00.000Z' });
+    v8.close();
+
+    const v9 = await openDb({ name });
+    expect(v9.version).toBe(9);
+    const pieces = v9.transaction('pieces').objectStore('pieces');
+    expect(pieces.keyPath).toBe('id');
+    expect(Array.from(pieces.indexNames)).toEqual(['byCreated']);
+    expect(pieces.index('byCreated').keyPath).toBe('createdAt');
+    expect(await v9.count('tracks')).toBe(1);
+    v9.close();
+  });
+
+  it('a v8 build opens a v9 database without upgrading it and keeps the pieces', async () => {
+    const name = uniqueName();
+    const v9 = await openDb({ name });
+    await v9.put('pieces', { id: 'p1', createdAt: '2026-12-30T10:00:00.000Z' });
+    v9.close();
+
+    const older = await openDb({ name, migrations: migrations.slice(0, 8) });
+    expect(older.version).toBe(9);
+    expect(await older.get('pieces', 'p1')).toEqual({ id: 'p1', createdAt: '2026-12-30T10:00:00.000Z' });
     older.close();
   });
 });

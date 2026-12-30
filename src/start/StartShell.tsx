@@ -6,6 +6,7 @@ import { LazyMelodyCheckScreen } from '../melodia/lazy.ts';
 import type { PracticeStore } from '../practice/index.ts';
 import { UpdateBanner } from '../pwa/index.ts';
 import { parseRoomHash, TogetherScreen } from '../together/index.ts';
+import { LazyPiecesScreen } from '../utwory/lazy.ts';
 import { parseRoute, routeHash, type Route } from './route.ts';
 import { WeeklyReportCard } from '../weekly-report/index.ts';
 import { StartScreen } from './StartScreen.tsx';
@@ -52,6 +53,12 @@ export function StartShell({ practiceStore }: StartShellProps) {
           <div className="poster-route">
             <Suspense fallback={null}>
               <LazyMelodyCheckScreen onBack={() => navigate('graj')} />
+            </Suspense>
+          </div>
+        ) : route === 'utwory' ? (
+          <div className="poster-route">
+            <Suspense fallback={null}>
+              <LazyPiecesScreen onBack={() => navigate('start')} />
             </Suspense>
           </div>
         ) : route === 'dograj' ? (

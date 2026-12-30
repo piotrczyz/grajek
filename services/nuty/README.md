@@ -1,6 +1,6 @@
 # Nuty ze zdjęcia: serwer odczytu
 
-Mały serwer, który zamienia zdjęcie drukowanych nut na MusicXML ([ADR 0007](../../context/discovery/decisions/0007-sheet-music-format.md), [ADR 0008](../../context/discovery/decisions/0008-sheet-music-photo-read-on-own-server.md)). Aplikacja jeszcze z niego nie korzysta i nie jest nigdzie uruchomiony.
+Mały serwer, który zamienia zdjęcie drukowanych nut na MusicXML ([ADR 0007](../../context/discovery/decisions/0007-sheet-music-format.md), [ADR 0008](../../context/discovery/decisions/0008-sheet-music-photo-read-on-own-server.md)). Korzysta z niego ekran „Moje utwory” (`#utwory`, `src/utwory/`), na razie bez wejścia z menu.
 
 ## Droga zdjęcia
 
@@ -44,28 +44,14 @@ curl --data-binary @tests/fixtures/wlazl-kotek.jpg localhost:8000/odczyt
 
 Wersje w `requirements.in` zmienia się ręcznie; `requirements.txt` to pełna lista z `pip freeze`.
 
-## Uruchomienie (ręcznie, właściciel projektu)
+## Uruchomienie
 
-Nic z tego nie zostało wykonane. Przed udostępnieniem uczniom potrzebna jest odpowiedź prawnika w sprawie zdjęć od dzieci ([O1](../../context/discovery/tests/O1-questions-for-the-lawyer.md)).
+Przed udostępnieniem uczniom potrzebna jest odpowiedź prawnika w sprawie zdjęć od dzieci ([O1](../../context/discovery/tests/O1-questions-for-the-lawyer.md)).
 
-1. Projekt `grajek-app` musi mieć włączone płatności (plan Blaze) i utworzony domyślny bucket Storage w `europe-central2`. Warto ustawić alert budżetowy.
-2. Ustawić w buckecie automatyczne kasowanie po 1 dniu dla plików z przedrostkiem `nuty/` (Google Cloud, bucket, Lifecycle). To zabezpieczenie na wypadek, gdyby funkcja przerwała pracę przed skasowaniem zdjęcia.
-3. Wdrożyć ten serwer jako **prywatny**, z katalogu `services/nuty`:
+1. Raz, właściciel projektu z planem Blaze, w [Cloud Shell](https://shell.cloud.google.com/?project=grajek-app): `scripts/setup-backend-deploy.sh`. Skrypt włącza usługi, tworzy bazę, Storage (zdjęcia w `nuty/`, których funkcja nie skasowała, Google usuwa, gdy mają ponad dobę), brakujące sekrety oraz konto `grajek-deploy` z uprawnieniami do wdrażania. Niczego nie wdraża. Na końcu podaje numer projektu.
+2. Każde wdrożenie: GitHub, Actions, **Deploy backend**, z gałęzi `main` i z tym numerem. Wdraża ten serwer jako prywatny, pozwala go wywoływać tylko kontu funkcji, a potem wgrywa funkcje oraz reguły Firestore i Storage.
 
-   ```sh
-   gcloud run deploy nuty --source . --project grajek-app --region europe-central2 \
-     --cpu 4 --memory 4Gi --concurrency 1 --min-instances 0 --max-instances 2 \
-     --timeout 60 --no-allow-unauthenticated
-   ```
-
-4. Pozwolić wywoływać go tylko kontu, na którym działają funkcje (domyślnie `NUMER_PROJEKTU-compute@developer.gserviceaccount.com`):
-
-   ```sh
-   gcloud run services add-iam-policy-binding nuty --project grajek-app --region europe-central2 \
-     --member serviceAccount:NUMER_PROJEKTU-compute@developer.gserviceaccount.com --role roles/run.invoker
-   ```
-
-5. Wpisać adres usługi do `functions/.env.grajek-app` (`NUTY_READER_URL=https://…`) i wdrożyć: `npx firebase-tools deploy --only functions,firestore,storage`.
+Konto `grajek-deploy` nie ma klucza: Google wpuszcza tylko ten jeden plik workflow z gałęzi `main` tego repozytorium. Warto ustawić alert budżetowy.
 
 Zmierzone na 4 procesorach: 5–10 s na stronę, do 1,6 GB pamięci; na 2 procesorach 9–12 s.
 
@@ -76,4 +62,4 @@ Odczyt wykonuje [homr](https://github.com/liebharc/homr) 1.0.0, używany bez zmi
 - Uses homr (https://github.com/liebharc/homr), licensed under AGPL-3.0, with the additional permission in its `LICENSE_EXCEPTION.md`.
 - homr model weights by the homr contributors, https://github.com/liebharc/homr, licensed under CC BY-SA 4.0.
 
-Te dwa wpisy trzeba pokazać także w aplikacji, gdy zacznie korzystać z serwera. Kodu homr nie kopiujemy do repozytorium; zmieniona wersja musiałaby być publicznie dostępna.
+Te dwa wpisy pokazuje aplikacja (`src/utwory/copy.ts`). Kodu homr nie kopiujemy do repozytorium; zmieniona wersja musiałaby być publicznie dostępna.
